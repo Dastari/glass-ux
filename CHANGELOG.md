@@ -4,6 +4,36 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.17
+
+### Added
+
+- Meters where less is worse (#41). `direction="low-bad"` on `Meter`, `MeterCell`, `Gauge` and
+  `RadialBar` puts the warning and danger bands at the bottom, for battery charge, signal strength or
+  runtime left: warning at 25% and below, danger at 10% and below by default, the tick at the warning
+  threshold. With `tone="success"` a healthy level stays green and the thresholds apply.
+  `METER_THRESHOLDS` and `MeterDirection` are exported, and `meterLevel` takes the direction.
+- Controls in DataTable cells take the row's tab stop (#43). Button, Link, ButtonLink and the
+  controls built on them (CopyButton among them) are in the Tab order in the focused row only, so Tab
+  from a row reaches the copy button beside its serial number and then leaves the table. Focusing one
+  makes its row the focused row. `useRowTabIndex()` gives the same tab index to focusable content of
+  your own.
+- `TextCell` `copy`: a CopyButton after the value (`copy={{ label: "Copy serial number" }}`), with its
+  space kept at rest and shown while the row is hovered or holds focus.
+
+### Changed
+
+- A Meter past a threshold says so in its spoken reading: "212 GB of 256 GB, high", "very high", or
+  "low" and "very low" with `direction="low-bad"`. The visible reading is unchanged. Tests that match
+  `aria-valuetext` on a meter past a threshold need the new text.
+
+### Fixed
+
+- Badge contrast (#42). Small accent, success, warning, danger and info badges read about 4.1–4.4:1 on
+  light glass, under 4.5:1. Their text now takes `--soft-ink-shift`, 0.07 darker in light mode and 0.03
+  lighter in dark, and `e2e/badge-contrast.spec.ts` measures every tone on glass in every palette and
+  canvas, in Glass, Frosted and Solid.
+
 ## 0.19.16
 
 ### Added

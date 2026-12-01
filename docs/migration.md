@@ -3,6 +3,18 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.16 → 0.19.17
+
+No code edits are needed in applications. Review:
+
+- A Meter (and MeterCell) past its warning or danger threshold adds the level to its spoken
+  reading: `aria-valuetext` "212 GB of 256 GB" becomes "212 GB of 256 GB, high" ("very high" past
+  danger). Tests that match it need the new text.
+- Buttons, Links and ButtonLinks inside DataTable cells now take the row's tab index (0 in the
+  focused row, -1 in the others). If you set `tabIndex={-1}` on cell controls to keep them out of
+  the Tab order, remove it: without it keyboard users reach them by Tab from the row.
+- Badge text in the accent and status tones is slightly darker in light mode and lighter in dark.
+
 ## 0.19.15 → 0.19.16
 
 No code edits are needed.

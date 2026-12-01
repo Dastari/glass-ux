@@ -13,3 +13,7 @@ password controls already do.
 ```
 
 `value` may be a function (read when pressed). `copyText(text)` is the clipboard call on its own.
+
+In a DataTable cell, a CopyButton takes the row's tab stop: Tab from the focused row reaches it, and
+the copies in other rows stay out of the Tab order. `TextCell`'s `copy` option draws one after a value
+([Controls in cells](data-table.md#controls-in-cells)).

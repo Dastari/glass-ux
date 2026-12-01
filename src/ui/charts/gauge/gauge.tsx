@@ -2,7 +2,7 @@ import { useMessages } from "../../../lib/i18n/index.js"
 import { gaugeMessages } from "./messages.js"
 import { arc as d3arc } from "d3-shape"
 import { memo, useMemo, type CSSProperties } from "react"
-import { meterLevel } from "../../meter/index.js"
+import { meterLevel, METER_THRESHOLDS, type MeterDirection } from "../../meter/index.js"
 import { ChartFrame, type ChartCommonProps, type PlotBox } from "../core/frame.js"
 import { centreSize, formatShare, formatValue, type LocalizedFormat, type ValueFormat } from "../core/format.js"
 import { useLocale } from "../../../lib/locale/use-locale.js"
@@ -27,6 +27,9 @@ export interface GaugeProps extends ChartCommonProps, ValueFormat {
   warningAt?: number | null
   /** Threshold at which the value enters the danger state. */
   dangerAt?: number | null
+  /** Which way the level goes bad, as on Meter: `low-bad` for battery charge or signal
+   *  strength puts the bands at the bottom (defaults 0.25 and 0.1). */
+  direction?: MeterDirection
   /** The reading in words under the value: "212 GB of 256 GB". */
   caption?: string
 }
@@ -45,11 +48,13 @@ export interface GaugeProps extends ChartCommonProps, ValueFormat {
 export function Gauge(props: GaugeProps) {
   const messages = useMessages(gaugeMessages, { locale: props.locale })
 
-  const { label, title, state = "ready", value, min = 0, max = 100, warningAt = 0.75, dangerAt = 0.9, caption, unit, format, ...rest } = props
+  const { label, title, state = "ready", value, min = 0, max = 100, warningAt: warningAtProp, dangerAt: dangerAtProp, direction = "high-bad", caption, unit, format, ...rest } = props
+  const warningAt = warningAtProp === undefined ? METER_THRESHOLDS[direction].warningAt : warningAtProp
+  const dangerAt = dangerAtProp === undefined ? METER_THRESHOLDS[direction].dangerAt : dangerAtProp
   const locale = useLocale(props.locale)
   const fmt: LocalizedFormat = useMemo(() => ({ unit, format, locale }), [unit, format, locale])
   const ratio = value === null ? 0 : Math.min(1, Math.max(0, (value - min) / (max - min || 1)))
-  const level = warningAt === null || dangerAt === null ? "normal" : meterLevel(ratio, warningAt ?? 0.75, dangerAt ?? 0.9)
+  const level = warningAt === null || dangerAt === null ? "normal" : meterLevel(ratio, warningAt, dangerAt, direction)
   const status = warningAt !== null && dangerAt !== null
   const tone = level === "normal" ? (status ? "neutral" : undefined) : level
   const table = useMemo<ChartTableModel>(
@@ -71,7 +76,7 @@ export function Gauge(props: GaugeProps) {
   )
   return (
     <ChartFrame {...rest} kind="gauge" label={label} title={title} state={state} table={table} trail={trail} trailSize="value">
-      {(box) => <GaugePlot box={box} ratio={ratio} tone={tone} value={formatValue(value, fmt)} caption={caption} min={formatValue(min, fmt)} max={formatValue(max, fmt)} thresholds={warningAt === null || dangerAt === null ? [] : [warningAt ?? 0.75, dangerAt ?? 0.9]} />}
+      {(box) => <GaugePlot box={box} ratio={ratio} tone={tone} value={formatValue(value, fmt)} caption={caption} min={formatValue(min, fmt)} max={formatValue(max, fmt)} thresholds={warningAt === null || dangerAt === null ? [] : [warningAt, dangerAt]} />}
     </ChartFrame>
   )
 }
@@ -175,6 +180,9 @@ export interface RadialBarProps extends ChartCommonProps, ValueFormat {
   warningAt?: number
   /** Threshold at which the value enters the danger state. */
   dangerAt?: number
+  /** Which way the levels go bad, as on Meter: with `low-bad` a ring at or under a threshold
+   *  takes its tone. */
+  direction?: MeterDirection
 }
 
 /**
@@ -189,17 +197,17 @@ export interface RadialBarProps extends ChartCommonProps, ValueFormat {
 export function RadialBar(props: RadialBarProps) {
   const messages = useMessages(gaugeMessages, { locale: props.locale })
 
-  const { label, title, state = "ready", data, warningAt, dangerAt, unit, format, ...rest } = props
+  const { label, title, state = "ready", data, warningAt, dangerAt, direction, unit, format, ...rest } = props
   const locale = useLocale(props.locale)
   const fmt: LocalizedFormat = useMemo(() => ({ unit, format, locale }), [unit, format, locale])
   const items = useMemo(
     () =>
       data.map((item, index) => {
         const ratio = Math.min(1, Math.max(0, item.value / (item.max ?? 100)))
-        const level = warningAt !== undefined && dangerAt !== undefined ? meterLevel(ratio, warningAt, dangerAt) : "normal"
+        const level = warningAt !== undefined && dangerAt !== undefined ? meterLevel(ratio, warningAt, dangerAt, direction) : "normal"
         return { ...item, ratio, slot: slotFor(index, item.slot), tone: level === "normal" ? item.tone : level }
       }),
-    [data, warningAt, dangerAt]
+    [data, warningAt, dangerAt, direction]
   )
   const table = useMemo<ChartTableModel>(
     () => ({

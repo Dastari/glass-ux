@@ -1762,6 +1762,12 @@ export default defineMessagePack("ar", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}: ${value} (${previousLabel}: ${previous})`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}: ${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}، مرتفع`,
+    readingVeryHigh: ({ reading }) => `${reading}، مرتفع جدًا`,
+    readingLow: ({ reading }) => `${reading}، منخفض`,
+    readingVeryLow: ({ reading }) => `${reading}، منخفض جدًا`,
+  },
   relationshipCanvas: {
     loading: "جارٍ تحميل المخطط",
     diagramLoading: "المخطط قيد التحميل",

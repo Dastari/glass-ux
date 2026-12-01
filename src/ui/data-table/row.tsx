@@ -15,6 +15,7 @@ import {
 } from "react";
 import { IconChevronDown, IconChevronUp } from "../../icons/generated/icons.js";
 import { Button } from "../button/index.js";
+import { TabStopContext } from "../../lib/tab-stop.js";
 import { SelectCheckbox } from "./checkbox.js";
 import { metaOf } from "./columns.js";
 import { TextCell } from "./cells/text.js";
@@ -277,6 +278,9 @@ function DataRowView<T extends RowData>({
       aria-expanded={treegrid && openable ? open : undefined}
       style={{ ...levelStyle(level), transform: `translateY(${top}px)` }}
     >
+      {/* Cell content takes the row's tab stop: a CopyButton in a cell is a Tab away from the
+          active row, and out of the Tab order in the others. */}
+      <TabStopContext value={active ? 0 : -1}>
       {grip !== undefined && controller.grip ? (
         <div role="gridcell" className="fa-dt-cell fa-dt-grip">
           <GripButton
@@ -366,6 +370,7 @@ function DataRowView<T extends RowData>({
           })}
         </div>
       ) : null}
+      </TabStopContext>
     </div>
   );
   return controller.wrap(rowId, element);

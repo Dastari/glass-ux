@@ -11,6 +11,17 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* TextCell copy: the text truncates, the button keeps its place after it. */
+  .fa-dt-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .fa-dt-copy-button {
+    flex: none;
+  }
   .fa-dt-text[data-identifier] {
     font-variant-numeric: tabular-nums;
   }

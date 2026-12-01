@@ -62,10 +62,29 @@ export default function ProgressSection() {
       </Specimen>
 
       <Specimen
+        title="Low is bad"
+        description='direction="low-bad" for battery charge or signal strength: warning at 25% and below, danger at 10% and below, and the tick marks where warning begins. With tone="success" a healthy level is green. The spoken reading adds "low" or "very low".'
+        layout="stack"
+        specimenKey="progress:default:6"
+      >
+        <div className="flex w-110 max-w-full flex-col gap-5" data-testid="meter-low-bad">
+          <Meter direction="low-bad" tone="success" value={86} label="Battery" valueText="86%" />
+          <Meter direction="low-bad" tone="success" value={18} label="Battery" valueText="18%" />
+          <Meter
+            direction="low-bad"
+            value={6}
+            max={60}
+            label="UPS runtime"
+            valueText="6 of 60 minutes"
+          />
+        </div>
+      </Specimen>
+
+      <Specimen
         title="Loading"
         description="Skeletons keep the exact rows: the head line, the track and the data line with its action."
         wide
-        specimenKey="progress:default:6"
+        specimenKey="progress:default:7"
       >
         <div className="grid w-full grid-cols-2 gap-6">
           <SwapSlot
@@ -111,7 +130,7 @@ export default function ProgressSection() {
         title="Over imagery"
         description="Tracks are fills, not glass, so they sit on any surface."
         backdrop
-        specimenKey="progress:default:7"
+        specimenKey="progress:default:8"
       >
         <div className="flex w-110 max-w-full flex-col gap-5">
           <Progress
@@ -125,7 +144,7 @@ export default function ProgressSection() {
 
       <ContainerLab
         description="Bars take the container's width; labels and data lines truncate."
-        specimenKey="progress:default:8"
+        specimenKey="progress:default:9"
       >
         {() => (
           <div className="flex flex-col gap-3 p-2">

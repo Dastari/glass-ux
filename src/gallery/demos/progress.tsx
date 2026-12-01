@@ -79,7 +79,7 @@ export default function ProgressSection() {
         title="Loading"
         description="Skeletons keep the exact rows: the head line, the track and the data line with its action."
         wide
-        specimenKey="progress:default:6"
+        specimenKey="progress:default:7"
       >
         <div className="grid w-full grid-cols-2 gap-6">
           <SwapSlot
@@ -125,7 +125,7 @@ export default function ProgressSection() {
         title="Over imagery"
         description="Tracks are fills, not glass, so they sit on any surface."
         backdrop
-        specimenKey="progress:default:7"
+        specimenKey="progress:default:8"
       >
         <div className="flex w-110 max-w-full flex-col gap-5">
           <Progress
@@ -139,7 +139,7 @@ export default function ProgressSection() {
 
       <ContainerLab
         description="Bars take the container's width; labels and data lines truncate."
-        specimenKey="progress:default:8"
+        specimenKey="progress:default:9"
       >
         {() => (
           <div className="flex flex-col gap-3 p-2">

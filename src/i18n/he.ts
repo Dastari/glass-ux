@@ -1762,6 +1762,12 @@ export default defineMessagePack("he", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}: ${value} (${previousLabel}: ${previous})`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}: ${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}, גבוה`,
+    readingVeryHigh: ({ reading }) => `${reading}, גבוה מאוד`,
+    readingLow: ({ reading }) => `${reading}, נמוך`,
+    readingVeryLow: ({ reading }) => `${reading}, נמוך מאוד`,
+  },
   relationshipCanvas: {
     loading: "טוען את התרשים",
     diagramLoading: "התרשים נטען",

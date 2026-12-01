@@ -82,6 +82,7 @@ export {
   type TableUrlState,
 } from "./url-state.js";
 export { useTableUrlState } from "./use-table-url-state.js";
+export { useRowTabIndex } from "./row-tab-index.js";
 
 export { localPage } from "./local-page.js";
 

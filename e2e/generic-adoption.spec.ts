@@ -152,7 +152,7 @@ test("meter cells retain flex width, exact readings and narrow-track behaviour @
 }) => {
   await page.goto("/components/meter-cell");
   const narrow = page.getByRole("meter", { name: "Seats used" });
-  await expect(narrow).toHaveAttribute("aria-valuetext", "8 / 10");
+  await expect(narrow).toHaveAttribute("aria-valuetext", "8 / 10, high");
   const box = await narrow.locator("..").evaluate((element) => {
     const parent = element.parentElement!;
     parent.style.display = "flex";

@@ -72,34 +72,36 @@
     height: calc(var(--icon-xs) - var(--space-half));
   }
 
-  /* Tones. The rim is half the tone's line so the soft fill reads as one shape. */
+  /* Tones. The rim is half the tone's line so the soft fill reads as one shape. The text of
+     the accent and status tones takes --soft-ink-shift (themes.css), darker in light mode and
+     lighter in dark, so small text on the soft fill keeps 4.5:1 on glass. */
   .fa-badge[data-tone="accent"] {
     --_bg: var(--accent-soft);
-    --_fg: var(--accent-text);
+    --_fg: oklch(from var(--accent-text) calc(l + var(--soft-ink-shift, 0)) c h);
     --_mark: var(--accent);
     --_rim: color-mix(in oklab, var(--accent-line) 45%, transparent);
   }
   .fa-badge[data-tone="success"] {
     --_bg: var(--success-soft);
-    --_fg: var(--success-text);
+    --_fg: oklch(from var(--success-text) calc(l + var(--soft-ink-shift, 0)) c h);
     --_mark: var(--success);
     --_rim: color-mix(in oklab, var(--success-line) 45%, transparent);
   }
   .fa-badge[data-tone="warning"] {
     --_bg: var(--warning-soft);
-    --_fg: var(--warning-text);
+    --_fg: oklch(from var(--warning-text) calc(l + var(--soft-ink-shift, 0)) c h);
     --_mark: var(--warning);
     --_rim: color-mix(in oklab, var(--warning-line) 45%, transparent);
   }
   .fa-badge[data-tone="danger"] {
     --_bg: var(--danger-soft);
-    --_fg: var(--danger-text);
+    --_fg: oklch(from var(--danger-text) calc(l + var(--soft-ink-shift, 0)) c h);
     --_mark: var(--danger);
     --_rim: color-mix(in oklab, var(--danger-line) 45%, transparent);
   }
   .fa-badge[data-tone="info"] {
     --_bg: var(--info-soft);
-    --_fg: var(--info-text);
+    --_fg: oklch(from var(--info-text) calc(l + var(--soft-ink-shift, 0)) c h);
     --_mark: var(--info);
     --_rim: color-mix(in oklab, var(--info-line) 45%, transparent);
   }

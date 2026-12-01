@@ -2701,13 +2701,15 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     onClick: onRowsClick,
     onDoubleClick: onRowsDoubleClick,
     onMouseDown: onRowsMouseDown,
-    // Focus inside a panel keeps the panel mounted while its row scrolls away.
-    onFocus: expandable
-      ? (event: ReactFocusEvent<HTMLDivElement>) => {
-          const hit = lineFromEvent(event.target);
-          if (hit?.kind === "detail") setActiveIndex(hit.index);
-        }
-      : undefined,
+    // Focus inside a panel keeps the panel mounted while its row scrolls away. A control in a
+    // cell that takes focus (a click on a row's CopyButton) makes its row the tab stop, so Tab
+    // and Shift+Tab continue from there.
+    onFocus: (event: ReactFocusEvent<HTMLDivElement>) => {
+      const hit = lineFromEvent(event.target);
+      if (!hit) return;
+      if (hit.kind === "detail" || (hit.kind === "row" && event.target !== hit.element))
+        setActiveIndex(hit.index);
+    },
     "data-row-open": openOnClick ? "click" : undefined,
   };
 

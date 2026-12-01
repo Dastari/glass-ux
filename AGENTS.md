@@ -275,6 +275,8 @@ instead (a `needs-owner` label and a comment). The local route:
   edge-to-edge content. The audit (`e2e/focus-reach.spec.ts`) leaves the window pages out until then.
 - Base UI warns once in a while in dev that a RadioGroup changes from uncontrolled to controlled
   (two in a full e2e run); not yet traced to a component.
+- Dark Facets: a neutral Badge's muted text reads 4.07–4.47:1 on its fill over glass in eight palettes
+  (`e2e/badge-contrast.spec.ts` leaves that pair out). The tones take `--soft-ink-shift` since 0.19.17.
 - Dark Glass: `--code-comment` in a CodeBlock bare on a canvas is 3.72:1 at worst (Ruby on Hills)
   and about 4:1 on Network, Harbour and Facets. Line numbers are fine (5.59:1), and
   `e2e/code-tokens.spec.ts` holds only those in dark.

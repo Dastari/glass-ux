@@ -49,6 +49,7 @@
     --danger-text: oklch(0.52 0.2 22);
     --danger-soft: oklch(0.575 0.215 22 / 0.1);
     --danger-line: oklch(0.575 0.215 22 / 0.4);
+    --soft-ink-shift: -0.07;
     --code-add-text: oklch(0.4 0.12 152);
     --code-add-tint: var(--success-soft);
     --code-remove-text: oklch(0.44 0.19 22);
@@ -120,6 +121,7 @@
     --danger-text: oklch(0.77 0.15 22);
     --danger-soft: oklch(0.62 0.21 22 / 0.18);
     --danger-line: oklch(0.68 0.2 22 / 0.5);
+    --soft-ink-shift: 0.03;
     --code-add-text: var(--success-text);
     --code-add-tint: var(--success-soft);
     --code-remove-text: var(--danger-text);

@@ -1762,6 +1762,12 @@ export default defineMessagePack("ja", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}：${value}（${previousLabel}：${previous}）`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}：${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}、高い`,
+    readingVeryHigh: ({ reading }) => `${reading}、非常に高い`,
+    readingLow: ({ reading }) => `${reading}、低い`,
+    readingVeryLow: ({ reading }) => `${reading}、非常に低い`,
+  },
   relationshipCanvas: {
     loading: "図を読み込み中",
     diagramLoading: "図を読み込んでいます",

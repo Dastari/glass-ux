@@ -3,14 +3,40 @@ import type { CSSProperties, ReactNode } from "react"
 import { cx } from "../../lib/cx.js"
 import { formatPercent } from "../../lib/locale/intl.js"
 import { useLocale } from "../../lib/locale/use-locale.js"
+import { useMessages } from "../../lib/i18n/index.js"
 import { Skeleton } from "../skeleton/index.js"
+import { meterMessages } from "./messages.js"
 
 export type MeterLevel = "normal" | "warning" | "danger"
 
-/** Which band a fill ratio falls in. Thresholds are fractions of max (0–1). */
-export function meterLevel(ratio: number, warningAt = 0.75, dangerAt = 0.9): MeterLevel {
-  if (ratio >= dangerAt) return "danger"
-  if (ratio >= warningAt) return "warning"
+/**
+ * Which way a level goes bad. `high-bad` (the default): used space, temperature, wear, where
+ * the warning and danger bands are at the top. `low-bad`: battery charge, signal strength,
+ * runtime remaining, where they are at the bottom.
+ */
+export type MeterDirection = "high-bad" | "low-bad"
+
+/** The default thresholds, as fractions of max, for each direction. */
+export const METER_THRESHOLDS: Record<MeterDirection, { warningAt: number; dangerAt: number }> = {
+  "high-bad": { warningAt: 0.75, dangerAt: 0.9 },
+  "low-bad": { warningAt: 0.25, dangerAt: 0.1 },
+}
+
+/**
+ * Which band a fill ratio falls in. Thresholds are fractions of max (0–1). With `high-bad` a
+ * ratio at or above a threshold is in its band; with `low-bad`, at or below it.
+ */
+export function meterLevel(ratio: number, warningAt?: number, dangerAt?: number, direction: MeterDirection = "high-bad"): MeterLevel {
+  const defaults = METER_THRESHOLDS[direction]
+  const warn = warningAt ?? defaults.warningAt
+  const danger = dangerAt ?? defaults.dangerAt
+  if (direction === "low-bad") {
+    if (ratio <= danger) return "danger"
+    if (ratio <= warn) return "warning"
+    return "normal"
+  }
+  if (ratio >= danger) return "danger"
+  if (ratio >= warn) return "warning"
   return "normal"
 }
 
@@ -22,10 +48,15 @@ export interface MeterProps {
   label?: ReactNode
   /** The reading, with units: "212 GB of 256 GB". Defaults to the percentage. */
   valueText?: string
-  /** Fraction of max where the bar turns warning (default 0.75) and danger (0.9). */
+  /** Fraction of max where the bar turns warning: at or above it (default 0.75), or at or
+   *  below it with `direction="low-bad"` (default 0.25). */
   warningAt?: number
-  /** Threshold at which the value enters the danger state. */
+  /** Fraction of max where the bar turns danger: default 0.9, or 0.1 with `direction="low-bad"`. */
   dangerAt?: number
+  /** Which way the level goes bad: `high-bad` (default) for disk use or temperature, `low-bad`
+   *  for battery charge or signal strength, whose warning and danger bands are at the bottom.
+   *  Past a threshold the spoken reading says so: "212 GB of 256 GB, high", "8%, very low". */
+  direction?: MeterDirection
   /** `stacked`: label and reading above the bar. `inline`: bar then reading on one line —
    *  for table cells and dense lists. */
   layout?: "stacked" | "inline"
@@ -34,7 +65,8 @@ export interface MeterProps {
    *  being compared, such as disk use in a table. Warning and danger apply past their
    *  thresholds either way. `success` is green for a level where more is good, such as licence
    *  seats all assigned: it has no thresholds, so a full bar stays green, unless you set
-   *  `warningAt` or `dangerAt`. */
+   *  `warningAt`, `dangerAt` or `direction`. A battery is `tone="success" direction="low-bad"`:
+   *  green while charged, warning and danger as it runs down. */
   tone?: "neutral" | "data" | "success"
   /** Accessible name when there is no visible label. */
   "aria-label"?: string
@@ -53,27 +85,38 @@ export function Meter({
   valueText,
   warningAt: warningAtProp,
   dangerAt: dangerAtProp,
+  direction: directionProp,
   layout = "stacked",
   tone = "neutral",
   className,
   "aria-label": ariaLabel,
 }: MeterProps) {
   const locale = useLocale()
+  const messages = useMessages(meterMessages)
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
-  const warningAt = warningAtProp ?? 0.75
-  const dangerAt = dangerAtProp ?? 0.9
-  // Success has no thresholds unless the host sets one.
-  const thresholds = tone !== "success" || warningAtProp !== undefined || dangerAtProp !== undefined
-  const level = thresholds ? meterLevel(ratio, warningAt, dangerAt) : "normal"
+  const direction = directionProp ?? "high-bad"
+  const warningAt = warningAtProp ?? METER_THRESHOLDS[direction].warningAt
+  const dangerAt = dangerAtProp ?? METER_THRESHOLDS[direction].dangerAt
+  // Success has no thresholds unless the host sets one, or says which way is bad.
+  const thresholds = tone !== "success" || warningAtProp !== undefined || dangerAtProp !== undefined || directionProp !== undefined
+  const level = thresholds ? meterLevel(ratio, warningAt, dangerAt, direction) : "normal"
   const reading = valueText ?? formatPercent(locale, Math.round(ratio * 100))
+  // The band is drawn in colour; it is spoken too.
+  const spoken =
+    level === "normal"
+      ? reading
+      : direction === "low-bad"
+        ? (level === "danger" ? messages.readingVeryLow : messages.readingLow)({ reading })
+        : (level === "danger" ? messages.readingVeryHigh : messages.readingHigh)({ reading })
   return (
     <BaseMeter.Root
       value={value}
       max={max}
       aria-label={label ? undefined : ariaLabel}
-      aria-valuetext={reading}
+      aria-valuetext={spoken}
       className={cx("fa-meter", className)}
       data-level={level}
+      data-direction={direction === "low-bad" ? direction : undefined}
       data-layout={layout}
       data-tone={tone === "neutral" ? undefined : tone}
       data-unmarked={thresholds ? undefined : ""}

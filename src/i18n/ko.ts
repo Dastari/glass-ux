@@ -1762,6 +1762,12 @@ export default defineMessagePack("ko", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}: ${value} (${previousLabel}: ${previous})`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}: ${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}, 높음`,
+    readingVeryHigh: ({ reading }) => `${reading}, 매우 높음`,
+    readingLow: ({ reading }) => `${reading}, 낮음`,
+    readingVeryLow: ({ reading }) => `${reading}, 매우 낮음`,
+  },
   relationshipCanvas: {
     loading: "다이어그램 불러오는 중",
     diagramLoading: "다이어그램을 불러오는 중입니다",

@@ -1762,6 +1762,12 @@ export default defineMessagePack("zh-Hans", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}：${value}（${previousLabel}：${previous}）`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}：${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}，偏高`,
+    readingVeryHigh: ({ reading }) => `${reading}，过高`,
+    readingLow: ({ reading }) => `${reading}，偏低`,
+    readingVeryLow: ({ reading }) => `${reading}，过低`,
+  },
   relationshipCanvas: {
     loading: "正在加载图表",
     diagramLoading: "图表正在加载",

@@ -18,6 +18,7 @@ takes the status tone instead.
 | --- | --- | --- | --- | --- | --- |
 | dangerAt | `number \| undefined` | See type | no | — | Threshold at which the value enters the danger state. |
 | data | `readonly RadialBarItem[]` | See type | yes | — | Typed records rendered by the component. |
+| direction | `MeterDirection \| undefined` | "high-bad", "low-bad" | no | — | Which way the levels go bad, as on Meter: with `low-bad` a ring at or under a threshold takes its tone. |
 | emptyText | `ReactNode` | See type | no | — | One factual line for the empty state (R2.5): "No samples in the last hour". |
 | errorText | `ReactNode` | See type | no | — | What failed and what to do (R2.4): "Agent offline — retry when NST-C106 reconnects". |
 | format | `((value: number, locale: string) => string) \| undefined` | See type | no | — | Full control of the number (the unit is still appended). Receives the chart's resolved locale as its second argument. |

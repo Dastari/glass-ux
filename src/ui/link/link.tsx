@@ -3,6 +3,7 @@ import { IconExternalLink } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
 import { useMessages } from "../../lib/i18n/use-messages.js"
 import { linkMessages } from "./messages.js"
+import { useTabStop } from "../../lib/tab-stop.js"
 
 /**
  * How a link looks:
@@ -48,8 +49,10 @@ export function Link({
   ...rest
 }: LinkProps) {
   const t = useMessages(linkMessages, { labels })
+  const tabIndex = useTabStop(rest.tabIndex)
   const props = {
     ...rest,
+    tabIndex,
     href: disabled ? undefined : href,
     className: cx("fa-link", className),
     "data-variant": variant,

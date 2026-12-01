@@ -42,10 +42,72 @@ describe("Meter tone", () => {
       </>
     )
     const cell = screen.getByRole("meter", { name: "Media volume used" })
-    expect(cell).toHaveAttribute("aria-valuetext", "42 GB of 50 GB")
+    expect(cell).toHaveAttribute("aria-valuetext", "42 GB of 50 GB, high")
     expect(root("Media volume used")).toHaveAttribute("data-tone", "data")
     expect(root("Media volume used")).toHaveAttribute("data-level", "warning")
     expect(root("Seats used")).not.toHaveAttribute("data-tone")
+  })
+})
+
+describe("Meter direction", () => {
+  it("puts the bands at the top by default and at the bottom for low-bad", () => {
+    render(
+      <>
+        <Meter value={20} aria-label="Disk 20" />
+        <Meter value={20} direction="low-bad" aria-label="Battery 20" />
+        <Meter value={10} direction="low-bad" aria-label="Battery 10" />
+        <Meter value={26} direction="low-bad" aria-label="Battery 26" />
+        <Meter value={95} direction="low-bad" aria-label="Battery 95" />
+      </>
+    )
+    expect(root("Disk 20")).toHaveAttribute("data-level", "normal")
+    expect(root("Battery 20")).toHaveAttribute("data-level", "warning")
+    expect(root("Battery 20")).toHaveAttribute("data-direction", "low-bad")
+    expect(root("Battery 10")).toHaveAttribute("data-level", "danger")
+    expect(root("Battery 26")).toHaveAttribute("data-level", "normal")
+    expect(root("Battery 95")).toHaveAttribute("data-level", "normal")
+    // The tick marks where warning begins.
+    expect((root("Battery 20") as HTMLElement).style.getPropertyValue("--_warn-at")).toBe("25%")
+  })
+
+  it("speaks the band past a threshold, in the direction's words", () => {
+    render(
+      <>
+        <Meter value={50} aria-label="Healthy" valueText="50 GB of 100 GB" />
+        <Meter value={80} aria-label="High" valueText="80 GB of 100 GB" />
+        <Meter value={95} aria-label="Very high" />
+        <Meter value={20} direction="low-bad" aria-label="Low" />
+        <Meter value={5} direction="low-bad" aria-label="Very low" valueText="5 of 100 minutes" />
+      </>
+    )
+    expect(screen.getByRole("meter", { name: "Healthy" })).toHaveAttribute("aria-valuetext", "50 GB of 100 GB")
+    expect(screen.getByRole("meter", { name: "High" })).toHaveAttribute("aria-valuetext", "80 GB of 100 GB, high")
+    expect(screen.getByRole("meter", { name: "Very high" })).toHaveAttribute("aria-valuetext", "95%, very high")
+    expect(screen.getByRole("meter", { name: "Low" })).toHaveAttribute("aria-valuetext", "20%, low")
+    expect(screen.getByRole("meter", { name: "Very low" })).toHaveAttribute("aria-valuetext", "5 of 100 minutes, very low")
+    // The visible reading stays the value alone.
+    expect(root("Very low").querySelector(".fa-meter-value")).toHaveTextContent(/^5 of 100 minutes$/)
+  })
+
+  it("gives a success meter thresholds once a direction is set", () => {
+    render(
+      <>
+        <Meter tone="success" value={5} aria-label="Seats" />
+        <Meter tone="success" direction="low-bad" value={5} aria-label="Battery" />
+        <Meter tone="success" direction="low-bad" value={80} aria-label="Charged" />
+      </>
+    )
+    expect(root("Seats")).toHaveAttribute("data-level", "normal")
+    expect(root("Seats")).toHaveAttribute("data-unmarked")
+    expect(root("Battery")).toHaveAttribute("data-level", "danger")
+    expect(root("Charged")).toHaveAttribute("data-level", "normal")
+    expect(root("Charged")).not.toHaveAttribute("data-unmarked")
+  })
+
+  it("passes through MeterCell", () => {
+    render(<MeterCell direction="low-bad" label="Wi-Fi signal" value={22} valueText="22%" />)
+    expect(root("Wi-Fi signal")).toHaveAttribute("data-level", "warning")
+    expect(screen.getByRole("meter", { name: "Wi-Fi signal" })).toHaveAttribute("aria-valuetext", "22%, low")
   })
 })
 

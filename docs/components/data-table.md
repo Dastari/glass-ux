@@ -106,6 +106,33 @@ For a complete server result, supply `onExport({ format, columns, filters, sort,
 The callback owns fetching and delivering that export. Local export does not fetch unloaded
 rows. Selections retained from earlier pages use their cached records.
 
+## Controls in cells
+
+The table is one tab stop: arrow keys move between rows, and Tab from the focused row reaches
+that row's own controls (selection, expander, actions) and then leaves the table. Content in
+cells joins the same order. Button, Link, ButtonLink and the controls built on them, such as
+CopyButton, take the row's tab index on their own: 0 in the focused row, -1 in the others. A
+focusable element of your own reads it from `useRowTabIndex()`. Focusing a control in a cell,
+by a click for example, makes its row the focused one. Do not set `tabIndex={-1}` on cell
+controls: keyboard users then cannot reach them at all.
+
+For values people paste elsewhere, `TextCell`'s `copy` adds a CopyButton after the text. It
+keeps its space at rest and shows while the row is hovered or holds focus.
+
+```tsx
+col.accessor("serial", {
+  header: "Serial number",
+  cell: ({ getValue }) => <TextCell identifier copy={{ label: "Copy serial number" }}>{getValue()}</TextCell>,
+})
+
+function OwnLink({ href, children }: { href: string; children: ReactNode }) {
+  const tabIndex = useRowTabIndex()
+  return <a href={href} tabIndex={tabIndex}>{children}</a>
+}
+```
+
+`copy` copies the text when it is a string; give `copy={{ value }}` otherwise.
+
 ## Column ordering and wording
 
 Header grips use the shared drag engine, preview and automatic scrolling. Column menus offer

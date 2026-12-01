@@ -1762,6 +1762,12 @@ export default defineMessagePack("nl", {
     withPrevious: ({ label, value, previousLabel, previous }) => `${label}: ${value} (${previousLabel}: ${previous})`,
     previousLine: ({ previousLabel, previous }) => `${previousLabel}: ${previous}`,
   },
+  meter: {
+    readingHigh: ({ reading }) => `${reading}, hoog`,
+    readingVeryHigh: ({ reading }) => `${reading}, zeer hoog`,
+    readingLow: ({ reading }) => `${reading}, laag`,
+    readingVeryLow: ({ reading }) => `${reading}, zeer laag`,
+  },
   relationshipCanvas: {
     loading: "Diagram laden",
     diagramLoading: "Het diagram wordt geladen",

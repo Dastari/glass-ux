@@ -19,7 +19,8 @@ not a state (warningAt={null}) wears the data colour, --chart-1.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | caption | `string \| undefined` | See type | no | — | The reading in words under the value: "212 GB of 256 GB". |
-| dangerAt | `number \| null \| undefined` | See type | no | 0.9 | Threshold at which the value enters the danger state. |
+| dangerAt | `number \| null \| undefined` | See type | no | — | Threshold at which the value enters the danger state. |
+| direction | `MeterDirection \| undefined` | "high-bad", "low-bad" | no | "high-bad" | Which way the level goes bad, as on Meter: `low-bad` for battery charge or signal strength puts the bands at the bottom (defaults 0.25 and 0.1). |
 | emptyText | `ReactNode` | See type | no | — | One factual line for the empty state (R2.5): "No samples in the last hour". |
 | errorText | `ReactNode` | See type | no | — | What failed and what to do (R2.4): "Agent offline — retry when NST-C106 reconnects". |
 | format | `((value: number, locale: string) => string) \| undefined` | See type | no | — | Full control of the number (the unit is still appended). Receives the chart's resolved locale as its second argument. |
@@ -32,7 +33,7 @@ not a state (warningAt={null}) wears the data colour, --chart-1.
 | title | `string \| undefined` | See type | no | — | A visible label in Metric's label role. Omit inside a panel whose header already names it. |
 | unit | `ChartUnit \| undefined` | See type | no | — | "%", "GB", "ms", or a counted noun ({ one, other })… "%" sticks to the number; other units take a space. |
 | value | `number \| null` | See type | yes | — | The controlled value. Keep it in application state and update it in the change callback. |
-| warningAt | `number \| null \| undefined` | See type | no | 0.75 | Fractions of the range where the gauge turns warning and danger (Meter's defaults). Pass null when the value is not a state: it then wears the data colour (--chart-1). |
+| warningAt | `number \| null \| undefined` | See type | no | — | Fractions of the range where the gauge turns warning and danger (Meter's defaults). Pass null when the value is not a state: it then wears the data colour (--chart-1). |
 
 Inherited properties:
 

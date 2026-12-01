@@ -1125,6 +1125,61 @@ function SoftwareTable({
   );
 }
 
+/* ── Copyable values: a CopyButton in a cell joins the row's tab stop ───────────── */
+interface Adapter {
+  id: string;
+  device: string;
+  serial: string;
+  mac: string;
+}
+
+const ADAPTERS: Adapter[] = [
+  { id: "a1", device: "NST-C106", serial: "8CC0481GWV", mac: "3C:52:A1:0F:7E:21" },
+  { id: "a2", device: "LMN-4E5E", serial: "5CG2207QKD", mac: "3C:52:A1:14:B9:0C" },
+  { id: "a3", device: "HBR-0912", serial: "MXL3310ZPT", mac: "F8:0D:AC:62:11:9E" },
+];
+const adapterColumn = createDataTableColumns<Adapter>();
+const adapterColumns = adapterColumn.columns([
+  adapterColumn.accessor("device", { header: "Device", width: 9 }),
+  adapterColumn.accessor("serial", {
+    header: "Serial number",
+    width: 11,
+    cell: ({ getValue }) => (
+      <TextCell identifier copy={{ label: "Copy serial number" }}>
+        {getValue()}
+      </TextCell>
+    ),
+  }),
+  adapterColumn.accessor("mac", {
+    header: "MAC address",
+    width: 12,
+    cell: ({ getValue }) => (
+      <TextCell identifier copy={{ label: "Copy MAC address" }}>
+        {getValue()}
+      </TextCell>
+    ),
+  }),
+]);
+
+function CopyableDemo() {
+  return (
+    <div data-testid="dt-copy">
+      <DataTable<Adapter>
+        id="gallery-copy"
+        label="Network adapters"
+        rows={ADAPTERS}
+        rowCount={ADAPTERS.length}
+        columns={adapterColumns}
+        getRowId={(row) => row.id}
+        getRowLabel={(row) => row.device}
+        height="auto"
+        selectable={false}
+        noun={{ one: "adapter", other: "adapters" }}
+      />
+    </div>
+  );
+}
+
 /* ── A person's choice of view, a grid of cards and cards drawn by the host ─────────── */
 interface DeployPackage {
   id: string;
@@ -1865,6 +1920,14 @@ function DataTableSection() {
         <div data-testid="dt-auto">
           <SoftwareTable />
         </div>
+      </Specimen>
+
+      <Specimen
+        title="Copyable values"
+        description="TextCell's copy option adds a CopyButton after a value. Tab from the focused row reaches the row's buttons, then leaves the table; the buttons in other rows stay out of the Tab order. Your own focusable content takes the same tab index from useRowTabIndex."
+        layout="bare"
+      >
+        <CopyableDemo />
       </Specimen>
 
       <ContainerLab>

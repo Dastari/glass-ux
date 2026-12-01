@@ -215,6 +215,10 @@
    * later so a dark <html> wins that tie. Browsers without @scope (Firefox ESR 140) read
    * scope-fallback.css, which `pnpm styles` regenerates from these blocks and brand.css.
    *
+   * --soft-ink-shift moves the text lightness of the accent and status tones where they sit on
+   * their own soft fill (a Badge): 0.07 darker in light mode and 0.03 lighter in dark, so small
+   * text keeps 4.5:1 on glass over every canvas (e2e/badge-contrast.spec.ts).
+   *
    * Flat's canvas reads --canvas-flat-light and --canvas-flat-dark when they are set: an
    * application sets them on :root, or on its own [data-palette], to choose its Flat canvas.
    */
@@ -265,6 +269,7 @@
       --danger-text: oklch(0.52 0.2 22);
       --danger-soft: oklch(0.575 0.215 22 / 0.1);
       --danger-line: oklch(0.575 0.215 22 / 0.4);
+      --soft-ink-shift: -0.07;
       --code-add-text: oklch(0.4 0.12 152);
       --code-add-tint: var(--success-soft);
       --code-remove-text: oklch(0.44 0.19 22);
@@ -344,6 +349,7 @@
       --danger-text: oklch(0.77 0.15 22);
       --danger-soft: oklch(0.62 0.21 22 / 0.18);
       --danger-line: oklch(0.68 0.2 22 / 0.5);
+      --soft-ink-shift: 0.03;
       --code-add-text: var(--success-text);
       --code-add-tint: var(--success-soft);
       --code-remove-text: var(--danger-text);

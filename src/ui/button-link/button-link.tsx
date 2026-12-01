@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../../lib/cx.js";
+import { useTabStop } from "../../lib/tab-stop.js";
 import type { ButtonSize, ButtonVariant } from "../button/index.js";
 
 export interface ButtonLinkProps extends Omit<ComponentProps<"a">, "children"> {
@@ -37,8 +38,10 @@ export function ButtonLink({
   children,
   ...rest
 }: ButtonLinkProps) {
+  const tabIndex = useTabStop(rest.tabIndex);
   const props = {
     ...rest,
+    tabIndex,
     className: cx("fa-btn fa-pressable fa-lit", className),
     "data-variant": variant,
     "data-size": size,

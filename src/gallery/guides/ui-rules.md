@@ -112,6 +112,8 @@ screenshot or accessibility check does not establish layout stability.
 - **R3.9** A level (Meter, MeterCell, Gauge) is neutral while healthy, so a calm page stays
   calm. Pass `tone="data"` to Meter or MeterCell only where the healthy level is the data
   being compared, such as a disk column; warning and danger still apply past the thresholds.
+  Where less is worse (battery charge, signal strength, runtime left), pass
+  `direction="low-bad"` so warning and danger sit at the bottom; never drop the thresholds.
 
 ## R4 · Materials
 

@@ -13,6 +13,7 @@ import {
 import { IconCheck, IconError, IconSpinner } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
 import { feedbackHold } from "../../lib/motion.js"
+import { useTabStop } from "../../lib/tab-stop.js"
 import { Tooltip } from "../tooltip/index.js"
 
 export type ButtonVariant =
@@ -104,6 +105,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const messages = useMessages(buttonMessages)
+  const tabIndex = useTabStop(rest.tabIndex)
 
   const iconOnly = !hasContent(children)
   const tracksStatus = status !== undefined
@@ -127,6 +129,7 @@ export function Button({
   const button = (
     <BaseButton
       {...rest}
+      tabIndex={tabIndex}
       disabled={isDisabled || busy}
       focusableWhenDisabled={busy || Boolean(disabledReason) || focusableWhenDisabled}
       aria-busy={busy || undefined}

@@ -4,6 +4,7 @@ import type { Row, RowSelectionState } from "@tanstack/react-table";
 import { Fragment, memo, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { IconChevronDown, IconChevronUp } from "../../icons/generated/icons.js";
 import { Button } from "../button/index.js";
+import { TabStopContext } from "../../lib/tab-stop.js";
 import { Skeleton } from "../skeleton/index.js";
 import { CellPlaceholder, type BodyExpansion } from "./body.js";
 import { SelectCheckbox } from "./checkbox.js";
@@ -216,6 +217,7 @@ function CardView<T extends RowData>({
       aria-expanded={treegrid && openable ? open : undefined}
       style={levelStyle(level)}
     >
+      <TabStopContext value={active ? 0 : -1}>
       {grip !== undefined && controller.grip ? (
         <div role="gridcell" className="fa-dt-card-grip">
           <GripButton
@@ -293,6 +295,7 @@ function CardView<T extends RowData>({
             : null}
         </div>
       )}
+      </TabStopContext>
     </div>
   );
   return controller.wrap(rowId, element);

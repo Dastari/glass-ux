@@ -31,7 +31,7 @@
     --_stroke: calc(var(--icon-stroke) * 1.14);
     color: var(--fg-subtle);
     transition:
-      rotate var(--duration-base) var(--ease-standard),
+      rotate var(--duration-base) var(--ease-spring),
       color var(--duration-fast) var(--ease-standard);
   }
   .fa-accordion-trigger[data-panel-open] > .fa-accordion-chevron {

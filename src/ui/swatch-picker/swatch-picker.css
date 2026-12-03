@@ -86,7 +86,19 @@
     box-shadow:
       inset 0 0 0 var(--border-width) var(--_rim),
       0 0 0 var(--border-width) var(--glass-edge);
-    transition: box-shadow var(--duration-fast) var(--ease-standard);
+    transition-property: transform, box-shadow;
+    transition-duration: var(--duration-release), var(--duration-base);
+    transition-timing-function: var(--ease-bounce), var(--ease-spring);
+  }
+  .fa-swatch-picker-item:hover:not([data-disabled], [data-pressed]) > .fa-swatch-picker-dot {
+    transform: scale(1.14);
+    transition-duration: var(--duration-base), var(--duration-base);
+    transition-timing-function: var(--ease-spring), var(--ease-spring);
+  }
+  .fa-swatch-picker-item:active:not([data-disabled]) > .fa-swatch-picker-dot {
+    transform: scale(0.86);
+    transition-duration: var(--duration-instant), var(--duration-fast);
+    transition-timing-function: var(--ease-standard), var(--ease-standard);
   }
   .fa-swatch-picker-dot[data-colour] {
     background-color: var(--_swatch);

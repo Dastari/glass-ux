@@ -18,6 +18,7 @@
   }
   .fa-shell-rail-list {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -32,7 +33,27 @@
     scrollbar-width: none;
     list-style: none;
   }
+  /* Active liquid tile gliding between L1 destinations along the rail (fa-glide, axis y). */
+  .fa-shell-rail-indicator {
+    --glide-radius: var(--radius-control);
+    z-index: 0;
+    inset-inline: 0;
+    width: var(--target-min);
+    margin-inline: auto;
+    background-color: var(--accent-soft);
+    box-shadow: inset 0 var(--border-width) 0 0 var(--glass-rim-top);
+  }
+  .fa-shell-rail[data-labels] .fa-shell-rail-indicator {
+    inset-inline: max(var(--space-1), var(--focus-reach));
+    width: auto;
+    margin-inline: 0;
+  }
+  .fa-shell-rail-list:has(.fa-shell-rail-item:active:not([data-disabled])) > .fa-shell-rail-indicator {
+    scale: 0.92 1;
+  }
   .fa-shell-rail-entry {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: none;
   }
@@ -103,6 +124,12 @@
   }
   .fa-shell-rail-item[data-active]:hover {
     background-color: var(--accent-soft-hover);
+  }
+  .fa-shell-rail-list:has(> .fa-shell-rail-indicator:not([hidden])) .fa-shell-rail-item[data-active] {
+    background-color: transparent;
+  }
+  .fa-shell-rail-list:has(> .fa-shell-rail-indicator:not([hidden])) .fa-shell-rail-item[data-active]:hover {
+    background-color: var(--fill-hover);
   }
 
   /* ── Labels ─────────────────────────────────────────────────────────────── */

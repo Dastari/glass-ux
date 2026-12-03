@@ -4,7 +4,6 @@ import { useRef, useState, type ReactNode } from "react"
 import { IconMoon, IconSun, IconSystem } from "../../icons/generated/icons.js"
 import {
   BACKGROUND_LABELS,
-  type GlassRendering,
   BACKGROUNDS,
   FONT_OPTIONS,
   isLocked,
@@ -14,6 +13,9 @@ import {
   useAppearance,
   type Appearance,
   type BackgroundStyle,
+  type CornerShape,
+  type GlassRendering,
+  type GlassVariant,
 } from "../../lib/appearance/index.js"
 import { cx } from "../../lib/cx.js"
 import { useMessages } from "../../lib/i18n/use-messages.js"
@@ -31,13 +33,13 @@ import { appearanceSettingsMessages } from "./messages.js"
 
 /**
  * The groups AppearanceSettings can show:
- *   style       Glass or Flat, and blur on or off (opt-in)
+ *   style       Glass or Flat, glass optics and blur on or off (opt-in)
  *   theme       mode and palette
  *   colours     the person's own accent, second accent and canvas tint
  *   background  the canvas style, and a picture for the Picture background
  *   display     material, density and animation
  *   size        interface size
- *   shape       corner rounding and line weight
+ *   shape       corner shape, corner rounding and line weight
  *   fonts       interface, heading and code fonts
  */
 export type AppearanceSection = "style" | "theme" | "colours" | "background" | "display" | "size" | "shape" | "fonts"
@@ -141,6 +143,29 @@ export function AppearanceSettings({
                 options={[
                   { value: "glass", label: t.styleGlass },
                   { value: "flat", label: t.styleFlat },
+                ]}
+              />
+            }
+          />
+        )),
+        flatRow("glassVariant", (fixed, overridden) => (
+          <SettingRow
+            key="optics"
+            label={t.glassOptics}
+            description={flatNote(fixed, overridden, t.glassOpticsDescription)}
+            disabled={fixed}
+            control={
+              <Segmented<GlassVariant>
+                aria-label={t.glassOptics}
+                disabled={fixed}
+                value={appearance.glassVariant ?? "classic"}
+                onValueChange={(glassVariant) => update({ glassVariant })}
+                options={[
+                  { value: "classic", label: t.opticsClassic },
+                  { value: "optical", label: t.opticsOptical },
+                  { value: "bezel", label: t.opticsBezel },
+                  { value: "hybrid", label: t.opticsHybrid },
+                  { value: "snell", label: t.opticsSnell },
                 ]}
               />
             }
@@ -359,6 +384,25 @@ export function AppearanceSettings({
       )),
     shape: () => (
       <FormGroup key="shape" label={t.shape}>
+        {row("cornerShape", (fixed) => (
+          <SettingRow
+            label={t.cornerShape}
+            description={note(fixed, t.cornerShapeDescription)}
+            disabled={fixed}
+            control={
+              <Segmented<CornerShape>
+                aria-label={t.cornerShape}
+                disabled={fixed}
+                value={appearance.cornerShape ?? "round"}
+                onValueChange={(cornerShape) => update({ cornerShape })}
+                options={[
+                  { value: "round", label: t.cornerRound },
+                  { value: "squircle", label: t.cornerSquircle },
+                ]}
+              />
+            }
+          />
+        ))}
         {row("radiusScale", (fixed) => (
           <SettingRow
             label={t.radius}

@@ -167,4 +167,31 @@ describe("appearance boot script", () => {
     applyAppearance(root, { ...appearance, style: "glass" }, false);
     expect(root.dataset).toMatchObject({ style: "glass", ...saved });
   });
+
+  it("applies glassVariant in both boot and apply paths and clears it in Flat or classic", () => {
+    expect(snapshot(runBoot(null)).data).not.toHaveProperty("glassVariant");
+    for (const glassVariant of ["optical", "bezel", "hybrid", "snell"] as const) {
+      const stored = { glassVariant };
+      expect(snapshot(runBoot(stored))).toEqual(snapshot(runApply(stored)));
+      expect(snapshot(runBoot(stored)).data).toMatchObject({ glassVariant });
+    }
+    const flatHybrid = { style: "flat", glassVariant: "hybrid" } as Partial<Appearance>;
+    expect(snapshot(runBoot(flatHybrid))).toEqual(snapshot(runApply(flatHybrid)));
+    expect(snapshot(runBoot(flatHybrid)).data).not.toHaveProperty("glassVariant");
+  });
+
+  it("applies cornerShape independently of style and glassVariant in boot and apply paths", () => {
+    expect(snapshot(runBoot(null)).data).not.toHaveProperty("cornerShape");
+    for (const stored of [
+      { cornerShape: "squircle" },
+      { style: "flat", cornerShape: "squircle" },
+      { glassVariant: "classic", cornerShape: "squircle" },
+    ] as Array<Partial<Appearance>>) {
+      expect(snapshot(runBoot(stored))).toEqual(snapshot(runApply(stored)));
+      expect(snapshot(runBoot(stored)).data).toMatchObject({ cornerShape: "squircle" });
+    }
+    const round = { cornerShape: "round" } as Partial<Appearance>;
+    expect(snapshot(runBoot(round))).toEqual(snapshot(runApply(round)));
+    expect(snapshot(runBoot(round)).data).not.toHaveProperty("cornerShape");
+  });
 });

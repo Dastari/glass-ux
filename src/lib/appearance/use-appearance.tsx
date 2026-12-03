@@ -11,6 +11,7 @@ import {
 import { mediaList } from "../use-media-query.js"
 import { installShimmerSync } from "../motion.js"
 import { installPointerLight } from "./optics.js"
+import { installLiquidRefraction } from "./liquid.js"
 
 interface AppearanceContextValue {
   appearance: Appearance
@@ -117,6 +118,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   // Lit glass follows a fine pointer; it checks the motion and material switches itself.
   useEffect(() => installPointerLight(), [])
+  // Liquid Glass Snell refraction runs only when hybrid/snell variant is active in Chromium.
+  useEffect(() => installLiquidRefraction(), [])
   // Skeleton shimmers sweep in one beat.
   useEffect(() => installShimmerSync(), [])
 

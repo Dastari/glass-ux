@@ -16,10 +16,12 @@ import {
   APPEARANCE_RANGES,
   BACKGROUNDS,
   BASE_APPEARANCE,
+  CORNER_SHAPES,
   DENSITIES,
   FONT_IDS,
   GLASS_LEVELS,
   GLASS_RENDERINGS,
+  GLASS_VARIANTS,
   MODES,
   MOTION_LEVELS,
   PALETTES,
@@ -141,6 +143,8 @@ const FIELDS: Record<keyof Appearance, Reader> = {
   motion: oneOf(MOTION_LEVELS),
   style: oneOf(VISUAL_STYLES),
   glassRendering: oneOf(GLASS_RENDERINGS),
+  glassVariant: oneOf(GLASS_VARIANTS),
+  cornerShape: oneOf(CORNER_SHAPES),
   fontSans: oneOf(FONT_IDS.sans),
   fontDisplay: oneOf(FONT_IDS.display),
   fontMono: oneOf(FONT_IDS.mono),
@@ -159,6 +163,9 @@ function themeAttributes(appearance: Appearance) {
   };
   if (flat) set("data-style", "flat");
   if (appearance.glassRendering === "none") set("data-glass-rendering", "none");
+  if (!flat && appearance.glassVariant && appearance.glassVariant !== "classic")
+    set("data-glass-variant", appearance.glassVariant);
+  if (appearance.cornerShape === "squircle") set("data-corner-shape", "squircle");
   if (appearance.mode !== "system") set("data-mode", appearance.mode);
   set("data-palette", appearance.palette);
   set("data-density", appearance.density);

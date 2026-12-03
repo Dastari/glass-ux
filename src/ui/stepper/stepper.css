@@ -42,6 +42,7 @@
     margin-block-start: calc(var(--_marker) / 2 + var(--space-1));
     margin-inline: var(--space-2);
     background: var(--line-strong);
+    transition: background-color var(--duration-base) var(--ease-standard);
   }
   .fa-stepper[data-orientation="horizontal"] .fa-stepper-step:is([data-status="complete"], [data-status="skipped"]):not(:last-child)::after {
     background: var(--accent-line);
@@ -97,15 +98,21 @@
     font-size: var(--type-caption-size);
     font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
-    transition:
-      background-color var(--duration-base) var(--ease-standard),
-      box-shadow var(--duration-base) var(--ease-standard);
+    transition-property: background-color, border-color, box-shadow, transform;
+    transition-duration: var(--duration-base), var(--duration-base), var(--duration-base), var(--duration-release);
+    transition-timing-function: var(--ease-standard), var(--ease-standard), var(--ease-spring), var(--ease-bounce);
+  }
+  button.fa-stepper-target:active .fa-stepper-marker {
+    transform: scale(0.9);
+    transition-duration: var(--duration-instant);
+    transition-timing-function: var(--ease-standard);
   }
   .fa-stepper-step[data-status="current"] .fa-stepper-marker {
     border-color: transparent;
     background: var(--accent);
     color: var(--accent-fg);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--accent-soft);
+    transform: scale(1.06);
   }
   .fa-stepper-step[data-status="complete"] .fa-stepper-marker {
     border-color: var(--accent-line);

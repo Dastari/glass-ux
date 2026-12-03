@@ -26,10 +26,11 @@
     padding: var(--space-1-5) var(--space-2);
     border-radius: var(--radius-full);
     transform-origin: 50% 100%;
-    transition: transform var(--duration-base) var(--ease-standard);
+    transition: transform var(--duration-glide) var(--ease-glide);
   }
   .fa-tabbar-list {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
@@ -40,9 +41,22 @@
     padding: 0;
     list-style: none;
   }
+  /* Active liquid pill gliding across the floating bar (fa-glide). */
+  .fa-tabbar-indicator {
+    --glide-radius: var(--radius-full);
+    z-index: 0;
+    inset-block: 0;
+    background-color: var(--accent-soft);
+    box-shadow: inset 0 var(--border-width) 0 0 var(--glass-rim-top);
+  }
+  .fa-tabbar-list:has(.fa-tabbar-item:active) > .fa-tabbar-indicator {
+    scale: 1 0.92;
+  }
   /* The basis is what TabBar measures against. Tabs still share the bar equally, and shrink
      below it until the first measure (server-rendered pages). */
   .fa-tabbar-entry {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex: 1 1 var(--_tab-min);
     min-width: 0;
@@ -79,7 +93,7 @@
     border-radius: var(--radius-full);
     transition-property: background-color, transform;
     transition-duration: var(--duration-fast), var(--duration-base);
-    transition-timing-function: var(--ease-standard);
+    transition-timing-function: var(--ease-standard), var(--ease-spring);
   }
   .fa-tabbar-icon > svg {
     width: var(--icon-lg);
@@ -103,6 +117,9 @@
   }
   .fa-tabbar-item[data-active] .fa-tabbar-icon {
     background-color: var(--accent-soft);
+  }
+  .fa-tabbar-list:has(> .fa-tabbar-indicator:not([hidden])) .fa-tabbar-item[data-active] .fa-tabbar-icon {
+    background-color: transparent;
   }
   .fa-tabbar-item:hover:not([data-active]) .fa-tabbar-icon {
     background-color: var(--fill-hover);

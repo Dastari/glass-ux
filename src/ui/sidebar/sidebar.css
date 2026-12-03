@@ -386,7 +386,7 @@
     margin-inline-start: auto;
     color: var(--fg-subtle);
     transform: rotate(-90deg);
-    transition: transform var(--duration-base) var(--ease-standard);
+    transition: transform var(--duration-base) var(--ease-spring);
   }
   :is(.fa-sidebar-group-trigger[data-panel-open], [aria-expanded="true"]) > .fa-sidebar-chevron,
   [aria-expanded="true"] > svg > .fa-sidebar-chevron,

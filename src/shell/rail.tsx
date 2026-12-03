@@ -41,6 +41,7 @@ import {
 } from "react"
 import { IconMoreHorizontal } from "../icons/generated/icons.js"
 import { cx } from "../lib/cx.js"
+import { useGlide } from "../lib/glide.js"
 import { useMessages } from "../lib/i18n/index.js"
 import { observeElementSize, observeElementSizes } from "../lib/resize-observer.js"
 import { NotificationDot } from "../ui/badge/index.js"
@@ -164,12 +165,26 @@ function Root({ overflow: mode = "more", labels = false, className, children, ..
   const [registry] = useState<ShortcutRegistry>(() => new Map())
   useSequenceShortcuts(registry)
   const overflow = useRailOverflow(mode)
+  const indicatorRef = useRef<HTMLLIElement>(null)
+  const placed = useGlide(
+    indicatorRef,
+    ":has([data-active]):not([data-overflowed])",
+    "y",
+    [overflow.value.hidden, overflow.revision, labels],
+  )
   return (
     <RailShortcuts.Provider value={registry}>
       <RailOverflow.Provider value={overflow.value}>
         <RailLabels.Provider value={labels}>
           <nav {...rest} className={cx("fa-shell-rail", className)} data-labels={labels ? "" : undefined}>
             <ul ref={overflow.listRef} className="fa-shell-rail-list">
+              <li
+                ref={indicatorRef}
+                className="fa-shell-rail-indicator fa-glide"
+                data-rail-indicator=""
+                aria-hidden="true"
+                hidden={!placed}
+              />
               {children}
               {overflow.value.host ? null : <More />}
             </ul>
@@ -214,7 +229,7 @@ function useRailOverflow(mode: "more" | "scroll") {
     let group = 0
     groups.clear()
     for (const child of list.children) {
-      if (child.hasAttribute("data-rail-more")) continue
+      if (child.hasAttribute("data-rail-more") || child.hasAttribute("data-rail-indicator")) continue
       if (child.classList.contains("fa-shell-rail-spacer")) {
         spacer ??= child
         fixed.push(0)
@@ -298,7 +313,7 @@ function useRailOverflow(mode: "more" | "scroll") {
     },
   }))
   const value = useMemo<RailOverflowValue>(() => ({ actions, hidden, host, rows, groups, version }), [actions, hidden, host, rows, groups, version])
-  return { listRef, value }
+  return { listRef, value, revision }
 }
 
 /** The menu of what does not fit. Rows click the hidden item, so it behaves as it does from the rail. */

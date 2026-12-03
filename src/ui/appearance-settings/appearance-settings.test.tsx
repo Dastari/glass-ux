@@ -142,7 +142,8 @@ describe("AppearanceSettings", () => {
     expect(within(material).getByRole("button", { name: "Glass" }).hasAttribute("disabled")).toBe(true)
     expect(within(segmented("Animation")).getByRole("button", { name: "Still" }).hasAttribute("disabled")).toBe(true)
     expect(within(screen.getByRole("radiogroup", { name: "Background" })).getByRole("radio", { name: "Forest" }).hasAttribute("data-disabled")).toBe(true)
-    expect(screen.getAllByText("Not used in Flat.")).toHaveLength(4)
+    expect(screen.getAllByText("Not used in Flat.")).toHaveLength(5)
+    expect(segmented("Glass optics").querySelector("button")!.hasAttribute("disabled")).toBe(true)
     expect(segmented("Blur").querySelector("button")!.hasAttribute("disabled")).toBe(true)
     expect(within(segmented("Density")).getByRole("button", { name: "Compact" }).hasAttribute("disabled")).toBe(false)
 
@@ -157,5 +158,26 @@ describe("AppearanceSettings", () => {
     expect(within(restored).getByRole("button", { name: "Frosted" }).hasAttribute("disabled")).toBe(false)
     expect(within(screen.getByRole("radiogroup", { name: "Background" })).getByRole("radio", { name: "Forest" }).getAttribute("aria-checked")).toBe("true")
     expect(document.documentElement.dataset.background).toBe("forest")
+  })
+
+  it("changes glass optics in the style group and corner shape in the shape group", () => {
+    render(
+      <AppearanceProvider>
+        <AppearanceSettings sections={["style", "shape"]} />
+      </AppearanceProvider>,
+    )
+    const optics = segmented("Glass optics")
+    fireEvent.click(within(optics).getByRole("button", { name: "Hybrid" }))
+    expect(stored().glassVariant).toBe("hybrid")
+    expect(document.documentElement.dataset.glassVariant).toBe("hybrid")
+
+    const corners = segmented("Corner shape")
+    fireEvent.click(within(corners).getByRole("button", { name: "Squircle" }))
+    expect(stored().cornerShape).toBe("squircle")
+    expect(document.documentElement.dataset.cornerShape).toBe("squircle")
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }))
+    expect(document.documentElement.dataset.glassVariant).toBeUndefined()
+    expect(document.documentElement.dataset.cornerShape).toBeUndefined()
   })
 })

@@ -352,8 +352,10 @@
       inset 0 0 0 var(--border-width) var(--glass-rim),
       inset 0 0 var(--glass-lens-size) 0 var(--glass-lens),
       var(--_shadow);
-    -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate))
+      contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1));
+    backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate))
+      contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1));
   }
 
   /* Nothing inside a layer blurs again: a layer resets the frost that controls over imagery
@@ -469,8 +471,11 @@
         inset 0 0 0 var(--border-width) var(--glass-rim),
         inset 0 0 var(--glass-lens-size) 0 var(--glass-lens);
       -webkit-backdrop-filter: blur(var(--_blur))
-        saturate(var(--glass-saturate));
-      backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+        saturate(var(--glass-saturate))
+        contrast(var(--glass-contrast, 1))
+        brightness(var(--glass-brightness, 1));
+      backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate))
+        contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1));
     }
     :is(.glass-panel, .glass-chrome, .glass-detached)[data-moving]::before {
       -webkit-backdrop-filter: none;
@@ -480,8 +485,11 @@
        blur would sample only the toast itself: it blurs on the element while it leaves. */
     .glass-detached[data-ending-style] {
       -webkit-backdrop-filter: blur(var(--_blur))
-        saturate(var(--glass-saturate));
-      backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+        saturate(var(--glass-saturate))
+        contrast(var(--glass-contrast, 1))
+        brightness(var(--glass-brightness, 1));
+      backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate))
+        contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1));
     }
     .glass-detached[data-ending-style]::before {
       -webkit-backdrop-filter: none;
@@ -933,6 +941,747 @@
   }
   :root[data-glass="solid"] .canvas-silk {
     display: none;
+  }
+
+  /* ── Liquid Glass variants (optical, bezel, hybrid, snell) ───────────────── */
+  :root:is(
+      [data-glass-variant="optical"],
+      [data-glass-variant="bezel"],
+      [data-glass-variant="hybrid"],
+      [data-glass-variant="snell"]
+    ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"]),
+  :root:is(
+      [data-glass-variant="optical"],
+      [data-glass-variant="bezel"],
+      [data-glass-variant="hybrid"],
+      [data-glass-variant="snell"]
+    ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+    [data-mode="light"] {
+    --glass-fill-chrome: oklch(1 0 0 / 0.44);
+    --glass-fill-panel: oklch(1 0 0 / 0.48);
+    --glass-fill-overlay: oklch(0.995 0.003 var(--neutral-h) / 0.84);
+    --glass-fill-float: oklch(0.18 0.02 var(--neutral-h) / 0.56);
+    --glass-blur-chrome: 14px;
+    --glass-blur-panel: 14px;
+    --glass-blur-overlay: 20px;
+    --glass-blur-float: 10px;
+    --glass-blur-control: 10px;
+    --glass-fill-control: oklch(1 0 0 / 0.52);
+    --glass-fill-control-hover: oklch(1 0 0 / 0.72);
+    --glass-saturate: 1.85;
+    --glass-contrast: 1.04;
+    --glass-brightness: 1.03;
+    --glass-fresnel-solid: conic-gradient(
+      from 225deg at 50% 50%,
+      oklch(1 0 0 / 0.92) 0deg,
+      oklch(1 0 0 / 0.55) 45deg,
+      oklch(1 0 0 / 0.14) 100deg,
+      oklch(1 0 0 / 0.14) 160deg,
+      oklch(1 0 0 / 0.52) 210deg,
+      oklch(1 0 0 / 0.85) 230deg,
+      oklch(1 0 0 / 0.14) 285deg,
+      oklch(1 0 0 / 0.14) 320deg,
+      oklch(1 0 0 / 0.92) 360deg
+    );
+    --glass-dome-sheen: radial-gradient(
+      130% 90% at 22% 0%,
+      oklch(1 0 0 / 0.38),
+      oklch(1 0 0 / 0.08) 44%,
+      transparent 68%
+    );
+    --glass-edge: oklch(0.3 0.05 var(--neutral-h) / 0.16);
+    --glass-rim-top: oklch(1 0 0 / 0.92);
+    --glass-rim-bottom: oklch(0.25 0.06 var(--neutral-h) / 0.14);
+    --glass-lens: oklch(1 0 0 / 0.42);
+    --glass-lens-size: 1rem;
+    --glass-sheen:
+      radial-gradient(120% 75% at 14% 0%, oklch(1 0 0 / 0.32), transparent 52%),
+      radial-gradient(85% 55% at 88% 100%, oklch(0.94 0.05 330 / 0.14), transparent 55%);
+    --glass-fresnel-rim: conic-gradient(
+      from 225deg at 50% 50%,
+      oklch(1 0 0 / 0.96) 0deg,
+      oklch(0.95 0.05 210 / 0.76) 42deg,
+      oklch(1 0 0 / 0.14) 95deg,
+      oklch(1 0 0 / 0.14) 150deg,
+      oklch(0.95 0.06 335 / 0.62) 205deg,
+      oklch(1 0 0 / 0.94) 225deg,
+      oklch(1 0 0 / 0.14) 280deg,
+      oklch(1 0 0 / 0.14) 320deg,
+      oklch(1 0 0 / 0.96) 360deg
+    );
+    --glass-bezel-tint: linear-gradient(
+      140deg,
+      oklch(1 0 0 / 0.34) 0%,
+      oklch(0.92 0.08 215 / 0.12) 28%,
+      transparent 52%,
+      oklch(0.92 0.09 335 / 0.12) 78%,
+      oklch(1 0 0 / 0.28) 100%
+    );
+  }
+  :root[data-mode="dark"]:is(
+      [data-glass-variant="optical"],
+      [data-glass-variant="bezel"],
+      [data-glass-variant="hybrid"],
+      [data-glass-variant="snell"]
+    ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"]),
+  :root:is(
+      [data-glass-variant="optical"],
+      [data-glass-variant="bezel"],
+      [data-glass-variant="hybrid"],
+      [data-glass-variant="snell"]
+    ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+    [data-mode="dark"] {
+    --glass-fill-chrome: oklch(0.18 0.025 var(--neutral-h) / 0.46);
+    --glass-fill-panel: oklch(0.2 0.025 var(--neutral-h) / 0.5);
+    --glass-fill-overlay: oklch(0.18 0.025 var(--neutral-h) / 0.84);
+    --glass-fill-float: oklch(0.14 0.02 var(--neutral-h) / 0.58);
+    --glass-fill-control: oklch(0.24 0.025 var(--neutral-h) / 0.54);
+    --glass-fill-control-hover: oklch(0.29 0.025 var(--neutral-h) / 0.66);
+    --glass-saturate: 1.75;
+    --glass-contrast: 1.08;
+    --glass-brightness: 1.06;
+    --glass-fresnel-solid: conic-gradient(
+      from 225deg at 50% 50%,
+      oklch(1 0 0 / 0.62) 0deg,
+      oklch(1 0 0 / 0.34) 45deg,
+      oklch(1 0 0 / 0.08) 100deg,
+      oklch(1 0 0 / 0.08) 160deg,
+      oklch(1 0 0 / 0.34) 210deg,
+      oklch(1 0 0 / 0.54) 230deg,
+      oklch(1 0 0 / 0.08) 285deg,
+      oklch(1 0 0 / 0.08) 320deg,
+      oklch(1 0 0 / 0.62) 360deg
+    );
+    --glass-dome-sheen: radial-gradient(
+      130% 90% at 22% 0%,
+      oklch(1 0 0 / 0.15),
+      oklch(1 0 0 / 0.04) 44%,
+      transparent 68%
+    );
+    --glass-edge: oklch(0 0 0 / 0.46);
+    --glass-rim-top: oklch(1 0 0 / 0.28);
+    --glass-rim-bottom: oklch(0 0 0 / 0.42);
+    --glass-lens: oklch(1 0 0 / 0.09);
+    --glass-lens-size: 1rem;
+    --glass-sheen:
+      radial-gradient(120% 75% at 14% 0%, oklch(1 0 0 / 0.09), transparent 50%),
+      radial-gradient(85% 55% at 88% 100%, oklch(0.76 0.12 320 / 0.06), transparent 55%);
+    --glass-fresnel-rim: conic-gradient(
+      from 225deg at 50% 50%,
+      oklch(1 0 0 / 0.48) 0deg,
+      oklch(0.84 0.12 215 / 0.32) 42deg,
+      oklch(1 0 0 / 0.06) 95deg,
+      oklch(1 0 0 / 0.06) 150deg,
+      oklch(0.82 0.13 330 / 0.26) 205deg,
+      oklch(1 0 0 / 0.4) 225deg,
+      oklch(1 0 0 / 0.06) 280deg,
+      oklch(1 0 0 / 0.06) 320deg,
+      oklch(1 0 0 / 0.48) 360deg
+    );
+    --glass-bezel-tint: linear-gradient(
+      140deg,
+      oklch(1 0 0 / 0.18) 0%,
+      oklch(0.82 0.14 215 / 0.12) 28%,
+      transparent 52%,
+      oklch(0.82 0.14 330 / 0.12) 78%,
+      oklch(1 0 0 / 0.16) 100%
+    );
+  }
+  /* Hybrid lowers blur on Tier-1 floating chrome so Snell edge refraction stays crisp while
+     Tier-2 reading panels remain at legible 14px Pure-CSS Liquid Optics. */
+  :root[data-glass-variant="hybrid"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    ) {
+    --glass-blur-chrome: 5px;
+    --glass-blur-overlay: 10px;
+    --glass-blur-float: 4px;
+    --glass-blur-control: 4px;
+  }
+  /* Full Snell lowers blur on every glass layer so curved refraction reads on panels too. */
+  :root[data-glass-variant="snell"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    ) {
+    --glass-blur-chrome: 5px;
+    --glass-blur-panel: 6px;
+    --glass-blur-overlay: 10px;
+    --glass-blur-float: 4px;
+    --glass-blur-control: 3px;
+  }
+}
+
+@layer components {
+  /* ── Liquid Glass optical rendering (diagonal Fresnel rim, squircle, bezel, Snell) ── */
+  /* Under background-clip: border-area, Chromium clips background-color with the border-area
+     layer unless the translucent fill is painted as its own padding-box gradient layer. */
+  @supports (background-clip: border-area) {
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(.glass-panel, .glass-chrome, .glass-detached)::before {
+      border: var(--border-width-strong) solid transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-grain),
+        var(--glass-sheen),
+        linear-gradient(var(--_fill), var(--_fill));
+      background-origin: border-box, padding-box, padding-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box, padding-box, padding-box;
+      background-size: 100% 100%, 160px 160px, 100% 100%, 100% 100%, 100% 100%;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -2px 5px -1px var(--glass-rim-bottom),
+        inset 0 0 var(--glass-lens-size) -2px var(--glass-lens),
+        0 0 0 var(--border-width) var(--glass-edge);
+    }
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(.glass-overlay, .glass-float) {
+      border: var(--border-width-strong) solid transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-grain),
+        var(--glass-sheen),
+        linear-gradient(var(--_fill), var(--_fill));
+      background-origin: border-box, padding-box, padding-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box, padding-box, padding-box;
+      background-size: 100% 100%, 160px 160px, 100% 100%, 100% 100%, 100% 100%;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -2px 5px -1px var(--glass-rim-bottom),
+        inset 0 0 var(--glass-lens-size) -2px var(--glass-lens),
+        0 0 0 var(--border-width) var(--glass-edge),
+        var(--_shadow);
+    }
+    /* Inverted tooltips (light on dark, dark on light) hold high fill opacity so one-line
+       caption text stays WCAG AA/AAA readable over any dark or bright backdrop. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-tooltip[data-mode="light"] {
+      --glass-fill-overlay: oklch(0.985 0.003 var(--neutral-h) / 0.92);
+    }
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-tooltip[data-mode="dark"] {
+      --glass-fill-overlay: oklch(0.16 0.02 var(--neutral-h) / 0.92);
+    }
+  }
+
+  /* Continuous superellipse corners (independent of glass rendering and visual style).
+     Paired with --_radius-comp: 1.35 in tokens.css so squircle keeps the same visual
+     corner softness as round. Pills and circular controls stay true round capsules. */
+  @supports (corner-shape: superellipse(1.5)) {
+    :root[data-corner-shape="squircle"]
+      :is(
+        .glass-panel,
+        .glass-chrome,
+        .glass-overlay,
+        .glass-card,
+        .glass-detached,
+        .glass-control,
+        .glass-inset,
+        .fa-control,
+        .fa-tile-icon,
+        .fa-btn,
+        .fa-segmented,
+        .fa-segmented-indicator,
+        .fa-segmented-trigger,
+        .fa-dialog,
+        .fa-popup,
+        .fa-card,
+        .fa-window,
+        .fa-checkbox,
+        .fa-alert
+      ) {
+      corner-shape: superellipse(1.5);
+    }
+    :root[data-corner-shape="squircle"]
+      :is(.glass-panel, .glass-chrome, .glass-detached)::before,
+    :root[data-corner-shape="squircle"]
+      :is(.glass-panel, .glass-chrome, .glass-detached)::after {
+      corner-shape: inherit;
+    }
+    :root[data-corner-shape="squircle"]
+      :is(
+        [data-radius="full"],
+        .fa-btn[data-shape="circle"],
+        .fa-tabbar,
+        .fa-tabbar-item,
+        .fa-tabbar-indicator,
+        .fa-dock,
+        .fa-badge,
+        .fa-switch,
+        .fa-switch-thumb,
+        .fa-slider-track,
+        .fa-slider-thumb,
+        .fa-swatch-picker-item,
+        .fa-swatch-picker-dot,
+        .fa-radio
+      ) {
+      corner-shape: round;
+    }
+  }
+
+  /* ── Liquid Glass controls, cards, buttons, segmented & switches ─────────── */
+  /* Controls sitting directly on the canvas (outside blurred layers, where --_frost is unset)
+     get live optical blur / Snell refraction; controls nested inside blurred panels inherit
+     --_frost: none so they never pay a second blur pass while keeping Fresnel rims & depth. */
+  @supports (background-clip: border-area) {
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .glass-card {
+      border: var(--border-width-strong) solid transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-grain),
+        var(--glass-sheen),
+        linear-gradient(var(--glass-fill-panel), var(--glass-fill-panel));
+      background-origin: border-box, padding-box, padding-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box, padding-box, padding-box;
+      background-size: 100% 100%, 160px 160px, 100% 100%, 100% 100%, 100% 100%;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -2px 5px -1px var(--glass-rim-bottom),
+        inset 0 0 var(--glass-lens-size) -2px var(--glass-lens),
+        0 0 0 var(--border-width) var(--glass-edge),
+        var(--shadow-2);
+    }
+
+    /* Glass controls (inputs, selects, detail tiles, secondary buttons, tile icons). */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(.glass-control, .fa-control, .fa-tile-icon) {
+      border: var(--border-width) solid transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-sheen),
+        linear-gradient(var(--glass-fill-control), var(--glass-fill-control));
+      background-origin: border-box, padding-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box, padding-box;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -1.5px 3px -0.5px var(--glass-rim-bottom),
+        0 0 0 var(--border-width) var(--glass-edge),
+        var(--shadow-1);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+    }
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-control:hover:not([data-disabled], [data-readonly], :has(.fa-control-input:disabled)) {
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-sheen),
+        linear-gradient(var(--glass-fill-control-hover), var(--glass-fill-control-hover));
+    }
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-control:is(:focus-within, [data-focused], [data-popup-open]) {
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-sheen),
+        linear-gradient(var(--glass-fill-control-hover), var(--glass-fill-control-hover));
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        0 0 0 var(--border-width) var(--accent-line),
+        0 0 0 var(--focus-halo) var(--accent-soft);
+    }
+
+    /* Secondary buttons: crystal translucent glass with diagonal Fresnel specular rim. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-btn[data-variant="secondary"] {
+      border-color: transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-dome-sheen),
+        linear-gradient(var(--_bg), var(--_bg));
+      background-origin: border-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -2px 4px -1px var(--glass-rim-bottom),
+        inset 0 0 10px -3px var(--glass-lens),
+        0 0 0 var(--border-width) var(--glass-edge),
+        var(--shadow-1);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+    }
+
+    /* Primary button: Apple-style tinted Liquid Glass with glossy dome & Fresnel rim. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-btn[data-variant="primary"] {
+      border-color: transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-solid),
+        var(--glass-dome-sheen),
+        linear-gradient(
+          125deg,
+          oklch(from var(--_from) calc(l + 0.03) c h / 0.84),
+          oklch(from var(--_to) calc(l - 0.02) c h / 0.78)
+        );
+      background-origin: border-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.65),
+        inset 0 -2px 5px -1px oklch(1 0 0 / 0.2),
+        inset 0 0 12px -2px oklch(1 0 0 / 0.22),
+        0 0 0 var(--border-width) oklch(from var(--accent) calc(l - 0.08) c h / 0.45),
+        var(--shadow-accent);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+    }
+
+    /* Semantic tinted Liquid Glass buttons (danger, success, warning). */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-btn:is([data-variant="danger"], [data-variant="success"], [data-variant="warning"]) {
+      border-color: transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-solid),
+        var(--glass-dome-sheen),
+        linear-gradient(
+          145deg,
+          oklch(from var(--_bg) calc(l + 0.04) c h / 0.84),
+          oklch(from var(--_bg) calc(l - 0.03) c h / 0.78)
+        );
+      background-origin: border-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box;
+      box-shadow:
+        inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.6),
+        inset 0 -2px 5px -1px oklch(1 0 0 / 0.18),
+        inset 0 0 10px -2px oklch(1 0 0 / 0.2),
+        var(--_shadow);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+    }
+
+    /* Soft tinted buttons: translucent crystal glass tinted with their semantic role. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-btn:is(
+        [data-variant="soft"],
+        [data-variant="danger-soft"],
+        [data-variant="success-soft"],
+        [data-variant="warning-soft"]
+      ) {
+      border-color: transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        var(--glass-dome-sheen),
+        linear-gradient(var(--_bg), var(--_bg));
+      background-origin: border-box, padding-box, padding-box;
+      background-clip: border-area, padding-box, padding-box;
+      box-shadow:
+        inset 0 1px 1px -0.5px var(--glass-rim-top),
+        inset 0 -1.5px 3px -0.5px var(--glass-rim-bottom),
+        var(--shadow-1);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+      );
+    }
+
+    /* Segmented track & active Liquid Glass pill indicator/trigger. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-segmented {
+      border: var(--border-width) solid transparent;
+      background-color: transparent;
+      background-image:
+        var(--glass-fresnel-rim),
+        linear-gradient(var(--glass-fill-inset), var(--glass-fill-inset));
+      background-origin: border-box, padding-box;
+      background-clip: border-area, padding-box;
+      box-shadow:
+        inset 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.1),
+        0 0 0 var(--border-width) var(--glass-edge),
+        var(--shadow-1);
+      -webkit-backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+      backdrop-filter: var(
+        --_frost,
+        blur(var(--glass-blur-control)) saturate(var(--glass-saturate))
+          contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1))
+      );
+    }
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(.fa-segmented-indicator, .fa-segmented:not([data-ready]) > .fa-segmented-item[data-pressed], .fa-segmented-trigger) {
+      background-image:
+        var(--glass-dome-sheen),
+        linear-gradient(var(--_on-soft), var(--_on-soft));
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -1.5px 3px -0.5px var(--glass-rim-bottom),
+        inset 0 0 0 var(--border-width) var(--_on-line),
+        inset 0 0 10px -2px var(--glass-lens),
+        var(--shadow-1);
+    }
+
+    /* Badges: subtle crystal highlight rim. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      .fa-badge {
+      background-image: var(--glass-dome-sheen);
+      box-shadow:
+        inset 0 1px 0 0 var(--glass-rim-top),
+        inset 0 0 0 var(--border-width) var(--_rim);
+    }
+
+    /* Gliding navigation droplets (TabBar & Rail): luminous crystal pill sheen. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(.fa-tabbar-indicator, .fa-shell-rail-indicator) {
+      background-image: var(--glass-dome-sheen);
+      box-shadow:
+        inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+        inset 0 -1.5px 3px -0.5px var(--glass-rim-bottom),
+        inset 0 0 0 var(--border-width) var(--accent-line),
+        inset 0 0 10px -2px var(--glass-lens);
+    }
+
+    /* Liquid Glass bead morph on Slider drag and Switch press: clear specular droplet halo. */
+    :root:is(
+        [data-glass-variant="optical"],
+        [data-glass-variant="bezel"],
+        [data-glass-variant="hybrid"],
+        [data-glass-variant="snell"]
+      ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
+      :is(
+        .fa-slider-thumb:is(:active, [data-dragging]):not([data-disabled])::before,
+        .fa-switch:active:not([data-disabled], [data-readonly]) .fa-switch-thumb
+      ) {
+      box-shadow:
+        inset 0 1.5px 1.5px 0 oklch(1 0 0 / 0.85),
+        inset 0 -1.5px 2.5px 0 var(--glass-rim-bottom),
+        0 0 0 var(--border-width) oklch(1 0 0 / 0.55),
+        var(--shadow-2);
+    }
+  }
+
+  /* Variant B (Bezel) on controls: inner crystal bevel halo without colliding with fa-lit::after. */
+  :root[data-glass-variant="bezel"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.fa-btn:not([data-variant="ghost"]), .fa-control, .glass-control, .fa-segmented) {
+    box-shadow:
+      inset 0 0 0 3px oklch(1 0 0 / 0.14),
+      inset 0 1.5px 1px -0.5px var(--glass-rim-top),
+      inset 0 -2px 5px -1px var(--glass-rim-bottom),
+      inset 0 0 12px -2px var(--glass-lens),
+      0 0 0 var(--border-width) var(--glass-edge),
+      var(--shadow-1);
+  }
+
+  /* Variants C & D (Snell / Hybrid) on canvas-level floating controls (outside blurred layers):
+     Snell SVG displacement + RGB dispersion on buttons, segmented bars, and inputs on canvas. */
+  :root:is([data-glass-variant="hybrid"], [data-glass-variant="snell"]):not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.fa-btn:not([data-variant="ghost"]), .fa-control, .glass-control, .fa-segmented) {
+    -webkit-backdrop-filter: var(
+      --_frost,
+      var(--_liquid-filter, contrast(1)) blur(var(--glass-blur-control))
+        saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+        brightness(var(--glass-brightness, 1))
+    );
+    backdrop-filter: var(
+      --_frost,
+      var(--_liquid-filter, contrast(1)) blur(var(--glass-blur-control))
+        saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+        brightness(var(--glass-brightness, 1))
+    );
+  }
+
+  /* Variant B (Bezel): 8px high-contrast outer optical meniscus ring on glass layers. */
+  :root[data-glass-variant="bezel"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.glass-panel, .glass-chrome, .glass-detached):not(.fa-lit, [data-moving])::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--border-width) * -1);
+    border-radius: inherit;
+    padding: var(--space-2);
+    pointer-events: none;
+    z-index: -1;
+    background: var(--glass-bezel-tint);
+    -webkit-backdrop-filter: blur(2px) saturate(2.4) contrast(1.22) brightness(1.14);
+    backdrop-filter: blur(2px) saturate(2.4) contrast(1.22) brightness(1.14);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Variant D (Hybrid): Snell SVG displacement + RGB dispersion on Tier-1 floating chrome
+     and overlays; reading panels stay 100% Pure-CSS Liquid Optics. */
+  :root[data-glass-variant="hybrid"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.glass-chrome, .glass-detached):not([data-moving])::before,
+  :root[data-glass-variant="hybrid"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.glass-overlay, .glass-float):not([data-moving]) {
+    -webkit-backdrop-filter: var(--_liquid-filter, contrast(1)) blur(var(--_blur))
+      saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+      brightness(var(--glass-brightness, 1));
+    backdrop-filter: var(--_liquid-filter, contrast(1)) blur(var(--_blur))
+      saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+      brightness(var(--glass-brightness, 1));
+  }
+
+  /* Variant C (Snell): Snell SVG displacement + RGB dispersion on every glass layer. */
+  :root[data-glass-variant="snell"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.glass-chrome, .glass-panel, .glass-detached):not([data-moving])::before,
+  :root[data-glass-variant="snell"]:not(
+      [data-glass="solid"],
+      [data-glass="reduced"],
+      [data-style="flat"],
+      [data-glass-rendering="none"]
+    )
+    :is(.glass-overlay, .glass-float):not([data-moving]) {
+    -webkit-backdrop-filter: var(--_liquid-filter, contrast(1)) blur(var(--_blur))
+      saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+      brightness(var(--glass-brightness, 1));
+    backdrop-filter: var(--_liquid-filter, contrast(1)) blur(var(--_blur))
+      saturate(var(--glass-saturate)) contrast(var(--glass-contrast, 1))
+      brightness(var(--glass-brightness, 1));
   }
 }
 

@@ -111,11 +111,11 @@
     transform: translateX(calc(var(--_dir) * (var(--_thumb) / 2 + var(--_f, 0) * (100cqi - var(--_thumb)))));
   }
 
-  /* Glide between values unless the pointer is driving. */
+  /* Glide between values with liquid inertia unless the pointer is driving. */
   .fa-slider:not([data-dragging]) :is(.fa-slider-indicator, .fa-slider-fill, .fa-slider-thumb) {
     transition-property: transform;
-    transition-duration: var(--duration-base);
-    transition-timing-function: var(--ease-standard);
+    transition-duration: var(--duration-glide);
+    transition-timing-function: var(--ease-glide);
   }
 
   /* ── Ticks ─────────────────────────────────────────────────────────────── */
@@ -171,20 +171,27 @@
     outline-offset: var(--focus-ring-offset);
   }
   .fa-slider-thumb::before {
-    /* the bead is a layer, so it can grow without resizing the thumb's input */
+    /* the bead is a layer, so it can morph like a liquid droplet without resizing the thumb's input */
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     background: var(--_bead);
     box-shadow: var(--_bead-shadow);
-    transition: transform var(--duration-base) var(--ease-spring);
+    transition-property: transform, box-shadow;
+    transition-duration: var(--duration-release), var(--duration-fast);
+    transition-timing-function: var(--ease-bounce), var(--ease-standard);
   }
   .fa-slider-control:hover .fa-slider-thumb:not([data-disabled])::before {
-    transform: scale(1.08);
+    transform: scale(1.1);
+    transition-duration: var(--duration-base), var(--duration-fast);
+    transition-timing-function: var(--ease-spring), var(--ease-standard);
   }
-  .fa-slider-thumb[data-dragging]::before {
-    transform: scale(1.16);
+  /* Held or dragged, the glass bead stretches along the track into a droplet and rebounds round on release. */
+  .fa-slider-control .fa-slider-thumb:is(:active, [data-dragging]):not([data-disabled])::before {
+    transform: scale(1.32, 0.86);
+    transition-duration: var(--duration-fast), var(--duration-fast);
+    transition-timing-function: var(--ease-spring), var(--ease-standard);
   }
   .fa-slider-thumb:has(:focus-visible) {
     outline: var(--focus-ring-width) solid var(--accent-ring);
@@ -218,7 +225,7 @@
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: translate(-50%, var(--space-1)) scale(var(--overlay-enter-scale));
+    transform: translate(-50%, var(--space-1)) scale(var(--overlay-enter-scale), var(--overlay-enter-squash));
     transform-origin: bottom center;
     transition:
       opacity var(--duration-fast) var(--ease-exit),
@@ -236,15 +243,15 @@
     transform: translate(-50%, 0) scale(1);
     transition:
       opacity var(--duration-fast) var(--ease-standard),
-      transform var(--duration-base) var(--ease-spring),
-      display var(--duration-base) allow-discrete;
+      transform var(--duration-materialise) var(--ease-materialise),
+      display var(--duration-materialise) allow-discrete;
   }
   /* Shown on focus or drag, it fades in from its hidden pose; an always-on bubble appears at once. */
   @starting-style {
     .fa-slider-thumb:has(:focus-visible) > .fa-slider-bubble,
     .fa-slider-thumb[data-dragging]:has(:focus) > .fa-slider-bubble {
       opacity: 0;
-      transform: translate(-50%, var(--space-1)) scale(var(--overlay-enter-scale));
+      transform: translate(-50%, var(--space-1)) scale(var(--overlay-enter-scale), var(--overlay-enter-squash));
     }
   }
 }

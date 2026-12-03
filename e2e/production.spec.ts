@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** Choose an option from a toolbar Segmented or SwatchPicker whether it is expanded or folded into a menu. */
+async function chooseToolbarOption(
+  page: Page,
+  toolbar: Locator,
+  groupName: string,
+  optionLabel: string,
+) {
+  const group = toolbar.getByRole("group", { name: groupName, exact: true });
+  const form = await group.getAttribute("data-form");
+  if (form === "menu") {
+    await group.getByRole("button").click();
+    await page.getByRole("menuitemradio", { name: optionLabel, exact: true }).click();
+  } else {
+    await group.getByRole("button", { name: optionLabel, exact: true }).click();
+  }
+}
 
 const palettes = [
   { id: "ocean", label: "Ocean", hue: 252, chroma: 0.19 },
@@ -34,9 +51,7 @@ for (const mode of ["light", "dark"] as const) {
     await expect(code).toHaveAttribute("data-highlighted", "");
     const colours: string[] = [];
     for (const palette of palettes) {
-      await toolbar
-        .getByRole("button", { name: palette.label, exact: true })
-        .click();
+      await chooseToolbarOption(page, toolbar, "Palette", palette.label);
       await expect(root).toHaveAttribute("data-palette", palette.id);
       const readRendered = () => root.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -68,6 +83,7 @@ for (const mode of ["light", "dark"] as const) {
       expect(rendered.scheme).toBe(mode);
       const islandHue = await toolbar
         .locator(`[data-palette="${palette.id}"]`)
+        .first()
         .evaluate((element) =>
           Number(getComputedStyle(element).getPropertyValue("--accent-h")),
         );
@@ -102,20 +118,25 @@ test("mode, material, motion and density controls update and survive reload", as
   await expect(root).toHaveAttribute("data-mode", "light");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(root).toHaveAttribute("data-mode", "dark");
-  for (const [label, attribute, value] of [
-    ["Frosted", "data-glass", "reduced"],
-    ["Solid", "data-glass", "solid"],
-    ["Glass", "data-glass", "full"],
-    ["Still", "data-motion", "reduced"],
-    ["Compact", "data-density", "compact"],
+  for (const [group, label, attribute, value] of [
+    ["Material", "Frosted", "data-glass", "reduced"],
+    ["Material", "Solid", "data-glass", "solid"],
+    ["Material", "Glass", "data-glass", "full"],
+    ["Glass optics", "Optical", "data-glass-variant", "optical"],
+    ["Glass optics", "Hybrid", "data-glass-variant", "hybrid"],
+    ["Corners", "Squircle", "data-corner-shape", "squircle"],
+    ["Animations", "Still", "data-motion", "reduced"],
+    ["Density", "Compact", "data-density", "compact"],
   ]) {
-    await toolbar.getByRole("button", { name: label, exact: true }).click();
+    await chooseToolbarOption(page, toolbar, group!, label!);
     await expect(root).toHaveAttribute(attribute!, value!);
   }
   await page.reload();
   await expect(root).toHaveAttribute("data-density", "compact");
   await expect(root).toHaveAttribute("data-motion", "reduced");
   await expect(root).toHaveAttribute("data-glass", "full");
+  await expect(root).toHaveAttribute("data-glass-variant", "hybrid");
+  await expect(root).toHaveAttribute("data-corner-shape", "squircle");
 });
 
 test("usage and guide code highlight from lazy chunks under the deployment base path", async ({

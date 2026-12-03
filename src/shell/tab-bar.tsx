@@ -29,6 +29,7 @@ import {
 import { IconMoreHorizontal } from "../icons/generated/icons.js";
 import { TruncatedText } from "../ui/truncated-text/index.js";
 import { cx } from "../lib/cx.js";
+import { useGlide } from "../lib/glide.js";
 import { observeElementSizes } from "../lib/resize-observer.js";
 import { useMediaQuery } from "../lib/use-media-query.js";
 import { Tooltip } from "../ui/tooltip/index.js";
@@ -90,6 +91,7 @@ function useTabBarOverflow(maxItems: number) {
     let fixed = 0;
     let more = false;
     for (const child of list.children) {
+      if (child.hasAttribute("data-tabbar-indicator")) continue;
       const id = child.getAttribute("data-tabbar-id");
       if (id) {
         const pinned = id === chosen.current || Boolean(child.querySelector("[data-active]"));
@@ -101,7 +103,7 @@ function useTabBarOverflow(maxItems: number) {
       if (child.hasAttribute("data-tabbar-more")) more = true;
       fixed += 1;
     }
-    const first = list.firstElementChild;
+    const first = list.querySelector<HTMLElement>(":scope > [data-tabbar-id]");
     if (!first) return;
     const next = tabBarOverflow({
       room: list.clientWidth,
@@ -126,7 +128,8 @@ function useTabBarOverflow(maxItems: number) {
     const sizes = observeElementSizes(measure);
     sizes.observe(list);
     // A tab's size follows the UI scale and density, which leave the list's width alone.
-    if (list.firstElementChild) sizes.observe(list.firstElementChild);
+    const first = list.querySelector<HTMLElement>(":scope > [data-tabbar-id]");
+    if (first) sizes.observe(first);
     return () => sizes.disconnect();
   }, [measure, revision]);
 
@@ -149,7 +152,7 @@ function useTabBarOverflow(maxItems: number) {
     },
   }));
   const value = useMemo<TabBarOverflowValue>(() => ({ actions, hidden, hasMore, rows, version }), [actions, hidden, hasMore, rows, version]);
-  return { listRef, value };
+  return { listRef, value, revision };
 }
 
 /**
@@ -206,6 +209,13 @@ function Root({
   const scrolled = useCondensedOnScroll();
   const condensed = forced ?? scrolled;
   const overflow = useTabBarOverflow(maxItems);
+  const indicatorRef = useRef<HTMLLIElement>(null);
+  const placed = useGlide(
+    indicatorRef,
+    ":has([data-active]):not([data-overflowed])",
+    "x",
+    [overflow.value.hidden, overflow.revision, condensed],
+  );
   return (
     <TabBarOverflow.Provider value={overflow.value}>
       <nav
@@ -214,6 +224,13 @@ function Root({
         data-condensed={condensed ? "" : undefined}
       >
         <ul ref={overflow.listRef} className="fa-tabbar-list">
+          <li
+            ref={indicatorRef}
+            className="fa-tabbar-indicator fa-glide"
+            data-tabbar-indicator=""
+            aria-hidden="true"
+            hidden={!placed}
+          />
           {children}
           {overflow.value.hidden.length && !overflow.value.hasMore ? <More auto>{null}</More> : null}
         </ul>

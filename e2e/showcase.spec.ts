@@ -388,7 +388,13 @@ test("appearance controls change rendered showcase colours and geometry", async 
   const before = await title.evaluate(
     (element) => getComputedStyle(element).color,
   );
-  await toolbar.getByRole("button", { name: "Ruby", exact: true }).click();
+  const paletteGroup = toolbar.getByRole("group", { name: "Palette", exact: true });
+  if ((await paletteGroup.getAttribute("data-form")) === "menu") {
+    await paletteGroup.getByRole("button").click();
+    await page.getByRole("menuitemradio", { name: "Ruby", exact: true }).click();
+  } else {
+    await paletteGroup.getByRole("button", { name: "Ruby", exact: true }).click();
+  }
   await expect
     .poll(() => title.evaluate((element) => getComputedStyle(element).color))
     .not.toBe(before);

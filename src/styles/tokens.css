@@ -66,12 +66,16 @@
     --field-medium: 24rem; /* width="medium": title, name, hostname */
 
     /* ── Radius ────────────────────────────────────────────────────────────── */
-    --radius-xs: calc(var(--unit) * 1.5 * var(--radius-scale)); /*  6 */
-    --radius-sm: calc(var(--unit) * 2 * var(--radius-scale)); /*  8 */
-    --radius-md: calc(var(--unit) * 3 * var(--radius-scale)); /* 12 */
-    --radius-lg: calc(var(--unit) * 4 * var(--radius-scale)); /* 16 */
-    --radius-xl: calc(var(--unit) * 5.5 * var(--radius-scale)); /* 22 */
-    --radius-2xl: calc(var(--unit) * 7 * var(--radius-scale)); /* 28 */
+    /* --_radius-comp scales finite radii by 1.35 under data-corner-shape="squircle"
+       (where corner-shape: superellipse(1.5) is supported) so continuous corners keep
+       the same 45° visual softness as circular round corners. */
+    --_radius-comp: 1;
+    --radius-xs: calc(var(--unit) * 1.5 * var(--radius-scale) * var(--_radius-comp)); /*  6 */
+    --radius-sm: calc(var(--unit) * 2 * var(--radius-scale) * var(--_radius-comp)); /*  8 */
+    --radius-md: calc(var(--unit) * 3 * var(--radius-scale) * var(--_radius-comp)); /* 12 */
+    --radius-lg: calc(var(--unit) * 4 * var(--radius-scale) * var(--_radius-comp)); /* 16 */
+    --radius-xl: calc(var(--unit) * 5.5 * var(--radius-scale) * var(--_radius-comp)); /* 22 */
+    --radius-2xl: calc(var(--unit) * 7 * var(--radius-scale) * var(--_radius-comp)); /* 28 */
     --radius-full: 9999px;
 
     /* Roles. A component picks a role, never a step. Nested corners follow
@@ -299,6 +303,15 @@
         0.692 28.5%, 0.753 31.5%, 0.813 35%, 0.862 38.5%, 0.902 42%, 0.941 46.5%, 0.968 51%,
         0.989 56%, 1.002 61.5%, 1.011 76%, 1.004 99.5%, 1
       );
+    }
+  }
+
+  /* Compensated continuous squircle geometry: superellipse(1.5) (exponent 2.83)
+     with 1.35× radius matches circular round's 45° corner depth (0.293 R) while
+     eliminating the sharp tangent join. */
+  @supports (corner-shape: superellipse(1.5)) {
+    :root[data-corner-shape="squircle"] {
+      --_radius-comp: 1.35;
     }
   }
 

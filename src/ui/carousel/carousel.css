@@ -79,11 +79,17 @@
     border-radius: var(--radius-full);
     background-color: var(--fg-subtle);
     transition-property: background-color, transform;
-    transition-duration: var(--duration-fast);
-    transition-timing-function: var(--ease-standard);
+    transition-duration: var(--duration-fast), var(--duration-release);
+    transition-timing-function: var(--ease-standard), var(--ease-bounce);
   }
   .fa-carousel-dot:hover::before {
     background-color: var(--fg-muted);
+    transform: scale(1.18);
+  }
+  .fa-carousel-dot:active::before {
+    transform: scale(0.84);
+    transition-duration: var(--duration-instant);
+    transition-timing-function: var(--ease-standard);
   }
   .fa-carousel-dot[aria-selected="true"]::before {
     background-color: var(--accent-text);

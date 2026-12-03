@@ -144,9 +144,9 @@
     --_round: var(--glide-radius, 0px);
     position: absolute;
     pointer-events: none;
-    transition-property: --glide-start, --glide-end;
-    transition-duration: var(--duration-glide);
-    transition-timing-function: var(--ease-glide);
+    transition-property: --glide-start, --glide-end, scale;
+    transition-duration: var(--duration-glide), var(--duration-glide), var(--duration-release);
+    transition-timing-function: var(--ease-glide), var(--ease-glide), var(--ease-bounce);
   }
   .fa-glide:not([data-axis="y"]) {
     left: 0; /* logical:allow glide clipping uses measured physical offsets */
@@ -165,12 +165,12 @@
     );
   }
   .fa-glide:is([data-direction="forward"], [data-activation-direction="right"], [data-activation-direction="down"]) {
-    transition-duration: var(--_trail), var(--_lead);
-    transition-delay: var(--_lag), 0s;
+    transition-duration: var(--_trail), var(--_lead), var(--duration-release);
+    transition-delay: var(--_lag), 0s, 0s;
   }
   .fa-glide:is([data-direction="backward"], [data-activation-direction="left"], [data-activation-direction="up"]) {
-    transition-duration: var(--_lead), var(--_trail);
-    transition-delay: 0s, var(--_lag);
+    transition-duration: var(--_lead), var(--_trail), var(--duration-release);
+    transition-delay: 0s, var(--_lag), 0s;
   }
 
   /* ── Focus room ──────────────────────────────────────────────────────────── */
@@ -221,7 +221,7 @@
     overflow-clip-margin: var(--focus-reach);
     transition-property: height, opacity;
     transition-duration: var(--duration-base), var(--duration-fast);
-    transition-timing-function: var(--ease-standard);
+    transition-timing-function: var(--ease-materialise), var(--ease-standard);
   }
   .fa-collapse:is([data-starting-style], [data-ending-style]) {
     height: 0;

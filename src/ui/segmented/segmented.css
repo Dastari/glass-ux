@@ -203,6 +203,11 @@
     top: var(--_pad);
     bottom: var(--_pad);
   }
+  /* Pressing a segment compresses the liquid droplet slightly before it launches across. */
+  .fa-segmented:not([data-disabled], [data-readonly]):has(> .fa-segmented-item:active:not([data-disabled]))
+    > .fa-segmented-indicator {
+    scale: 1 0.92;
+  }
 
   /* ── Menu form: the chosen pill as a menu button ──────────────────────────── */
   /* The track hugs its one button, even where a flex column would stretch it. */

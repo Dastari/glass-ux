@@ -12,4 +12,7 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ["development.tail7a58a6.ts.net"],
   },
+  preview: {
+    allowedHosts: ["development.tail7a58a6.ts.net"],
+  },
 });

@@ -28,7 +28,9 @@ import {
   BACKGROUND_LABELS,
   configureAppearance,
   type Appearance,
+  type CornerShape,
   type GlassRendering,
+  type GlassVariant,
   type VisualStyle,
 } from "glass-ux/appearance";
 import { ActionProvider } from "glass-ux/actions";
@@ -113,12 +115,29 @@ function RouteLoading() {
 
 configureDemoBrand();
 configureAppearance({
-  defaults: { palette: "ocean", style: import.meta.env.VITE_GLASS_UX_STYLE === "flat" ? "flat" : "glass" },
+  defaults: {
+    palette: "ocean",
+    glassVariant: "hybrid",
+    style: import.meta.env.VITE_GLASS_UX_STYLE === "flat" ? "flat" : "glass",
+  },
 });
+
+const CORNER_SHAPE_OPTIONS: Array<{ value: CornerShape; label: string }> = [
+  { value: "round", label: "Round" },
+  { value: "squircle", label: "Squircle" },
+];
 
 const RENDERING_OPTIONS: Array<{ value: GlassRendering; label: string }> = [
   { value: "live", label: "Live" },
   { value: "none", label: "None" },
+];
+
+const LIQUID_VARIANT_OPTIONS: Array<{ value: GlassVariant; label: string; fullLabel: string }> = [
+  { value: "classic", label: "Classic", fullLabel: "Classic Glass" },
+  { value: "optical", label: "Optical", fullLabel: "Liquid Optical (Pure CSS)" },
+  { value: "bezel", label: "Bezel", fullLabel: "Liquid Bezel (Split Ring)" },
+  { value: "hybrid", label: "Hybrid", fullLabel: "Liquid Hybrid (Two-Tier)" },
+  { value: "snell", label: "Snell", fullLabel: "Liquid Snell (Full SVG)" },
 ];
 
 function RepositoryLink() {
@@ -279,7 +298,12 @@ function LanguageSelect() {
 function Toolbar({ expanded = false }: { expanded?: boolean }) {
   const { appearance, update } = useAppearance();
   const rendering = appearance.glassRendering ?? "live";
+  const variant = appearance.glassVariant ?? "classic";
+  const cornerShape = appearance.cornerShape ?? "round";
   const setGlassRendering = (glassRendering: GlassRendering) => update({ glassRendering });
+  const setGlassVariant = (glassVariant: GlassVariant) =>
+    update({ style: "glass", glass: "full", glassRendering: "live", glassVariant });
+  const setCornerShape = (next: CornerShape) => update({ cornerShape: next });
   const choiceSize = use(ChoiceSize);
   const flat = appearance.style === "flat";
   if (expanded)
@@ -331,6 +355,21 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
             { value: "reduced", label: "Frosted" },
             { value: "solid", label: "Solid" },
           ]}
+        />
+        <AppearanceChoices<GlassVariant>
+          label="Glass optics"
+          value={variant}
+          onValueChange={setGlassVariant}
+          options={LIQUID_VARIANT_OPTIONS.map((option) => ({
+            value: option.value,
+            label: option.fullLabel,
+          }))}
+        />
+        <AppearanceChoices<CornerShape>
+          label="Corners"
+          value={cornerShape}
+          onValueChange={setCornerShape}
+          options={CORNER_SHAPE_OPTIONS}
         />
         <AppearanceChoices<GlassRendering>
           label="Blur"
@@ -417,6 +456,25 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
           { value: "solid", label: "Solid" },
         ]}
       />
+      <Segmented<GlassVariant>
+        size="sm"
+        className="docs-variant-switch"
+        aria-label="Glass optics"
+        value={variant}
+        onValueChange={setGlassVariant}
+        options={LIQUID_VARIANT_OPTIONS.map((option) => ({
+          value: option.value,
+          label: option.label,
+        }))}
+      />
+      <Segmented<CornerShape>
+        size="sm"
+        className="fa-fit-3"
+        aria-label="Corners"
+        value={cornerShape}
+        onValueChange={setCornerShape}
+        options={CORNER_SHAPE_OPTIONS}
+      />
       <Segmented
         size="sm"
         className="fa-fit-1 docs-glass-only"
@@ -428,7 +486,7 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
       />
       <Segmented
         size="sm"
-        className="fa-fit-3 docs-glass-only"
+        className="fa-fit-2 docs-glass-only"
         aria-label="Animations"
         value={flat || appearance.motion === "reduced" ? "reduced" : "full"}
         disabled={flat}
@@ -440,7 +498,7 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
       />
       <Segmented
         size="sm"
-        className="fa-fit-2"
+        className="fa-fit-1"
         aria-label="Density"
         value={appearance.density}
         onValueChange={(density) => update({ density })}

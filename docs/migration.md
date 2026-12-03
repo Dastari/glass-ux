@@ -3,6 +3,14 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.20 → 0.19.21
+
+No code edits are needed. Review:
+
+- `Workspace` now registers its four built-in window shortcuts (`WORKSPACE_SHORTCUT_IDS`: `window.snapLeft`, `window.snapRight`, `window.maximise`, `window.restoreOrMinimise`) with an enclosing `KeymapProvider`, so they appear in `ShortcutHelpDialog` and follow user rebindings. Pass `shortcuts={false}` on `Workspace` if your application binds those keys itself.
+- `PaletteProvider` accepts `keymapId` and `shortcut` (`false` to disable its built-in `mod+k` listener), and `DataTable` `search` accepts `keymapId` and `shortcut` (`false` to disable `/` and hide the keycap).
+- `EntitySettingsDialog` renders `EntityIdentity.Skeleton` in its header while `loading` is true and none of `identity`, `title`, `media` or `subtitle` are passed; it also adds `dialogs` and `"aria-label"`.
+
 ## 0.19.19 → 0.19.20
 
 No code edits are needed. Existing applications keep `glassVariant: "classic"` and `cornerShape: "round"` by default. Review:

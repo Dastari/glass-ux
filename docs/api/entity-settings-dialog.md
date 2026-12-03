@@ -25,13 +25,15 @@ and Cancel / Save. One form spans every tab, so Save sends one document.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| aria-label | `string \| undefined` | See type | no | — | Overrides the dialog's default accessible name (`"<name> settings"` when `identity` is given). Useful for read-only detail dialogs or edit-only dialogs where "settings" does not fit. |
 | confirmOnCancel | `boolean \| undefined` | false, true | no | false | Cancel asks before discarding unsaved changes, as closing does, instead of reverting at once. Default false: Cancel is an explicit discard. |
 | defaultTab | `string \| undefined` | See type | no | — | Initially selected tab. |
+| dialogs | `ReactNode` | See type | no | — | Nested dialogs triggered by header actions or tabs (confirmation prompts, action modals). Rendered inside the dialog frame beside the unsaved-changes confirmation so they stay mounted across tab switches. |
 | entityName | `string \| undefined` | See type | no | — | Names the entity in the discard question: "Discard changes to NST-C106?". |
 | footerStart | `ReactNode` | See type | no | — | Tertiary footer actions on the left. |
 | form | `EntitySettingsForm` | See type | yes | — | The form every tab edits: one `useAppForm` with the entity's Zod schema. |
 | headerActions | `ReactNode` | See type | no | — | Controls in the header, before the close button, for a header without `identity`. |
-| identity | `EntitySettingsIdentity<T> \| undefined` | See type | no | — | The entity's identity as the header: its tile, name, state, facts and ActionBar, beside the close button. At a narrow width it takes its compact tier, with the actions in one ⋯. It names the dialog ("NST-C106 settings") and replaces `media`, `title` and `subtitle`. |
+| identity | `EntitySettingsIdentity<T> \| undefined` | See type | no | — | The entity's identity as the header: its tile, name, state, facts and ActionBar, beside the close button. At a narrow width it takes its compact tier, with the actions in one ⋯. It names the dialog ("NST-C106 settings") and replaces `media`, `title` and `subtitle`. While `loading` is true and neither `identity` nor `title`/`media`/`subtitle` is provided, the header renders `EntityIdentity.Skeleton` automatically so the frame keeps its final height. |
 | loading | `boolean \| undefined` | false, true | no | false | The document is loading: every tab shows its skeleton and Save waits. |
 | media | `ReactNode` | See type | no | — | The entity's identity tile: its glyph or photo with the state dot. |
 | mode | `"edit" \| "create" \| undefined` | "edit", "create" | no | "edit" | `create` opens on a new record: the values given at open are the record, so Save reads "Create" and works as soon as the form is valid, unchanged or not, and every tab with fields shows its unsaved dot. Once created, the dialog edits the record. Default `edit`. |

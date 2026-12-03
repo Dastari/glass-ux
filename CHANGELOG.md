@@ -4,6 +4,42 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.21
+
+### Fixed
+
+- Performance in `Rail`, `TabBar`, `ActionContextMenu` and `AppShell` view transitions (#56):
+  - `Rail` and `TabBar` now re-measure overflow only when their items, active item, spacers,
+    labels, mode or measured sizes change instead of running synchronous `getComputedStyle` /
+    `getBoundingClientRect` reads on every parent render.
+  - `ActionContextMenu` resolves actions and mounts `ActionMenuItems` lazily when opened (and
+    cancels opening when every action is hidden at open time), avoiding predicate evaluation across
+    closed rows on every render.
+  - `AppShell` replaces the document-wide `:root:active-view-transition .fa-shell ...` selector
+    with a self-only `.fa-window-view[data-view-transition]` rule toggled around
+    `document.startViewTransition`, avoiding full-document style invalidation during route
+    cross-fades while keeping panels free of a permanent backdrop root at rest.
+- `KeymapProvider` integration for built-in shortcuts (#57):
+  - `PaletteProvider` adds `keymapId` and `shortcut` (pass `false` to disable the built-in
+    listener), deferring to `KeymapProvider` when registered or overridden so rebinding away from
+    `mod+k` does not leave `mod+k` active.
+  - `Workspace` registers its window-snapping and maximise/restore shortcuts (`WORKSPACE_SHORTCUT_IDS`:
+    `window.snapLeft`, `window.snapRight`, `window.maximise`, `window.restoreOrMinimise`) with an
+    enclosing `KeymapProvider` (customisable or disabled via `shortcuts`), and respects
+    `defaultPrevented` and `keymapClaims` on the standalone `window` fallback listener.
+  - `DataTable` `search` adds `keymapId` and `shortcut` (pass `false` to disable `/` and hide the
+    keycap) so the search field's keycap, `aria-keyshortcuts` and table key handler follow user
+    rebindings.
+- `EntitySettingsDialog` identity header improvements (#59):
+  - Raised `.fa-dialog-header .fa-dialog-identity :is(.fa-entity, .fa-entity-fit):not(:where(.fa-entity *))`
+    specificity so `padding-block: 0` reliably overrides `.fa-entity[data-tier="header"]` regardless
+    of stylesheet import order.
+  - Automatically renders `EntityIdentity.Skeleton` in the dialog header (with an accessible
+    `"Loading settings"` dialog name) when `loading` is true and neither `identity` nor
+    `title`/`media`/`subtitle` is supplied.
+  - Added `dialogs` slot for nested confirmation or action dialogs that stay mounted across tab
+    switches, and `"aria-label"` to override the default `"<name> settings"` accessible name.
+
 ## 0.19.20
 
 ### Added

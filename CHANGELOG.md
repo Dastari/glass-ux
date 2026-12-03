@@ -4,6 +4,39 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.20
+
+### Added
+
+- Liquid Glass optical rendering modes (`Appearance.glassVariant`, `GLASS_VARIANTS`, `GlassVariant`,
+  `GLASS_VARIANT_LABELS`): `classic` (default, unchanged), `optical` (pure-CSS diagonal Fresnel
+  rims, meniscus depth and vibrancy), `bezel` (split-ring outer optical bezel), `hybrid` (two-tier:
+  Snell SVG displacement + RGB chromatic dispersion on floating chrome, overlays and canvas-level
+  controls, paired with pure-CSS Liquid Optics on reading panels) and `snell` (full Snell SVG
+  refraction across all glass layers, with automatic fallback to `optical` on non-Chromium browsers
+  and zero work in Flat, Solid, Frosted, no-blur or reduced-transparency modes). `AppearanceProvider`
+  installs the reference-counted `installLiquidRefraction()` engine automatically; both `applyAppearance`
+  and `appearanceBootScript` apply `data-glass-variant`, and `exportAppearance` / `importAppearance`
+  round-trip it. Liquid Glass optics extend to controls, cards, buttons, segmented controls, badges,
+  tooltips and gliding navigation indicators without double-blurring nested controls (R4.2).
+- Decoupled corner curvature (`Appearance.cornerShape`, `CORNER_SHAPES`, `CornerShape`,
+  `CORNER_SHAPE_LABELS`): `round` (default) or `squircle` (`corner-shape: superellipse(1.5)` with
+  `1.35×` finite radius compensation so continuous corners preserve the same visual softness as
+  circular arcs while pills and circles stay round). Works independently of visual style and glass
+  optics, and round-trips through boot script and theme export/import.
+- Fluid droplet motions across components (all compositor-only and governed by `--motion-scale`):
+  - `Slider`: elastic `--ease-glide` track/keyboard jumps, droplet bead elongation (`scale(1.32, 0.86)`)
+    on press/drag with `--ease-bounce` rebound and specular Liquid Glass halo, and materialising
+    value-bubble entrance.
+  - `TabBar` and `Rail`: gliding `fa-glide` liquid active pills (`x` on `TabBar`, `y` on `Rail`)
+    with press compression and spring condensing on scroll.
+  - `Segmented`, `SwatchPicker`, `Stepper`, `Carousel` dots, `Accordion` / `Sidebar` chevrons and
+    `fa-collapse`: tactile press compression and damped spring/materialise transitions.
+- `AppearanceSettings` now includes `Glass optics` (in the `style` section, disabled/hidden in Flat)
+  and `Corner shape` (in the `shape` section), translated across all eleven shipped language packs.
+- The documentation site header exposes `Glass optics` and `Corners` controls alongside visual style,
+  material and blur, defaulting to `hybrid` so every Liquid Glass variant can be compared live.
+
 ## 0.19.19
 
 ### Added

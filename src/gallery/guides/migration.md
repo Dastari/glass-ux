@@ -3,6 +3,13 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.19 → 0.19.20
+
+No code edits are needed. Existing applications keep `glassVariant: "classic"` and `cornerShape: "round"` by default. Review:
+
+- To enable Liquid Glass optics or squircle corners site-wide, pass `glassVariant` (`"optical"`, `"bezel"`, `"hybrid"` or `"snell"`) and/or `cornerShape: "squircle"` in `configureAppearance({ defaults })`.
+- `AppearanceSettings` adds a `Glass optics` row to the `style` section (overridden in Flat alongside `Blur`) and a `Corner shape` row to the `shape` section. Tests counting `"Not used in Flat."` notes in a panel that includes `style` now see one additional row.
+
 ## 0.19.18 → 0.19.19
 
 No code edits are needed. Review:

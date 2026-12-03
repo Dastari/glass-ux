@@ -1,5 +1,5 @@
 import { useVirtualizer } from "@tanstack/react-virtual"
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent } from "react"
 import { flushSync } from "react-dom"
 import { isRtl, readingKey } from "../../lib/direction.js"
 import { dateTimeFormat, listFormat } from "../../lib/locale/intl.js"
@@ -7,13 +7,15 @@ import { useElementSize } from "../../lib/use-element-size.js"
 import { addDays, fromIsoDate, isoParts, isWeekend, type IsoDate } from "../date-picker/calendar-date.js"
 import { DragDropProvider, useDraggable, useDragDropMonitor, useDropZone, useHasDragDropProvider } from "../drag-drop/drag-drop.js"
 import type { DragEffect, DragInfo, DragItem, DropVerdict } from "../drag-drop/types.js"
-import { eventName, formatDay, formatDayShort, formatMinutes, formatMinutesRange, toneAttribute, useScheduler, type PendingChange } from "./context.js"
+import { eventName, formatDay, formatDayShort, formatMinutes, formatMinutesRange, fillAttribute, toneAttribute, toneStyle, useScheduler, type PendingChange } from "./context.js"
 import { EventMenu } from "./event.js"
+import { DayStrip } from "./time-grid.js"
 import { editEvent, moveEventTo } from "./edit.js"
 import { fromPortal, trackPointer } from "./gesture.js"
 import { laneSegments, type LaneSegment, type PlacedEvent } from "./layout.js"
 import { daysBetween, indexFrom } from "./range.js"
-import type { SchedulerBlock, SchedulerDropTarget, SchedulerResource } from "./types.js"
+import type { SchedulerBlock, SchedulerCell, SchedulerDropTarget, SchedulerResource } from "./types.js"
+import { ActionContextMenu } from "../actions/action-context-menu.js"
 import { DAY_MINUTES, wallPosition, zonedInstant } from "./zone.js"
 
 /** The DragDrop item type of a timeline event, for your own zones that take events (a list of unscheduled work). `item.data` is the event. */
@@ -198,6 +200,8 @@ function TimelineBody({ events, days }: TimelineViewProps) {
   /* ── The keyboard cursor: choose a row and days, then Enter ───────────────────── */
 
   const [cursor, setCursor] = useState<Cursor | null>(null)
+  // The cursor serves selecting (Enter) and the cell menu (Shift+F10, the Menu key).
+  const navigable = selectable || Boolean(context.cellActions)
   const keyboardDay = () => (cursor ? days[cursor.first] : undefined) ?? (days.includes(today) ? today : days[0]!)
   const describeCursor = (next: Cursor) => {
     const first = days[next.first]!
@@ -221,12 +225,12 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     }
   }
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !selectable || cursor || !rows.length) return
+    if (event.target !== event.currentTarget || !navigable || cursor || !rows.length) return
     const day = Math.max(0, days.indexOf(keyboardDay()))
     placeCursor({ row: 0, first: day, last: day })
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !selectable || !cursor) return
+    if (event.target !== event.currentTarget || !navigable || !cursor) return
     const key = readingKey(event.key, event.currentTarget)
     let next: Cursor | null = null
     if (key === "ArrowUp" || key === "ArrowDown") {
@@ -238,7 +242,7 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     } else if (key === "Home" || key === "End") {
       const day = key === "Home" ? 0 : days.length - 1
       next = { row: cursor.row, first: day, last: day }
-    } else if (key === "Enter" || key === " ") {
+    } else if ((key === "Enter" || key === " ") && selectable) {
       event.preventDefault()
       const resource = rows[cursor.row]
       if (!resource) return
@@ -263,7 +267,10 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     element.style.setProperty("--_length", String(last - first + 1))
     element.setAttribute("data-show", "")
   }
-  useLayoutEffect(() => showSelection(null, 0, 0), [dayKey]) // oxlint-disable-line react-hooks/exhaustive-deps -- a selection belongs to the days it was made in
+  useLayoutEffect(() => showSelection(null, 0, 0), [dayKey, context.selectionKey]) // oxlint-disable-line react-hooks/exhaustive-deps -- a selection belongs to the days it was made in
+
+  /** Stops the day selection a pointer began: a long press that opened the cell menu instead. */
+  const dayGesture = useRef<(() => void) | null>(null)
 
   const select = (resource: SchedulerResource, first: number, last: number, input: "pointer" | "keyboard", element: HTMLElement | null) => {
     const start = days[first]!
@@ -278,7 +285,7 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     const element = lanes.querySelector<HTMLElement>(":scope > .fa-sch-tl-selection")
     const anchorColumn = columnAt(lanes, event.clientX, days.length, rtl)
     let range = { first: anchorColumn, last: anchorColumn }
-    trackPointer(
+    dayGesture.current = trackPointer(
       event,
       {
         move: (point) => {
@@ -454,84 +461,139 @@ function TimelineBody({ events, days }: TimelineViewProps) {
 
   const rowProps = { days, span, compact, loading, selectDays, zoneFor, grab }
 
-  return (
-    <div className="fa-sch-tl" data-view={view} data-continuous={continuous ? "" : undefined} style={style}>
-      <div
-        ref={scroller}
-        className="fa-sch-tl-scroll"
-        tabIndex={0}
-        role="group"
-        aria-label={t.timelineSlots(rangeLabel(days, locale))}
-        aria-description={selectable ? t.timelineSlotsHint : undefined}
-        onScroll={onScroll}
-        onFocus={onFocus}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setCursor(null)
-        }}
-        onKeyDown={onKeyDown}
-      >
-        <div className="fa-sch-tl-inner">
-          <div ref={head} className="fa-sch-tl-head">
-            <div className="fa-sch-tl-headrow">
-              {compact ? null : <div className="fa-sch-tl-corner">{context.resourceHeader ?? <span className="fa-sch-tl-corner-label">{t.resources}</span>}</div>}
-              <div className="fa-sch-tl-days">
-                {columns.map(({ day, index }) => {
-                  const parts = isoParts(day)
-                  const monthStart = parts?.day === 1 || index === 0
-                  const Tag = opensDay ? "button" : "span"
-                  const label = narrow ? (monthStart && continuous ? monthShort.format(fromIsoDate(day)) : weekday.format(fromIsoDate(day))) : weekday.format(fromIsoDate(day))
-                  return (
-                    <Tag
-                      key={day}
-                      {...(opensDay ? { type: "button" as const, onClick: () => (context.setDate(day), context.setView("day")), "aria-description": formatDay(day, locale) } : {})}
-                      className="fa-sch-tl-day"
-                      style={{ "--_first": index + 1 } as CSSProperties}
-                      data-today={day === today ? "" : undefined}
-                      data-weekend={isWeekend(day, locale) ? "" : undefined}
-                      data-month-start={parts?.day === 1 && index > 0 ? "" : undefined}
-                      aria-current={day === today ? "date" : undefined}
-                    >
-                      {compact ? null : <><span className="fa-sch-tl-day-weekday">{label}</span>{" "}</>}
-                      <span className="fa-sch-tl-day-number">{compact ? formatDay(day, locale) : narrow ? dayNumber.format(fromIsoDate(day)) : `${dayNumber.format(fromIsoDate(day))} ${monthShort.format(fromIsoDate(day))}`}</span>
-                    </Tag>
-                  )
-                })}
-              </div>
+  /* ── Cell menus: the cell or day heading under the pointer, or the keyboard cursor's ── */
+
+  const [cell, setCell] = useState<SchedulerCell | null>(null)
+  const cellAt = (target: Element, x: number, keyboard: boolean): SchedulerCell | null => {
+    if (keyboard) {
+      const resource = cursor ? rows[cursor.row] : undefined
+      return cursor && resource ? { resourceId: resource.id, day: days[cursor.first]! } : null
+    }
+    if (target.closest(".fa-sch-ev")) return null
+    const heading = target.closest<HTMLElement>(".fa-sch-tl-day")
+    if (heading?.dataset.day) return { day: heading.dataset.day as IsoDate }
+    const lanes = target.closest<HTMLElement>(".fa-sch-tl-lanes")
+    const resource = rows[Number(target.closest<HTMLElement>("[data-row-index]")?.dataset.rowIndex)]
+    return lanes && resource ? { resourceId: resource.id, day: days[columnAt(lanes, x, days.length, isRtl(lanes))]! } : null
+  }
+  // Chosen before the menu's own handler runs; with no cell (the row headings, an event without
+  // its own menu) the event stops here and the browser's menu shows.
+  const claimCell = (event: { target: EventTarget; stopPropagation: () => void }, x: number, keyboard: boolean) => {
+    const target = event.target as Element
+    if (target.closest(".fa-sch-ev") && context.eventActions) return
+    const next = cellAt(target, x, keyboard)
+    if (!next) return event.stopPropagation()
+    flushSync(() => setCell(next))
+  }
+  const onCellMenu = (event: MouseEvent<HTMLDivElement>) => claimCell(event, event.clientX, event.target === event.currentTarget)
+  const onCellTouch = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0]
+    if (touch && event.touches.length === 1) claimCell(event, touch.clientX, false)
+  }
+  const onCellMenuOpen = (open: boolean) => {
+    if (!open) return
+    dayGesture.current?.()
+    dayGesture.current = null
+    showSelection(null, 0, 0)
+  }
+  const cellName = (target: SchedulerCell) => {
+    const day = formatDay(target.day, locale)
+    const resource = context.resourceTitle(target.resourceId)
+    return resource ? t.cellLabel({ resource, day }) : day
+  }
+
+  const grid = (
+    <div
+      ref={scroller}
+      className="fa-sch-tl-scroll"
+      tabIndex={0}
+      role="group"
+      aria-label={t.timelineSlots(rangeLabel(days, locale))}
+      aria-description={selectable ? t.timelineSlotsHint : undefined}
+      onScroll={onScroll}
+      onFocus={onFocus}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setCursor(null)
+      }}
+      onKeyDown={onKeyDown}
+      onContextMenuCapture={context.cellActions ? onCellMenu : undefined}
+      onTouchStartCapture={context.cellActions ? onCellTouch : undefined}
+    >
+      <div className="fa-sch-tl-inner">
+        <div ref={head} className="fa-sch-tl-head">
+          <div className="fa-sch-tl-headrow">
+            {compact ? null : <div className="fa-sch-tl-corner">{context.resourceHeader ?? <span className="fa-sch-tl-corner-label">{t.resources}</span>}</div>}
+            <div className="fa-sch-tl-days">
+              {columns.map(({ day, index }) => {
+                const parts = isoParts(day)
+                const monthStart = parts?.day === 1 || index === 0
+                const Tag = opensDay ? "button" : "span"
+                const label = narrow ? (monthStart && continuous ? monthShort.format(fromIsoDate(day)) : weekday.format(fromIsoDate(day))) : weekday.format(fromIsoDate(day))
+                return (
+                  <Tag
+                    key={day}
+                    {...(opensDay ? { type: "button" as const, onClick: () => (context.setDate(day), context.setView("day")), "aria-description": formatDay(day, locale) } : {})}
+                    className="fa-sch-tl-day"
+                    data-day={day}
+                    style={{ "--_first": index + 1 } as CSSProperties}
+                    data-today={day === today ? "" : undefined}
+                    data-weekend={isWeekend(day, locale) ? "" : undefined}
+                    data-month-start={parts?.day === 1 && index > 0 ? "" : undefined}
+                    aria-current={day === today ? "date" : undefined}
+                  >
+                    {compact ? null : <><span className="fa-sch-tl-day-weekday">{label}</span>{" "}</>}
+                    <span className="fa-sch-tl-day-number">{compact ? formatDay(day, locale) : narrow ? dayNumber.format(fromIsoDate(day)) : `${dayNumber.format(fromIsoDate(day))} ${monthShort.format(fromIsoDate(day))}`}</span>
+                  </Tag>
+                )
+              })}
             </div>
-          </div>
-          {stickyCount ? (
-            <div ref={pinnedBlock} className="fa-sch-tl-pinned" data-pinned={pinned ? "" : undefined}>
-              {stripes}
-              {rows.slice(0, stickyCount).map((resource, row) => (
-                <TimelineRow key={resource.id} resource={resource} row={row} sticky segments={layouts.get(resource.id)!} cursor={cellsFor(row)} {...rowProps} zonePrefix={zonePrefix} hoveredColumn={hoveredFor(resource)} />
-              ))}
-            </div>
-          ) : null}
-          <div className="fa-sch-tl-rows">
-            {stripes}
-            {padStart > 0 ? <div className="fa-sch-tl-pad" style={{ blockSize: padStart }} /> : null}
-            {rendered.map(({ resource, index }) => {
-              const row = stickyCount + index
-              return (
-                <TimelineRow
-                  key={resource.id}
-                  resource={resource}
-                  row={row}
-                  segments={layouts.get(resource.id)!}
-                  cursor={cellsFor(row)}
-                  measure={virtual ? virtualizer.measureElement : undefined}
-                  virtualIndex={virtual ? index : undefined}
-                  {...rowProps}
-                  zonePrefix={zonePrefix}
-                  hoveredColumn={hoveredFor(resource)}
-                />
-              )
-            })}
-            {padEnd > 0 ? <div className="fa-sch-tl-pad" style={{ blockSize: padEnd }} /> : null}
-            {rows.length ? null : <p className="fa-sch-empty">{t.noResources}</p>}
           </div>
         </div>
+        {stickyCount ? (
+          <div ref={pinnedBlock} className="fa-sch-tl-pinned" data-pinned={pinned ? "" : undefined}>
+            {stripes}
+            {rows.slice(0, stickyCount).map((resource, row) => (
+              <TimelineRow key={resource.id} resource={resource} row={row} sticky segments={layouts.get(resource.id)!} cursor={cellsFor(row)} {...rowProps} zonePrefix={zonePrefix} hoveredColumn={hoveredFor(resource)} />
+            ))}
+          </div>
+        ) : null}
+        <div className="fa-sch-tl-rows">
+          {stripes}
+          {padStart > 0 ? <div className="fa-sch-tl-pad" style={{ blockSize: padStart }} /> : null}
+          {rendered.map(({ resource, index }) => {
+            const row = stickyCount + index
+            return (
+              <TimelineRow
+                key={resource.id}
+                resource={resource}
+                row={row}
+                segments={layouts.get(resource.id)!}
+                cursor={cellsFor(row)}
+                measure={virtual ? virtualizer.measureElement : undefined}
+                virtualIndex={virtual ? index : undefined}
+                {...rowProps}
+                zonePrefix={zonePrefix}
+                hoveredColumn={hoveredFor(resource)}
+              />
+            )
+          })}
+          {padEnd > 0 ? <div className="fa-sch-tl-pad" style={{ blockSize: padEnd }} /> : null}
+          {rows.length ? null : <p className="fa-sch-empty">{t.noResources}</p>}
+        </div>
       </div>
+    </div>
+  )
+
+  return (
+    <div className="fa-sch-tl" data-view={view} data-continuous={continuous ? "" : undefined} style={style}>
+      {compact && context.compactLayout === "resource-list" ? <DayStrip /> : null}
+      {context.cellActions ? (
+        <ActionContextMenu set={context.cellActions} targets={cell ? [cell] : []} label={cell ? cellName(cell) : ""} onOpenChange={onCellMenuOpen}>
+          {grid}
+        </ActionContextMenu>
+      ) : (
+        grid
+      )}
     </div>
   )
 }
@@ -589,10 +651,12 @@ const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, s
     return end > first && first < span.to && end > span.from ? [{ block, first, length: end - first }] : []
   })
 
+  // slotAffordance="strip": a row with events keeps a short row under them for the "+".
+  const strip = context.slotAffordance === "strip" && context.selectable && segments.segments.length > 0
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const element = hover.current
     if (!element || !context.selectable || event.pointerType !== "mouse" || compact) return
-    if (fromPortal(event) || (event.target as Element).closest(".fa-sch-ev") || document.documentElement.hasAttribute("data-dnd") || document.documentElement.hasAttribute("data-scheduler-gesture")) return element.removeAttribute("data-show")
+    if (fromPortal(event) || (!strip && (event.target as Element).closest(".fa-sch-ev")) || document.documentElement.hasAttribute("data-dnd") || document.documentElement.hasAttribute("data-scheduler-gesture")) return element.removeAttribute("data-show")
     element.style.setProperty("--_first", String(columnAt(event.currentTarget, event.clientX, days.length, isRtl(event.currentTarget)) + 1))
     element.setAttribute("data-show", "")
   }
@@ -612,6 +676,7 @@ const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, s
         ref={zone.ref}
         className="fa-sch-tl-lanes"
         data-tl-zone={`${zonePrefix}:${resource.id}`}
+        data-strip={strip ? "" : undefined}
         style={{ "--_lanes": Math.max(1, segments.lanes) } as CSSProperties}
         onPointerDown={context.selectable ? selectDays(resource) : undefined}
         onPointerMove={onPointerMove}
@@ -781,11 +846,12 @@ function TimelineEvent({ segment, days, zonePrefix, grab }: TimelineEventProps) 
         className="fa-sch-ev fa-sch-tl-ev"
         data-variant="lane"
         data-tone={toneAttribute(placed)}
+        data-fill={fillAttribute(placed)}
         data-editable={editable ? "" : undefined}
         data-continues-before={segment.continuesBefore ? "" : undefined}
         data-continues-after={segment.continuesAfter ? "" : undefined}
         data-custom={context.renderEvent ? "" : undefined}
-        style={{ "--_first": segment.first + 1, "--_length": segment.length, "--_lane": segment.lane + 1 } as CSSProperties}
+        style={{ ...toneStyle(placed), "--_first": segment.first + 1, "--_length": segment.length, "--_lane": segment.lane + 1 } as CSSProperties}
         onPointerDown={(event) => {
           if (fromPortal(event)) return
           const lanes = card.current?.parentElement

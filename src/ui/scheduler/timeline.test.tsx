@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { createPortal } from "react-dom"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Scheduler, type SchedulerProps } from "./scheduler.js"
-import type { SchedulerBlock, SchedulerEvent, SchedulerResource } from "./types.js"
+import type { SchedulerBlock, SchedulerCell, SchedulerEvent, SchedulerResource } from "./types.js"
 import { defineActions } from "../../lib/actions/actions.js"
 
 const NOW = Date.parse("2026-10-28T01:00:00Z") // Wednesday 28 October, 12:00 in Hobart
@@ -165,6 +165,90 @@ describe("Scheduler timeline", () => {
     const [slot, details] = onSlotSelect.mock.calls[0]!
     expect(slot).toMatchObject({ allDay: true, resourceId: "ari", input: "keyboard", days: { start: "2026-10-28", end: "2026-10-30" } })
     expect(details.element).toBe(container.querySelector('[data-row-index="1"] .fa-sch-tl-selection'))
+  })
+
+  it("clears the slot highlight when the host asks or an event is added there (#54)", () => {
+    const onSlotSelect = vi.fn()
+    const { rerender } = timeline({ onSlotSelect })
+    const select = () => {
+      const grid = screen.getByRole("group", { name: /^Days, 26/ })
+      fireEvent.focus(grid)
+      fireEvent.keyDown(grid, { key: "Enter" })
+      return onSlotSelect.mock.lastCall![1] as { element: HTMLElement; clearSelection: () => void }
+    }
+    const first = select()
+    expect(first.element.hasAttribute("data-show")).toBe(true)
+    act(() => first.clearSelection())
+    expect(first.element.hasAttribute("data-show")).toBe(false)
+
+    const second = select()
+    expect(second.element.hasAttribute("data-show")).toBe(true)
+    // A new render with the same events keeps it, for the popover anchored to it.
+    rerender(<Scheduler events={[...EVENTS]} resources={RESOURCES} layout="timeline" timeZone="Australia/Hobart" locale="en-AU" now={NOW} onSlotSelect={onSlotSelect} />)
+    expect(second.element.hasAttribute("data-show")).toBe(true)
+    const created: SchedulerEvent = { id: "new", title: "Rake leaves", start: "2026-10-28", allDay: true, resourceId: "unassigned" }
+    rerender(<Scheduler events={[...EVENTS, created]} resources={RESOURCES} layout="timeline" timeZone="Australia/Hobart" locale="en-AU" now={NOW} onSlotSelect={onSlotSelect} />)
+    expect(second.element.hasAttribute("data-show")).toBe(false)
+    expect(screen.getByRole("button", { name: /^Rake leaves/ })).toBeTruthy()
+  })
+
+  it("offers cell actions for a cell, a day heading and the keyboard cursor, but not on an event (#47)", async () => {
+    const run = vi.fn()
+    const cellActions = defineActions<SchedulerCell>("cell", [
+      { id: "add", label: "Add task here", group: "manage", visible: (cells) => cells.every((cell) => cell.resourceId !== undefined), run: (cells) => run("add", cells[0]) },
+      { id: "goto", label: "Go to day", group: "open", run: (cells) => run("goto", cells[0]) },
+    ])
+    const { container } = timeline({ cellActions, eventActions: defineActions<SchedulerEvent>("job", [{ id: "open", label: "Open job", group: "open", run: () => {} }]) })
+    // Jsdom lays nothing out, so the pointer is over the first day column (Monday 26 October).
+    const lanes = container.querySelector<HTMLElement>('[data-row-index="1"] .fa-sch-tl-lanes')!
+    fireEvent.contextMenu(lanes, { clientX: 0, clientY: 1 })
+    const menu = await screen.findByRole("menu", { name: /^Actions for Ari Moss, Monday,? 26 October$/ })
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Add task here" }))
+    await waitFor(() => expect(run).toHaveBeenCalledWith("add", { resourceId: "ari", day: "2026-10-26" }))
+
+    // A day heading: the day alone, so the resource's action is hidden.
+    fireEvent.contextMenu(container.querySelector('.fa-sch-tl-day[data-day="2026-10-28"]')!, { clientX: 1, clientY: 1 })
+    const heading = await screen.findByRole("menu", { name: /^Actions for Wednesday,? 28 October$/ })
+    expect(within(heading).queryByRole("menuitem", { name: "Add task here" })).toBeNull()
+    fireEvent.click(within(heading).getByRole("menuitem", { name: "Go to day" }))
+    await waitFor(() => expect(run).toHaveBeenLastCalledWith("goto", { day: "2026-10-28" }))
+
+    // An event keeps its own menu.
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Mow fields/ }), { clientX: 1, clientY: 1 })
+    expect(await screen.findByRole("menu", { name: "Actions for Mow fields" })).toBeTruthy()
+    expect(screen.queryByRole("menuitem", { name: "Go to day" })).toBeNull()
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
+
+    // Shift+F10 on the grid: the keyboard cursor's cell (today, in the first row).
+    const grid = screen.getByRole("group", { name: /^Days, 26/ })
+    fireEvent.focus(grid)
+    fireEvent.keyDown(grid, { key: "F10", shiftKey: true })
+    expect(await screen.findByRole("menu", { name: /^Actions for Unassigned, Wednesday,? 28 October$/ })).toBeTruthy()
+  })
+
+  it("keeps a strip under a row's events for the add affordance (#47)", () => {
+    const { container } = timeline({ onSlotSelect: vi.fn(), slotAffordance: "strip" })
+    const lanes = (row: number) => container.querySelector<HTMLElement>(`[data-row-index="${row}"] .fa-sch-tl-lanes`)!
+    // Ari has an event; the strip is reserved. A row without events has no need of one.
+    expect(lanes(1).hasAttribute("data-strip")).toBe(true)
+    const { container: plain } = timeline({ onSlotSelect: vi.fn() })
+    expect(plain.querySelector("[data-strip]")).toBeNull()
+  })
+
+  it("lists each resource beside the chosen day's events under a day strip on phones (#49)", () => {
+    const { container } = timeline({ compact: true, compactLayout: "resource-list" })
+    expect(container.querySelector(".fa-scheduler")!.getAttribute("data-compact-layout")).toBe("resource-list")
+    const strip = screen.getByRole("group", { name: "Days of the week" })
+    // Today (Wednesday) is chosen; Tuesday's mowing is not shown until Tuesday is picked.
+    expect(strip.querySelector('[aria-pressed="true"]')!.getAttribute("aria-description")).toMatch(/^Wednesday,? 28 October$/)
+    expect(screen.getByRole("button", { name: /^Path edging/ })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /^Mow fields/ })).toBeNull()
+    fireEvent.click([...strip.querySelectorAll("button")].find((button) => /Tuesday,? 27 October/.test(button.getAttribute("aria-description") ?? ""))!)
+    expect(within(screen.getByRole("group", { name: "Ari Moss" })).getByRole("button", { name: /^Mow fields/ })).toBeTruthy()
+    // The squeezed form has no strip.
+    cleanup()
+    timeline({ compact: true })
+    expect(screen.queryByRole("group", { name: "Days of the week" })).toBeNull()
   })
 
   it("copies an event whose effect is copy, leaving it in place", () => {

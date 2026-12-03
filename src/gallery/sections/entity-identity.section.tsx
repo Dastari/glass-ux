@@ -132,6 +132,16 @@ export default function EntityIdentitySection() {
         </Example>
       </Specimen>
 
+      <Specimen title="Row sizes" description="size on the row tier: sm (default) for lists, md and lg for lane headings and people with photos. The portrait, name and second line grow together." layout="stack">
+        <div className="flex flex-col gap-2" data-testid="entity-row-sizes">
+          {(["sm", "md", "lg"] as const).map((size, index) => (
+            <div key={size} className="gallery-entity-fixed" data-size="row">
+              <EntityIdentity tier="row" size={size} kind="Person" name={["Noor Haddad", "Tomas Lind", "Ada Okoro"][index]!} secondary="Field technician" icon={<IconUser />} portrait={{ name: ["Noor Haddad", "Tomas Lind", "Ada Okoro"][index]!, src: PORTRAITS[index + 2] }} />
+            </div>
+          ))}
+        </div>
+      </Specimen>
+
       <Specimen title="Tags" description="Labels such as a device's type sit before the state on the header and compact title lines, at the state's size. Rows and chips leave them out." layout="stack">
         <div className="gallery-entity-headers" data-testid="entity-tags">
           <div className="gallery-entity-window">

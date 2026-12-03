@@ -64,7 +64,7 @@ export function TimeGrid({ events, days, scrollToTime }: TimeGridProps) {
   useLayoutEffect(() => {
     selection.current?.removeAttribute("data-show")
     bandSelection.current?.removeAttribute("data-show")
-  }, [dayKey])
+  }, [dayKey, context.selectionKey])
 
   const minutesPerPixel = () => DAY_MINUTES / (columns.current?.offsetHeight || DAY_MINUTES)
 
@@ -418,8 +418,8 @@ function rangeLabel(days: IsoDate[], locale: string) {
   return dateTimeFormat(locale, { day: "numeric", month: "long" }).formatRange(fromIsoDate(days[0]!), fromIsoDate(days.at(-1)!))
 }
 
-/** A compact week's days: pick the one the column shows. */
-function DayStrip() {
+/** A compact week's days: pick the one the column shows. The timeline's resource list shows it too. */
+export function DayStrip() {
   const { date, firstDay, locale, today, t, setDate } = useScheduler()
   const first = startOfWeek(date, firstDay)
   const narrow = dateTimeFormat(locale, { weekday: "narrow" })

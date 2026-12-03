@@ -2470,6 +2470,7 @@ export default defineMessagePack("ar", {
     dayLabel: (day, count) => count ? plural("ar", count, { one: `${day}، ${count} حدث`, other: `${day}، ${count} حدث`, two: `${day}، ${count} حدثان`, few: `${day}، ${count} أحداث` }) : day,
     timeRange: (start, end) => `من ${start} إلى ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("ar", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("ar", { type: "unit" }).format([resource, day]),
     editHint: "الأسهم للنقل، وShift مع الأسهم لتغيير النهاية، وEnter للفتح",
     slots: (day) => `الأوقات، ${day}`,
     slotsHint: "الأسهم لاختيار الوقت، وShift مع الأسهم لتوسيع النطاق، وEnter للتحديد",

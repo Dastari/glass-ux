@@ -27,6 +27,7 @@ import {
   plantEvents,
   type PlantEvent,
 } from "../sections/scheduler.fixtures.js";
+import { RosterPlanner } from "../sections/scheduler-planner.js";
 import {
   BACKLOG,
   CREW,
@@ -617,6 +618,26 @@ export default function SchedulerSection() {
         specimenKey="scheduler:default:9"
       >
         <CrewPlanner narrow />
+      </Specimen>
+
+      <Specimen
+        title="Colours from your data"
+        description="Each card has its own color and a solid fill, its text black or white to read 4.5:1. The day headings take the accent through the heading tokens. Right-click a cell or a heading for its menu; a full day keeps a strip under its cards for the +. Select a day to add a shift: the popover anchors to the selection and clears it when it closes."
+        layout="stack"
+        wide
+        specimenKey="scheduler:default:10"
+      >
+        <RosterPlanner />
+      </Specimen>
+
+      <Specimen
+        title="Resource list"
+        description={`compactLayout="resource-list": on a phone, the week's days choose the day and each person sits beside that day's cards.`}
+        layout="stack"
+        wide
+        specimenKey="scheduler:default:11"
+      >
+        <RosterPlanner narrow />
       </Specimen>
     </SectionPage>
   );

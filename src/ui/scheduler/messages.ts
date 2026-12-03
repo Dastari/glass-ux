@@ -28,6 +28,8 @@ export const schedulerMessages = defineMessages("scheduler", {
   timeRange: (start: string, end: string) => `${start} to ${end}`,
   /** An event's accessible name: its title, when, and where. */
   eventLabel: ({ title, when, resource }: { title: string; when: string; resource?: string }) => [title, when, resource].filter(Boolean).join(", "),
+  /** A timeline cell, named for its context menu: "Ari Moss, Wednesday 28 October". */
+  cellLabel: ({ resource, day }: { resource: string; day: string }) => `${resource}, ${day}`,
   /** How to edit a focused event. */
   editHint: "Arrow keys move it, Shift and arrow keys change its end, Enter opens it",
   /** The time grid's name and how to choose a slot with the keyboard. */

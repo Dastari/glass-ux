@@ -2470,6 +2470,7 @@ export default defineMessagePack("it", {
     dayLabel: (day, count) => count ? plural("it", count, { one: `${day}, ${count} evento`, other: `${day}, ${count} eventi` }) : day,
     timeRange: (start, end) => `${start}–${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("it", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("it", { type: "unit" }).format([resource, day]),
     editHint: "Le frecce spostano, Maiusc e frecce cambiano la fine, Invio apre",
     slots: (day) => `Orari, ${day}`,
     slotsHint: "Le frecce scelgono un’ora, Maiusc e frecce estendono l’intervallo, Invio seleziona",

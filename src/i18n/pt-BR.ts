@@ -2470,6 +2470,7 @@ export default defineMessagePack("pt-BR", {
     dayLabel: (day, count) => count ? plural("pt-BR", count, { one: `${day}, ${count} evento`, other: `${day}, ${count} eventos` }) : day,
     timeRange: (start, end) => `${start} a ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("pt-BR", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("pt-BR", { type: "unit" }).format([resource, day]),
     editHint: "As setas movem, Shift e setas alteram o fim, Enter abre",
     slots: (day) => `Horários, ${day}`,
     slotsHint: "As setas escolhem o horário, Shift e setas ampliam o intervalo, Enter seleciona",

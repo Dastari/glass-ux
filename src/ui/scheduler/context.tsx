@@ -6,7 +6,7 @@ import type { SchedulerMessages } from "./messages.js"
 import type { ReactNode } from "react"
 import type { DragEffect, DragInfo, DragItem, DropVerdict } from "../drag-drop/types.js"
 import type { ActionSet } from "../../lib/actions/actions.js"
-import type { SchedulerBlock, SchedulerDrop, SchedulerDropTarget, SchedulerEvent, SchedulerEventRenderInfo, SchedulerLayout, SchedulerResource, SchedulerResourceRenderInfo, SchedulerSlot, SchedulerView } from "./types.js"
+import type { SchedulerBlock, SchedulerCell, SchedulerDrop, SchedulerDropTarget, SchedulerEvent, SchedulerEventRenderInfo, SchedulerLayout, SchedulerResource, SchedulerResourceRenderInfo, SchedulerSlot, SchedulerView } from "./types.js"
 import { DAY_MINUTES } from "./zone.js"
 
 /** A change to commit: new instants (timed) or days (all-day, end exclusive). */
@@ -51,6 +51,8 @@ export interface SchedulerContextValue {
   resourceTitle: (id: string | undefined) => string | undefined
   openEvent: (placed: PlacedEvent, element: HTMLElement) => void
   selectSlot: (slot: SchedulerSlot, element?: HTMLElement | null) => void
+  /** Changes when the slot highlight should clear: an event added or removed, or the host's `clearSelection`. */
+  selectionKey: string
   layout: SchedulerLayout
   views: readonly SchedulerView[]
   /** Timeline rows, in order. */
@@ -63,6 +65,12 @@ export interface SchedulerContextValue {
   renderEvent?: (event: SchedulerEvent, info: SchedulerEventRenderInfo) => ReactNode
   /** The actions an event's context menu offers. */
   eventActions?: ActionSet<SchedulerEvent>
+  /** Timeline: the actions an empty cell's or a day heading's context menu offers. */
+  cellActions?: ActionSet<SchedulerCell>
+  /** Timeline: the add affordance under a mouse, over the empty day or in a strip under the events. */
+  slotAffordance: "overlay" | "strip"
+  /** Timeline: the compact form, one squeezed day column or a resource list under a day strip. */
+  compactLayout: "squeeze" | "resource-list"
   renderResource?: (resource: SchedulerResource, info: SchedulerResourceRenderInfo) => ReactNode
   resourceHeader?: ReactNode
   /** Whether a row takes one of your DragDrop items. */
@@ -140,3 +148,9 @@ export const hhmm = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:
 
 /** The colour attribute for an event's tone: "1" … "8" or a status. */
 export const toneAttribute = (placed: PlacedEvent) => String(placed.tone)
+
+/** The custom properties an event's own `color` sets, to merge into its style. */
+export const toneStyle = (placed: PlacedEvent): Record<string, string> | undefined => (placed.event.color ? { "--_tone": placed.event.color } : undefined)
+
+/** `data-fill` for a solid event. */
+export const fillAttribute = (placed: PlacedEvent) => (placed.event.fill === "solid" ? "solid" : undefined)

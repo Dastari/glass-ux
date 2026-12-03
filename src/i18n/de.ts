@@ -2470,6 +2470,7 @@ export default defineMessagePack("de", {
     dayLabel: (day, count) => count ? plural("de", count, { one: `${day}, ${count} Termin`, other: `${day}, ${count} Termine` }) : day,
     timeRange: (start, end) => `${start} bis ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("de", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("de", { type: "unit" }).format([resource, day]),
     editHint: "Pfeiltasten verschieben, Umschalt und Pfeiltasten ändern das Ende, Eingabe öffnet",
     slots: (day) => `Zeiten, ${day}`,
     slotsHint: "Pfeiltasten wählen eine Zeit, Umschalt und Pfeiltasten erweitern sie, Eingabe bestätigt",

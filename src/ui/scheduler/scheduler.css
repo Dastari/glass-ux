@@ -12,6 +12,10 @@
  * the leading edge, so grid lines never show through text. Positions are unitless minutes or
  * day indexes in custom properties (--_top, --_len, --_first, --_length, --_row); drags write
  * --_drag-* and `translate` on the moving element and commit once (R18.5).
+ *
+ * Public tokens, set on the Scheduler or above it: --sch-tint (how strongly a tone tints a
+ * card), --sch-ev-fg (read-only: the text colour on a card), and the timeline's day-heading
+ * row: --sch-head-bg, --sch-head-fg, --sch-head-today-bg and --sch-head-today-fg.
  */
 @layer components {
   [data-mode="light"] {
@@ -74,6 +78,11 @@
     justify-content: flex-end;
     gap: var(--gap-controls);
     min-width: 0;
+  }
+  /* viewSwitch labels="always": the switch keeps its labelled width while the header has it,
+     and your content after it wraps to its own line first. */
+  .fa-sch-head[data-view-labels="always"] > .fa-sch-views {
+    min-width: min(var(--_views-w, 0px), 100%);
   }
   /* Your header content: after the title. It takes its own line before it would crowd the
      buttons, never grows past the header, and wraps its own controls within it. */
@@ -155,6 +164,9 @@
 
   .fa-sch-ev {
     --_fill: color-mix(in oklab, var(--_tone) var(--sch-tint, 15%), var(--surface-2));
+    --_fill-hover: color-mix(in oklab, var(--_tone) min(calc(var(--sch-tint, 15%) + 8%), 100%), var(--surface-2));
+    /* Public: the text colour on the card, for renderEvent content. */
+    --sch-ev-fg: var(--fg);
     position: relative;
     display: flex;
     min-width: 0;
@@ -164,7 +176,7 @@
     border: 0;
     border-radius: var(--radius-item);
     background: none;
-    color: var(--fg);
+    color: var(--sch-ev-fg);
     font: inherit;
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-line);
@@ -222,7 +234,24 @@
     background-color: var(--_fill);
   }
   .fa-sch-ev:is([data-variant="block"], [data-variant="bar"]):hover {
-    background-color: color-mix(in oklab, var(--_tone) calc(var(--sch-tint, 15%) + 8%), var(--surface-2));
+    background-color: var(--_fill-hover);
+  }
+
+  /*
+   * A solid card (fill="solid"): the colour itself, with black or white text, whichever reads
+   * 4.5:1 on it. The choice reads the colour's relative luminance (XYZ Y): below 0.179 white
+   * text reads at least 4.58:1, above it black does. The leading edge darkens so the card
+   * still has one.
+   */
+  .fa-sch-ev[data-fill="solid"]:is([data-variant="block"], [data-variant="bar"], [data-variant="lane"]) {
+    --_fill: var(--_tone);
+    --_fill-hover: color-mix(in oklab, var(--_tone) 88%, var(--sch-ev-fg));
+    --_white: clamp(0, (0.179 - y) * 100000, 1);
+    --sch-ev-fg: color(from var(--_tone) xyz-d65 calc(0.9505 * var(--_white)) var(--_white) calc(1.089 * var(--_white)));
+    border-inline-start-color: color-mix(in oklab, var(--_tone) 70%, black);
+  }
+  .fa-sch-ev[data-fill="solid"]:is([data-variant="block"], [data-variant="bar"], [data-variant="lane"]) .fa-sch-ev-time {
+    color: inherit;
   }
 
   .fa-sch-ev[data-variant="block"] {
@@ -978,7 +1007,7 @@
     position: sticky;
     top: 0;
     z-index: calc(var(--z-sticky) + 1);
-    background-color: var(--surface-2);
+    background-color: var(--sch-head-bg, var(--surface-2));
     border-block-end: var(--border-width) solid var(--line);
   }
   .fa-sch-tl-headrow,
@@ -1000,9 +1029,10 @@
   }
   .fa-sch-tl-corner {
     align-items: end;
+    background-color: var(--sch-head-bg, var(--surface-2));
   }
   .fa-sch-tl-corner-label {
-    color: var(--fg-subtle);
+    color: var(--sch-head-fg, var(--fg-subtle));
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-line);
     font-weight: var(--weight-semibold);
@@ -1026,7 +1056,7 @@
     border: 0;
     border-inline-start: var(--border-width) solid var(--line);
     background: none;
-    color: var(--fg-muted);
+    color: var(--sch-head-fg, var(--fg-muted));
     font: inherit;
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-line);
@@ -1040,20 +1070,21 @@
     border-inline-start: var(--border-width-strong) solid var(--line-strong);
   }
   .fa-sch-tl-day[data-weekend] {
-    color: var(--fg-subtle);
+    color: var(--sch-head-fg, var(--fg-subtle));
   }
   .fa-sch-tl-day-number {
-    color: var(--fg);
+    color: var(--sch-head-fg, var(--fg));
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
   }
   .fa-sch-tl-day[data-today] {
-    color: var(--accent-text);
+    background-color: var(--sch-head-today-bg, transparent);
+    color: var(--sch-head-today-fg, var(--accent-text));
   }
   .fa-sch-tl-day[data-today] .fa-sch-tl-day-number {
-    color: var(--accent-text);
+    color: var(--sch-head-today-fg, var(--accent-text));
   }
   button.fa-sch-tl-day {
     cursor: pointer;
@@ -1169,7 +1200,7 @@
     background-color: var(--_fill);
   }
   .fa-sch-ev[data-variant="lane"]:hover {
-    background-color: color-mix(in oklab, var(--_tone) calc(var(--sch-tint, 15%) + 8%), var(--surface-2));
+    background-color: var(--_fill-hover);
   }
   .fa-sch-ev[data-variant="lane"]:has(> .fa-sch-tl-hit:focus-visible) {
     z-index: 3;
@@ -1281,8 +1312,22 @@
     font-size: var(--type-subtitle-size);
     line-height: 1;
   }
+  /* slotAffordance="strip": a short row under the events keeps the "+" reachable on a full
+     day; the "+" for the column under the pointer shows there, even over an event. */
+  .fa-sch-tl-lanes[data-strip] {
+    --_strip: var(--control-h-xs);
+    padding-block-end: calc(var(--space-1) + var(--_strip));
+  }
+  .fa-sch-tl-lanes[data-strip] > .fa-sch-tl-hover {
+    inset-block: auto 0;
+    height: var(--_strip);
+  }
+  .fa-sch-tl-lanes[data-strip] > .fa-sch-tl-hover[data-show]::after {
+    font-size: var(--type-body-size);
+  }
+  /* Under the row's events (z-index 1), so an event created in the slot shows at once. */
   .fa-sch-tl-selection[data-show] {
-    z-index: 2;
+    z-index: 0;
     display: block;
     border: var(--border-width) solid var(--accent-line);
     background-color: var(--accent-soft);
@@ -1326,6 +1371,34 @@
     flex-direction: row;
     gap: var(--space-1-5);
     padding-block: var(--space-2);
+  }
+  /* The stripes start at the row's start: --_res-w is 0 here, but a resourceWidth set on the
+     timeline would otherwise push the day's stripe aside. */
+  .fa-scheduler[data-compact] .fa-sch-tl-stripes {
+    inset-inline-start: 0;
+  }
+
+  /* compactLayout="resource-list": the week's days in a strip choose the day; each resource's
+     heading sits beside that day's events, which list one under another (one lane each). */
+  .fa-sch-tl > .fa-sch-strip {
+    border-block-end: var(--border-width) solid var(--line);
+  }
+  .fa-scheduler[data-compact-layout="resource-list"] .fa-sch-tl {
+    --_res-list-w: min(40%, calc(var(--unit) * 40));
+  }
+  .fa-scheduler[data-compact-layout="resource-list"] .fa-sch-tl-head {
+    display: none;
+  }
+  .fa-scheduler[data-compact-layout="resource-list"] .fa-sch-tl-row {
+    grid-template-columns: var(--_res-list-w) minmax(0, 1fr);
+  }
+  .fa-scheduler[data-compact-layout="resource-list"] .fa-sch-tl-resource {
+    align-items: start;
+    padding: var(--space-2) var(--space-3);
+    border-inline-end: var(--border-width) solid var(--line);
+  }
+  .fa-scheduler[data-compact-layout="resource-list"] .fa-sch-tl-stripes {
+    inset-inline-start: var(--_res-list-w);
   }
 
   html[data-scheduler-gesture] {

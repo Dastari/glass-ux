@@ -99,6 +99,13 @@ export interface EntityTag {
 
 export type EntityTierProp = EntityTier | "auto"
 export type EntityHeading = "h1" | "h2" | "h3" | "h4" | "p"
+/** Chip sizes are `inline` and `sm`; row sizes `sm`, `md` and `lg`. */
+export type EntitySize = "inline" | "sm" | "md" | "lg"
+
+/** `data-size` for a row: md and lg only. */
+const rowSize = (size: EntitySize | undefined) => (size === "md" || size === "lg" ? size : undefined)
+/** A chip's size: sm, or inline for anything else. */
+const chipSize = (size: EntitySize | undefined) => (size === "sm" ? "sm" : "inline")
 
 export interface EntityIdentityProps<T = unknown> extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
   /** A tier, or `auto` (default) to let the container decide on both axes (see tier.ts). */
@@ -147,8 +154,13 @@ export interface EntityIdentityProps<T = unknown> extends Omit<HTMLAttributes<HT
   onOpen?: () => void
   /** Header and compact title element. Default: h1 for the header, h2 for compact. */
   heading?: EntityHeading
-  /** Chip only: inline sits in a prose line box (20px), sm suits rows and the composer (24px). */
-  size?: "inline" | "sm"
+  /**
+   * Chip and row. Chip: `inline` (default) sits in a prose line box (20px), `sm` suits rows and
+   * the composer (24px). Row: `sm` (default) draws a 20px glyph or portrait beside the name and
+   * second line; `md` a 32px one, and `lg` a 40px one with larger text, for lane headings and
+   * people lists with photos. A tier draws a size it lacks as its `sm`.
+   */
+  size?: EntitySize
   /** Chip only: adds a ✕ that removes it. It keeps its link, `onOpen`, actions and preview; the ✕ opens none of them. */
   onRemove?: () => void
   /** Chip only: open the preview card on hover and focus (default true). */
@@ -342,7 +354,7 @@ interface Parts<T> {
   /** Called with no arguments when the person opens the identity. With `href`, it intercepts plain left clicks (modified clicks follow the link); without it, the title or row becomes a button. */
   onOpen?: () => void
   heading?: EntityHeading
-  size?: "inline" | "sm"
+  size?: EntitySize
   /** Chip only: called with no arguments when the person presses the chip's remove button; a removable chip has no link. */
   onRemove?: () => void
   /** Preview content or its availability. */
@@ -536,7 +548,7 @@ function CompactTier<T>({ parts, dom }: TierProps<T>) {
 
 function RowTier<T>({ parts, dom }: TierProps<T>) {
   const locale = useLocale()
-  const { name, title, kind, icon, portrait, state, facts, secondary, actions, targets, href, onOpen, slots } = parts
+  const { name, title, kind, icon, portrait, state, facts, secondary, actions, targets, href, onOpen, size, slots } = parts
   const second = secondary ?? factsText(facts)
   const hasActions = Boolean(actions && targets.length)
   const interactive = Boolean(href || onOpen || hasActions)
@@ -580,7 +592,7 @@ function RowTier<T>({ parts, dom }: TierProps<T>) {
   const menu = slots?.actions !== undefined ? slots.actions : hasActions && actions ? <ActionMenu set={actions} targets={targets} label={name} /> : null
   return (
     <WithContextMenu actions={actions} targets={targets} name={name}>
-      <div {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="row" data-interactive={interactive ? "" : undefined}>
+      <div {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="row" data-size={rowSize(size)} data-interactive={interactive ? "" : undefined}>
         {main}
         {menu ? <span className="fa-entity-actions">{menu}</span> : null}
       </div>
@@ -635,7 +647,8 @@ function keyOpen(onOpen?: () => void) {
 function ChipTier<T>({ parts, dom }: TierProps<T>) {
   const messages = useMessages(entityMessages)
 
-  const { name, title, kind, icon, portrait, state, actions, targets, href, onOpen, size = "inline", onRemove, preview = true, slots } = parts
+  const { name, title, kind, icon, portrait, state, actions, targets, href, onOpen, size: sizeProp, onRemove, preview = true, slots } = parts
+  const size = chipSize(sizeProp)
   const popup = usePopupMetrics()
   const label = accessibleName(name, kind, state)
   const glyph = <EntityGlyph icon={icon} portrait={portrait} state={state} labelled={false} badge={slots?.badge} className="fa-entity-chip-glyph" />
@@ -844,13 +857,13 @@ export interface EntityIdentitySkeletonProps {
   actions?: boolean
   /** Tab definitions in display order. */
   tabs?: boolean
-  /** Chip size. */
-  size?: "inline" | "sm"
+  /** Chip or row size, as on EntityIdentity. */
+  size?: EntitySize
   className?: string
 }
 
 /** The same boxes as the loaded identity, per tier (R9.3). */
-function SkeletonTier({ tier, facts = true, metric, actions, tabs, size = "inline", className }: EntityIdentitySkeletonProps & { tier: EntityTier }) {
+function SkeletonTier({ tier, facts = true, metric, actions, tabs, size, className }: EntityIdentitySkeletonProps & { tier: EntityTier }) {
   const common = { className: cx("fa-entity", className), "data-tier": tier, "data-skeleton": "", "aria-hidden": true }
   switch (tier) {
     case "header":
@@ -889,19 +902,19 @@ function SkeletonTier({ tier, facts = true, metric, actions, tabs, size = "inlin
     case "row":
       return (
         // A row with actions is interactive: its minimum height and insets are part of the box.
-        <div {...common} data-interactive={actions ? "" : undefined}>
+        <div {...common} data-size={rowSize(size)} data-interactive={actions ? "" : undefined}>
           <span className="fa-entity-main">
             <Skeleton.Block className="fa-entity-glyph" radius="item" />
             <span className="fa-entity-text">
-              <Skeleton.Text type="body" width="62%" className="fa-entity-title" />
-              {facts ? <Skeleton.Text type="caption" width="78%" className="fa-entity-secondary" /> : null}
+              <Skeleton.Text type={size === "lg" ? "subtitle" : "body"} width="62%" className="fa-entity-title" />
+              {facts ? <Skeleton.Text type={size === "lg" ? "label" : "caption"} width="78%" className="fa-entity-secondary" /> : null}
             </span>
           </span>
           {actions ? <Skeleton.Block className="fa-entity-actions fa-entity-row-menu-skel" radius="control" /> : null}
         </div>
       )
     case "chip":
-      return <span {...common} data-size={size} className={cx("fa-entity fa-skel", className)} />
+      return <span {...common} data-size={chipSize(size)} className={cx("fa-entity fa-skel", className)} />
     default:
       return <Skeleton.Block {...common} className={cx("fa-entity fa-entity-icon", className)} radius="control" />
   }

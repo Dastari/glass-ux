@@ -104,4 +104,13 @@ describe("EntityIdentity tags (#39)", () => {
     );
     expect(container.querySelector(".fa-entity-state .fa-entity-badge")).toHaveTextContent("No agent");
   });
+
+  it("sizes the row tier and draws chip sizes it lacks as its own (#48)", () => {
+    const { container, rerender } = render(<EntityIdentity tier="row" size="lg" name="Ari Moss" secondary="Supervisor" portrait={{ name: "Ari Moss" }} />);
+    expect(container.querySelector('[data-tier="row"]')!.getAttribute("data-size")).toBe("lg");
+    rerender(<EntityIdentity tier="row" name="Ari Moss" />);
+    expect(container.querySelector('[data-tier="row"]')!.hasAttribute("data-size")).toBe(false);
+    rerender(<EntityIdentity tier="chip" size="lg" name="Ari Moss" />);
+    expect(container.querySelector('[data-tier="chip"]')!.getAttribute("data-size")).toBe("inline");
+  });
 });

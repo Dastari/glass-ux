@@ -2470,6 +2470,7 @@ export default defineMessagePack("he", {
     dayLabel: (day, count) => count ? plural("he", count, { one: `${day}, ${count} אירוע`, other: `${day}, ${count} אירועים` }) : day,
     timeRange: (start, end) => `מ־${start} עד ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("he", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("he", { type: "unit" }).format([resource, day]),
     editHint: "חצים להזזה, Shift וחצים לשינוי הסיום, Enter לפתיחה",
     slots: (day) => `שעות, ${day}`,
     slotsHint: "חצים לבחירת שעה, Shift וחצים להרחבה, Enter לבחירה",

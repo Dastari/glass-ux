@@ -21,6 +21,7 @@ import { TimeGrid } from "./time-grid.js"
 import { TimelineView } from "./timeline-view.js"
 import type {
   SchedulerBlock,
+  SchedulerCell,
   SchedulerDrop,
   SchedulerDropTarget,
   SchedulerEvent,
@@ -108,7 +109,9 @@ export interface SchedulerProps<E extends SchedulerEvent = SchedulerEvent, R ext
   /**
    * Called with an empty stretch of time chosen by click, drag or keyboard; in the timeline with
    * its row's `resourceId`. `details.element` is the highlighted selection, to anchor a popover
-   * to. Without it, empty time cannot be selected.
+   * to. The highlight stays until the shown days change, an event is added or removed, or you
+   * call `details.clearSelection()` (when your popover closes). Without it, empty time cannot be
+   * selected.
    */
   onSlotSelect?: (slot: SchedulerSlot, details: SchedulerSlotDetails) => void
   /**
@@ -127,6 +130,20 @@ export interface SchedulerProps<E extends SchedulerEvent = SchedulerEvent, R ext
    * it. Pass the same set as the event's ⋯ button or dialog so the two agree (R11.6).
    */
   eventActions?: ActionSet<E>
+  /**
+   * Timeline: the actions in an empty cell's context menu, for the cell (its resource and day) as
+   * their target, and in a day heading's, for the day alone (no `resourceId`). Right-click, a
+   * long press, or Shift+F10 and the Menu key on the keyboard cursor or a focused heading open
+   * it ("Add task here", "Go to day"). An event's own menu (`eventActions`) wins on an event.
+   */
+  cellActions?: ActionSet<SchedulerCell>
+  /**
+   * Timeline: where the "+" for adding shows under a mouse. "overlay" (default) fills the empty
+   * day under the pointer, so a day full of events has none. "strip" reserves a short row under
+   * the events of any row that has them, where the "+" for the column under the pointer shows,
+   * even over an event; a click or tap there selects the day as empty time does.
+   */
+  slotAffordance?: "overlay" | "strip"
   /** Timeline: a row's heading, instead of its title and description. */
   renderResource?: (resource: R, info: SchedulerResourceRenderInfo) => ReactNode
   /** Timeline: the heading above the row headings ("Staff", a search field). Default "Resources". */
@@ -154,8 +171,25 @@ export interface SchedulerProps<E extends SchedulerEvent = SchedulerEvent, R ext
   onDrop?: (drop: SchedulerDrop) => void | boolean | Promise<unknown>
   /** Content beside the view switch: an Add button, filters. */
   actions?: ReactNode
-  /** Force the compact form (one day column, dots in the month) on or off. Default: by the container's width. */
+  /**
+   * The Day / Week / Month switch. `labels: "auto"` (default) folds it to icons, then a menu,
+   * when the header is crowded. `"always"` keeps its labels while they fit the header's width:
+   * `actions` move after it and take their own line first, and only a header too narrow for the
+   * labelled switch alone folds it.
+   */
+  viewSwitch?: { labels?: "auto" | "always" }
+  /**
+   * Force the compact form (one day column, dots in the month) on or off. Default: by the
+   * container's width (under 40rem); pass your own media query's answer to move the breakpoint.
+   */
   compact?: boolean
+  /**
+   * Timeline: the compact form. "squeeze" (default) keeps the timeline at one day column, each
+   * resource's heading above its events. "resource-list" is for phones: a strip of the week's
+   * days chooses the day, and each resource's heading sits beside that day's events, listed
+   * one under another. Events, menus, selection and the keyboard work the same in both.
+   */
+  compactLayout?: "squeeze" | "resource-list"
   /** Replace any of the wording (see `schedulerMessages`). */
   labels?: Partial<SchedulerMessages>
   /** Layout only. */
@@ -219,6 +253,8 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
   resources,
   renderEvent,
   eventActions,
+  cellActions,
+  slotAffordance = "overlay",
   renderResource,
   resourceHeader,
   resourceWidth,
@@ -228,7 +264,9 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
   blocks,
   onDrop,
   actions,
+  viewSwitch,
   compact: compactProp,
+  compactLayout = "squeeze",
   labels,
   className,
   style,
@@ -248,6 +286,13 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
   const { width } = useElementSize(root)
   const rem = useRemPx()
   const compact = compactProp ?? (width > 0 && width < COMPACT_REM * rem)
+
+  // A slot's highlight lasts until the days change (each view), an event arrives or leaves, or
+  // the host clears it.
+  const [cleared, setCleared] = useState(0)
+  const eventIds = useMemo(() => events.map((event) => event.id).join("\u0000"), [events])
+  const selectionKey = `${cleared}\u0000${eventIds}`
+  const clearSelection = useCallback(() => setCleared((count) => count + 1), [])
 
   const resourceTitles = useMemo(() => new Map(resources?.map((resource) => [resource.id, resource.title])), [resources])
   const rows = useMemo(() => [...(resources ?? []).filter((resource) => resource.sticky), ...(resources ?? []).filter((resource) => !resource.sticky)], [resources])
@@ -419,7 +464,8 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
         if (swallowed()) return
         latest.current.onEventClick?.(item.event as E, { element })
       },
-      selectSlot: (slot, element = null) => latest.current.onSlotSelect?.(slot, { element }),
+      selectSlot: (slot, element = null) => latest.current.onSlotSelect?.(slot, { element, clearSelection }),
+      selectionKey,
       layout,
       views,
       resources: rows,
@@ -432,6 +478,9 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
       resourceWidth,
       renderEvent: renderEvent as SchedulerContextValue["renderEvent"],
       eventActions: eventActions as SchedulerContextValue["eventActions"],
+      cellActions,
+      slotAffordance,
+      compactLayout,
       renderResource: renderResource as SchedulerContextValue["renderResource"],
       resourceHeader,
       acceptsDrop: (item) => {
@@ -449,8 +498,27 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
       setView,
       swallowClick,
     }),
-    [locale, timeZone, t, view, date, today, nowMs, firstDay, compact, loading, selectable, snapMinutes, slotMinutes, resourceTitles, commit, announce, setDate, setView, swallowClick, layout, views, rows, continuous, columnWidth, resourceWidth, renderEvent, eventActions, renderResource, resourceHeader, placedBlocks],
+    [locale, timeZone, t, view, date, today, nowMs, firstDay, compact, loading, selectable, snapMinutes, slotMinutes, resourceTitles, commit, announce, setDate, setView, swallowClick, clearSelection, selectionKey, layout, views, rows, continuous, columnWidth, resourceWidth, renderEvent, eventActions, cellActions, slotAffordance, compactLayout, renderResource, resourceHeader, placedBlocks],
   )
+
+  // labels="always": the switch keeps at least its labelled width (read from Segmented's
+  // off-screen measuring row), so the header wraps before the switch folds.
+  const keepLabels = viewSwitch?.labels === "always"
+  const viewsRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = viewsRef.current
+    const row = box?.querySelector<HTMLElement>(".fa-segmented-measure-row")
+    if (!keepLabels || !box || !row) return
+    // The row carries the track's padding; 2px more for its border.
+    const update = () => box.style.setProperty("--_views-w", `${Math.ceil(row.scrollWidth) + 2}px`)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(row)
+    return () => {
+      observer.disconnect()
+      box.style.removeProperty("--_views-w")
+    }
+  }, [keepLabels, views.length])
 
   const viewOptions = useMemo<SegmentedOption<SchedulerView>[]>(() => views.map((value) => ({ value, label: t[value], icon: VIEW_ICONS[value] })), [views, t])
 
@@ -466,10 +534,11 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
         data-view={view}
         data-layout={layout}
         data-compact={compact ? "" : undefined}
+        data-compact-layout={compact && timeline && compactLayout === "resource-list" ? "resource-list" : undefined}
         data-loading={loading ? "" : undefined}
         data-selectable={selectable ? "" : undefined}
       >
-        <div className="fa-sch-head">
+        <div className="fa-sch-head" data-view-labels={keepLabels ? "always" : undefined}>
           <div className="fa-sch-nav">
             <Button size="sm" variant="secondary" onClick={() => setDate(today)}>
               {t.today}
@@ -480,12 +549,13 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
           <div className="fa-sch-title" aria-live="polite">
             {title}
           </div>
-          {actions ? <div className="fa-sch-actions">{actions}</div> : null}
+          {actions && !keepLabels ? <div className="fa-sch-actions">{actions}</div> : null}
           {viewOptions.length > 1 ? (
-            <div className="fa-sch-views">
+            <div ref={viewsRef} className="fa-sch-views">
               <Segmented size="sm" options={viewOptions} value={view} onValueChange={setView} aria-label={t.views} />
             </div>
           ) : null}
+          {actions && keepLabels ? <div className="fa-sch-actions">{actions}</div> : null}
         </div>
         <div className="fa-sch-body">
           {timeline ? (

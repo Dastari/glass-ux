@@ -34,7 +34,7 @@ function Maintenance() {
 
 ## Events and time zones
 
-An event is `{ id, title, start, end?, allDay?, tone?, description?, resourceId? }`; carry your
+An event is `{ id, title, start, end?, allDay?, tone?, color?, fill?, description?, resourceId? }`; carry your
 own fields too, and every callback hands your object back.
 
 - **Timed events** take an instant (`Date`, epoch milliseconds, ISO text with an offset) or a
@@ -49,6 +49,13 @@ own fields too, and every callback hands your object back.
   midnight are split across their days.
 - **`tone`** is a chart slot (`1`–`8`, `--chart-1` … `--chart-8`) for kinds of work, or a status
   tone (`success`, `warning`, `danger`, `info`, `neutral`) when the colour means a state (R3.3).
+- **`color`** is any CSS colour, for colours that come from your data (a state stored with
+  the job): it replaces the tone's colour. Prefer `tone` where a slot or status says the same,
+  since those follow the palette and the modes.
+- **`fill`**: `"tint"` (default) mixes the colour into the card under the usual text;
+  `"solid"` fills the card with it, and the text turns black or white, whichever reads 4.5:1
+  on it. `--sch-ev-fg` holds that colour for your `renderEvent` content. Agenda rows and month
+  items show the colour as a dot either way.
 - **`resources`** names `resourceId` on the event, in its accessible name and the agenda.
 
 ## Views
@@ -61,7 +68,10 @@ own fields too, and every callback hands your object back.
 | `agenda` | The month's days that have events, each a labelled list in time order.                                  |
 
 `view`/`defaultView`/`onViewChange` and `date`/`defaultDate`/`onDateChange` are controllable;
-`views` chooses the switch's options. `hiddenDays` (ISO weekdays, `[6, 7]` for weekends)
+`views` chooses the switch's options; it folds to icons, then a menu, when the header is crowded,
+and `viewSwitch={{ labels: "always" }}` keeps its labels instead: your `actions` move after it
+and take their own line first, and only a header too narrow for the labelled switch alone folds
+it. `hiddenDays` (ISO weekdays, `[6, 7]` for weekends)
 leaves days out of the week and the timeline without changing any event's dates. `actions`
 puts your own controls (an Add button, filters) in the header. Weeks start on the locale's first day
 (`Intl.Locale#weekInfo`, with a regional fallback) unless `weekStartsOn` says otherwise. Names
@@ -79,7 +89,10 @@ With `onSlotSelect`, empty time can be chosen; without it, it cannot.
   Shift with up and down extends it, and Enter selects it. In the month, Enter on a day selects
   it as an all-day slot.
 
-The selection stays highlighted until the next one, so a dialog opened from it has context.
+The selection stays highlighted, so a popover or dialog opened from it has context, until the
+shown days change, an event is added or removed (the one you created there), or you call
+`details.clearSelection()`, which you should when your popover or dialog closes. In the timeline
+it sits under the row's events.
 
 ## Editing events
 
@@ -181,8 +194,25 @@ import { SCHEDULER_EVENT_TYPE, Scheduler, type SchedulerEventChange } from "glas
   grid and use the arrows (Shift extends, Enter selects). The slot carries the row's
   `resourceId`, and the second argument's `element` is the highlighted selection, to anchor a
   quick-add popover to (the other views pass theirs too).
-- **Narrow.** Below 40 rem the timeline shows one day, each resource's heading above its
-  events, and previous and next move by a day.
+- **Cell menus.** `cellActions` takes an `ActionSet<SchedulerCell>`: right-click or long-press
+  an empty cell, or Shift+F10 and the Menu key on the keyboard cursor, for the cell
+  (`{ resourceId, day }`), and on a day heading for the day alone (`{ day }`, no `resourceId`).
+  Use `visible` to keep resource actions off headings. An event's own `eventActions` win on an
+  event; elsewhere (the row headings) the browser's menu shows. The keyboard cursor works with
+  `cellActions` alone, without `onSlotSelect`.
+- **Adding on a full day.** Under a mouse, the "+" for adding fills the empty day under the
+  pointer, so a day full of events has none. `slotAffordance="strip"` reserves a short row
+  under the events of every row that has them; the "+" for the column under the pointer shows
+  there, even over an event, and a click or tap there selects the day.
+- **Heading colours.** The day-heading row takes `--sch-head-bg` and `--sch-head-fg`, and
+  today's heading `--sch-head-today-bg` and `--sch-head-today-fg`; set them on the Scheduler
+  (`style`) or above it. `--sch-tint` sets how strongly a tone tints a card.
+- **Narrow.** Below 40 rem the timeline shows one day, and previous and next move by a day.
+  `compactLayout="squeeze"` (default) puts each resource's heading above its events.
+  `compactLayout="resource-list"` suits phones: a strip of the week's days chooses the day, and
+  each resource's heading sits beside that day's events, one under another. Events, menus,
+  selection and keys work the same in both. To move the breakpoint, pass `compact` from your
+  own media query.
 
 ## Narrow containers and loading
 

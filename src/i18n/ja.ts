@@ -2470,6 +2470,7 @@ export default defineMessagePack("ja", {
     dayLabel: (day, count) => count ? plural("ja", count, { one: `${day}、${count}件の予定`, other: `${day}、${count}件の予定` }) : day,
     timeRange: (start, end) => `${start}から${end}まで`,
     eventLabel: ({ title, when, resource }) => listFormat("ja", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("ja", { type: "unit" }).format([resource, day]),
     editHint: "矢印キーで移動、Shiftと矢印キーで終了時刻を変更、Enterで開きます",
     slots: (day) => `${day}の時刻`,
     slotsHint: "矢印キーで時刻を選択、Shiftと矢印キーで範囲を拡張、Enterで確定します",

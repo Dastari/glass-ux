@@ -2470,6 +2470,7 @@ export default defineMessagePack("nl", {
     dayLabel: (day, count) => count ? plural("nl", count, { one: `${day}, ${count} afspraak`, other: `${day}, ${count} afspraken` }) : day,
     timeRange: (start, end) => `${start} tot ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("nl", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("nl", { type: "unit" }).format([resource, day]),
     editHint: "Pijlen verplaatsen, Shift en pijlen wijzigen het einde, Enter opent",
     slots: (day) => `Tijden, ${day}`,
     slotsHint: "Pijlen kiezen een tijd, Shift en pijlen breiden uit, Enter selecteert",

@@ -36,6 +36,19 @@ export interface SchedulerEvent {
   allDay?: boolean
   /** Its colour. Default chart slot 1. */
   tone?: SchedulerTone
+  /**
+   * Its colour as any CSS colour ("#7c3aed", "oklch(0.6 0.2 300)", "var(--brand)"), for colours
+   * that come from your data. It replaces `tone`'s colour; prefer `tone` where a chart slot or a
+   * status says the same, since those follow the palette and the light and dark modes.
+   */
+  color?: string
+  /**
+   * How a card is filled: "tint" (default) mixes the colour into the surface under the usual
+   * text; "solid" fills it with the colour, and the text turns black or white, whichever meets
+   * 4.5:1 on it (`--sch-ev-fg`, for your `renderEvent` content too). Agenda rows and month items
+   * show the colour as a dot either way.
+   */
+  fill?: "tint" | "solid"
   /** A line of detail shown in the agenda and the day's overflow list. */
   description?: string
   /** The resource it books (a room, a crew, a machine); its title from `resources` is shown with the event. */
@@ -73,10 +86,23 @@ export interface SchedulerSlot {
   resourceId?: string
 }
 
+/** A timeline cell or day heading that `cellActions` act on. */
+export interface SchedulerCell {
+  /** The day. */
+  day: IsoDate
+  /** The row's resource; absent for a day heading. */
+  resourceId?: string
+}
+
 /** What `onSlotSelect` gets beside the slot. */
 export interface SchedulerSlotDetails {
   /** The highlighted selection, to anchor a popover or a quick-add field to. */
   element: HTMLElement | null
+  /**
+   * Hides the highlight. Call it when the popover or dialog you anchored closes. It also clears
+   * by itself when the shown days change or an event is added or removed.
+   */
+  clearSelection: () => void
 }
 
 /** A move or resize of an event the person made. */

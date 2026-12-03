@@ -25,6 +25,7 @@ import {
   plantEvents,
   type PlantEvent,
 } from "glass-ux/gallery/sections/scheduler.fixtures";
+import { RosterPlanner } from "glass-ux/gallery/sections/scheduler-planner";
 import {
   BACKLOG,
   CREW,
@@ -605,6 +606,24 @@ export default function SchedulerSection() {
         wide
       >
         <CrewPlanner narrow />
+      </Specimen>
+
+      <Specimen
+        title="Colours from your data"
+        description="Each card has its own color and a solid fill, its text black or white to read 4.5:1. The day headings take the accent through the heading tokens. Right-click a cell or a heading for its menu; a full day keeps a strip under its cards for the +. Select a day to add a shift: the popover anchors to the selection and clears it when it closes."
+        layout="stack"
+        wide
+      >
+        <RosterPlanner />
+      </Specimen>
+
+      <Specimen
+        title="Resource list"
+        description={`compactLayout="resource-list": on a phone, the week's days choose the day and each person sits beside that day's cards.`}
+        layout="stack"
+        wide
+      >
+        <RosterPlanner narrow />
       </Specimen>
     </SectionPage>
   );

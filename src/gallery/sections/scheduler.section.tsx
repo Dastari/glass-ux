@@ -13,6 +13,7 @@ import { ActionMenu, defineActions } from "../../ui/actions/index.js"
 import { DragDropProvider, Draggable, DropZone, type DropEvent } from "../../ui/drag-drop/index.js"
 import { IconSearch, IconSend } from "../../icons/generated/icons.js"
 import { PLANT_RESOURCES, WEEK_START, plantEvents, type PlantEvent } from "./scheduler.fixtures.js"
+import { RosterPlanner } from "./scheduler-planner.js"
 import { BACKLOG, CREW, CREW_BLOCKS, PEOPLE, availability, crewJobs, type Backlog, type CrewJob, type CrewMember } from "./scheduler-timeline.fixtures.js"
 
 /** Apply a move or resize to the host's events: all-day events store days, timed events instants. */
@@ -394,6 +395,19 @@ export default function SchedulerSection() {
 
       <Specimen title="Narrow timeline" description="Below 40 rem the timeline shows one day, each person above their jobs; previous and next move by a day." layout="stack" wide>
         <CrewPlanner narrow />
+      </Specimen>
+
+      <Specimen
+        title="Colours from your data"
+        description="Each card has its own color and a solid fill, its text black or white to read 4.5:1. The day headings take the accent through the heading tokens. Right-click a cell or a heading for its menu; a full day keeps a strip under its cards for the +. Select a day to add a shift: the popover anchors to the selection and clears it when it closes."
+        layout="stack"
+        wide
+      >
+        <RosterPlanner />
+      </Specimen>
+
+      <Specimen title="Resource list" description={`compactLayout="resource-list": on a phone, the week's days choose the day and each person sits beside that day's cards.`} layout="stack" wide>
+        <RosterPlanner narrow />
       </Specimen>
 
       <Rules

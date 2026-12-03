@@ -2,7 +2,7 @@ import { useId, type CSSProperties, type KeyboardEvent, type PointerEvent, type 
 import { ActionContextMenu } from "../actions/action-context-menu.js"
 import { cx } from "../../lib/cx.js"
 import { readingKey } from "../../lib/direction.js"
-import { eventName, toneAttribute, useScheduler } from "./context.js"
+import { eventName, fillAttribute, toneAttribute, toneStyle, useScheduler } from "./context.js"
 import { editEvent, type EventEdit } from "./edit.js"
 import type { PlacedEvent } from "./layout.js"
 
@@ -56,11 +56,12 @@ export function EventButton({ placed, variant, editKeys, className, style, tabIn
         className={cx("fa-sch-ev", className)}
         data-variant={variant}
         data-tone={toneAttribute(placed)}
+        data-fill={fillAttribute(placed)}
         data-event-id={placed.id}
         data-editable={editable ? "" : undefined}
         aria-describedby={editable ? `${id}-what ${id}-edit` : `${id}-what`}
         tabIndex={tabIndex}
-        style={style}
+        style={placed.event.color ? { ...toneStyle(placed), ...style } : style}
         onPointerDown={editable ? onPointerDown : undefined}
         onClick={(event) => context.openEvent(placed, event.currentTarget)}
         onKeyDown={keyDown}

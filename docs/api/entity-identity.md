@@ -27,7 +27,7 @@ Present a host-defined entity with its glyph or avatar, readable name and suppor
 | portrait | `EntityPortrait \| undefined` | See type | no | — | A person in the icon slot at every tier, with the glyph as a corner mark. Beats `image`. |
 | preview | `boolean \| undefined` | false, true | no | — | Chip only: open the preview card on hover and focus (default true). |
 | secondary | `ReactNode` | See type | no | — | A row's second line. Defaults to the facts. |
-| size | `"sm" \| "inline" \| undefined` | "sm", "inline" | no | — | Chip only: inline sits in a prose line box (20px), sm suits rows and the composer (24px). |
+| size | `EntitySize \| undefined` | "sm", "md", "lg", "inline" | no | — | Chip and row. Chip: `inline` (default) sits in a prose line box (20px), `sm` suits rows and the composer (24px). Row: `sm` (default) draws a 20px glyph or portrait beside the name and second line; `md` a 32px one, and `lg` a 40px one with larger text, for lane headings and people lists with photos. A tier draws a size it lacks as its `sm`. |
 | slots | `EntitySlots \| undefined` | See type | no | — | Overrides for named content slots. |
 | state | `EntityState \| undefined` | See type | no | — | Controlled view state, including loading, empty and error states. |
 | tabs | `ReactNode` | See type | no | — | L2 tabs, header only. |

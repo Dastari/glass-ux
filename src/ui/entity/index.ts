@@ -9,6 +9,7 @@ export {
   type EntityIdentityProps,
   type EntityIdentitySkeletonProps,
   type EntityPortrait,
+  type EntitySize,
   type EntitySlots,
   type EntityTag,
   type EntityState,

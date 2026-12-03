@@ -580,6 +580,39 @@
     width: var(--control-h-sm);
     height: var(--control-h-sm);
   }
+  /* Row sizes: md and lg enlarge the glyph or portrait (lane headings, people with photos);
+     lg also steps the name and second line up one type role. The row grows to hold the slot. */
+  .fa-entity[data-tier="row"]:is([data-size="md"], [data-size="lg"]) {
+    --_slot-row: var(--control-h-sm);
+  }
+  .fa-entity[data-tier="row"][data-size="lg"] {
+    --_slot-row: var(--tile-icon-box);
+  }
+  .fa-entity[data-tier="row"]:is([data-size="md"], [data-size="lg"])[data-interactive] {
+    min-height: max(var(--_row-2), calc(var(--_slot-row) + var(--space-2)));
+  }
+  .fa-entity[data-tier="row"]:is([data-size="md"], [data-size="lg"]) .fa-entity-glyph:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    --_slot: var(--_slot-row);
+    width: var(--_slot-row);
+    height: var(--_slot-row);
+  }
+  /* A glyph without a portrait keeps an icon's size inside the larger slot. */
+  .fa-entity[data-tier="row"]:is([data-size="md"], [data-size="lg"]) .fa-entity-glyph:not([data-portrait]):not(:where(.fa-entity[data-tier="row"] .fa-entity *)) > .fa-icon {
+    width: var(--icon-xl);
+    height: var(--icon-xl);
+  }
+  .fa-entity[data-tier="row"][data-size="lg"] > .fa-entity-main {
+    gap: var(--space-3);
+  }
+  .fa-entity[data-tier="row"][data-size="lg"] .fa-entity-title:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    --_size: var(--type-subtitle-size);
+    --_line: var(--type-subtitle-line);
+  }
+  .fa-entity[data-tier="row"][data-size="lg"] .fa-entity-secondary:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    --_size: var(--type-label-size);
+    --_line: var(--type-label-line);
+  }
+
   /* A row box under two lines tall keeps the name only (R7.4). */
   @container fa-entity-fit (height < 2.75rem) {
     .fa-entity[data-tier="row"] .fa-entity-secondary:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {

@@ -5,7 +5,7 @@ import { useElementSize } from "../../lib/use-element-size.js"
 import { addDays, fromIsoDate, type IsoDate } from "../date-picker/calendar-date.js"
 import { Popover } from "../popover/index.js"
 import { AgendaDay } from "./agenda-view.js"
-import { formatDay, formatHour, formatMinutes, toneAttribute, useScheduler } from "./context.js"
+import { formatDay, formatHour, formatMinutes, toneAttribute, toneStyle, useScheduler } from "./context.js"
 import { moveEventTo } from "./edit.js"
 import { EventButton } from "./event.js"
 import { fromPortal, trackPointer } from "./gesture.js"
@@ -89,7 +89,7 @@ export function MonthView({ events, days }: MonthViewProps) {
     for (const cell of marked.current) cell.setAttribute("data-selecting", "")
   }
   const dayKey = days.join()
-  useLayoutEffect(() => mark(0, -1), [dayKey]) // oxlint-disable-line react-hooks/exhaustive-deps -- a selection belongs to the days it was made in
+  useLayoutEffect(() => mark(0, -1), [dayKey, context.selectionKey]) // oxlint-disable-line react-hooks/exhaustive-deps -- a selection belongs to the days it was made in
 
   const cellRects = () => [...(grid.current?.querySelectorAll<HTMLElement>(".fa-sch-cell") ?? [])].map((cell) => cell.getBoundingClientRect())
   const cellAt = (rects: DOMRect[], x: number, y: number) => {
@@ -225,7 +225,7 @@ export function MonthView({ events, days }: MonthViewProps) {
                       {compact && !loading && list.length ? (
                         <span className="fa-sch-dots" aria-hidden>
                           {list.slice(0, DOTS).map((placed) => (
-                            <span key={placed.id} className="fa-sch-dot" data-tone={toneAttribute(placed)} />
+                            <span key={placed.id} className="fa-sch-dot" data-tone={toneAttribute(placed)} style={toneStyle(placed) as CSSProperties | undefined} />
                           ))}
                         </span>
                       ) : null}

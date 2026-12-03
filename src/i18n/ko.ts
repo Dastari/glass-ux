@@ -2470,6 +2470,7 @@ export default defineMessagePack("ko", {
     dayLabel: (day, count) => count ? plural("ko", count, { one: `${day}, 일정 ${count}개`, other: `${day}, 일정 ${count}개` }) : day,
     timeRange: (start, end) => `${start}~${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("ko", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("ko", { type: "unit" }).format([resource, day]),
     editHint: "화살표로 이동, Shift와 화살표로 종료 시간 변경, Enter로 열기",
     slots: (day) => `${day} 시간`,
     slotsHint: "화살표로 시간 선택, Shift와 화살표로 범위 확장, Enter로 확정",

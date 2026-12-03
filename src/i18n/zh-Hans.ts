@@ -2470,6 +2470,7 @@ export default defineMessagePack("zh-Hans", {
     dayLabel: (day, count) => count ? plural("zh-Hans", count, { one: `${day}，${count} 个日程`, other: `${day}，${count} 个日程` }) : day,
     timeRange: (start, end) => `${start}至${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("zh-Hans", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("zh-Hans", { type: "unit" }).format([resource, day]),
     editHint: "方向键移动，Shift 加方向键更改结束时间，Enter 打开",
     slots: (day) => `${day}的时间`,
     slotsHint: "方向键选择时间，Shift 加方向键扩展范围，Enter 确认",

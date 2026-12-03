@@ -35,6 +35,22 @@ describe("Scheduler", () => {
     expect(screen.getByRole("button", { name: "Audit", description: /^Audit, Tue,? 27 Oct to Wed,? 28 Oct, all day$/ })).toBeTruthy()
   })
 
+  it("takes an event's own colour and solid fill (#45)", () => {
+    const { container } = renderScheduler({
+      events: [
+        { id: "draft", title: "Draft roster", start: "2026-10-28T09:00", end: "2026-10-28T10:00", color: "#7c3aed", fill: "solid" },
+        { id: "plain", title: "Plain", start: "2026-10-28T11:00", end: "2026-10-28T12:00", tone: 3 },
+      ],
+    })
+    const draft = container.querySelector<HTMLElement>('[data-event-id="draft"]')!
+    expect(draft.dataset.fill).toBe("solid")
+    expect(draft.style.getPropertyValue("--_tone")).toBe("#7c3aed")
+    const plain = container.querySelector<HTMLElement>('[data-event-id="plain"]')!
+    expect(plain.dataset.fill).toBeUndefined()
+    expect(plain.style.getPropertyValue("--_tone")).toBe("")
+    expect(plain.dataset.tone).toBe("3")
+  })
+
   it("switches views and moves by the view's step", () => {
     const onViewChange = vi.fn()
     const onDateChange = vi.fn()

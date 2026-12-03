@@ -2470,6 +2470,7 @@ export default defineMessagePack("fr", {
     dayLabel: (day, count) => count ? plural("fr", count, { one: `${day}, ${count} événement`, other: `${day}, ${count} événements` }) : day,
     timeRange: (start, end) => `${start} à ${end}`,
     eventLabel: ({ title, when, resource }) => listFormat("fr", { type: "unit" }).format([title, when, resource].filter((part): part is string => Boolean(part))),
+    cellLabel: ({ resource, day }) => listFormat("fr", { type: "unit" }).format([resource, day]),
     editHint: "Les flèches déplacent, Maj et les flèches modifient la fin, Entrée ouvre",
     slots: (day) => `Horaires, ${day}`,
     slotsHint: "Les flèches choisissent une heure, Maj et les flèches étendent la plage, Entrée sélectionne",

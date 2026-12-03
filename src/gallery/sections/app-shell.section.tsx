@@ -4,7 +4,7 @@ import { MOCK_ORGANISATIONS, PORTRAITS, toContextItem } from "../fixtures/organi
 import { WORKSPACE_SETTINGS, ORGANISATION_SETTINGS, moduleRail } from "../fixtures/brand.js"
 import { ContainerLab, Example, Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
 import { IconAi, IconArchive, IconAlerts, IconCalendar, IconCart, IconChartLine, IconClock, IconDashboard, IconEndpoint, IconFolder, IconHistory, IconInbox, IconNewChat, IconOrganisation, IconReporting, IconSearch, IconSettings, IconTickets, IconToolbox, IconUsers, IconWrench } from "../../icons/generated/icons.js"
-import { AccountButton, AppShell, EntityHeader, EntityHeaderSkeleton, Rail, SearchTrigger, SectionDrawer, ShellBrand, TabBar, TopBar, TopBarSettingsButton,  } from "../../shell/index.js"
+import { AccountButton, AppFrame, AppShell, EntityHeader, EntityHeaderSkeleton, Rail, SearchTrigger, SectionDrawer, ShellBrand, TabBar, TopBar, TopBarSettingsButton,  } from "../../shell/index.js"
 import { ContextSwitcher } from "../../shell/context-switcher/index.js"
 import { ActionBar } from "../../ui/actions/index.js"
 import { CountBadge, StatusBadge, StatusDot } from "../../ui/badge/index.js"
@@ -14,6 +14,8 @@ import { Button } from "../../ui/button/index.js"
 import { EmptyState } from "../../ui/empty-state/index.js"
 import { Menu } from "../../ui/menu/index.js"
 import { Segmented } from "../../ui/segmented/index.js"
+import { Sidebar, SidebarInset } from "../../ui/sidebar/index.js"
+import { TabNav } from "../../ui/tabs/index.js"
 import { ENDPOINTS, endpointActions } from "./overlays.fixtures.js"
 
 /* ── Anatomy diagrams ────────────────────────────────────────────────────── */
@@ -299,6 +301,134 @@ function SpecimenTopBar({ label }: { label: string }) {
   )
 }
 
+// A fictional staff planner's sections.
+const ROTA_SECTIONS = [
+  { value: "schedule", label: "Schedule", icon: IconCalendar },
+  { value: "people", label: "People", icon: IconUsers },
+  { value: "requests", label: "Requests", icon: IconInbox },
+  { value: "reports", label: "Reports", icon: IconReporting },
+] as const
+type RotaSection = (typeof ROTA_SECTIONS)[number]["value"]
+
+const ROTA_PLACES: Record<RotaSection, string[]> = {
+  schedule: ["This week", "Next week", "Unassigned shifts", "Templates"],
+  people: ["Everyone", "Kitchen", "Front of house", "Delivery"],
+  requests: ["Leave", "Swaps", "Availability"],
+  reports: ["Hours by team", "Overtime", "Coverage"],
+}
+
+/** The planner's sections as link tabs; the sample links only change the current section. */
+function RotaTabs({ value, onValueChange, label }: { value: RotaSection; onValueChange: (value: RotaSection) => void; label: string }) {
+  return (
+    <TabNav
+      aria-label={label}
+      items={ROTA_SECTIONS.map(({ value: section, label: name }) => ({ value: section, label: name }))}
+      value={value}
+      renderLink={(item, props) => (
+        <a
+          {...props}
+          href={`#${item.value}`}
+          onClick={(event) => {
+            event.preventDefault()
+            onValueChange(item.value as RotaSection)
+          }}
+        />
+      )}
+    />
+  )
+}
+
+function RotaAccount() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger render={<AccountButton name="Rowan Ellis" email="rowan.ellis@harbour.example.com" avatarSrc={PORTRAITS[2]} />} />
+      <Menu.Popup align="end">
+        <Menu.Item>Sign out</Menu.Item>
+      </Menu.Popup>
+    </Menu.Root>
+  )
+}
+
+function SpecimenNavTopBar({ label }: { label: string }) {
+  const demo = useContext(DemoScope)
+  const [scope, setScope] = useState<string | null>("northstar")
+  const [section, setSection] = useState<RotaSection>("schedule")
+  return (
+    <TopBar
+      scope={<ContextSwitcher items={SWITCHER_ORGS} value={scope} onValueChange={setScope} />}
+      nav={<RotaTabs value={section} onValueChange={setSection} label={`Sections: ${demo ? `${demo}: ` : ""}${label}`} />}
+      search={<SearchTrigger placeholder="Search people and shifts…" shortcut="mod+shift+k" onOpen={() => {}} />}
+      actions={<TopBarSettingsButton label={WORKSPACE_SETTINGS.label} data-keep="" />}
+      account={<RotaAccount />}
+    />
+  )
+}
+
+/** A full-width top bar above a flush, resizable sidebar, with a tab bar on phones. */
+function RotaFrame() {
+  const demo = useContext(DemoScope)
+  const prefix = demo ? `${demo}: ` : ""
+  const [scope, setScope] = useState<string | null>("northstar")
+  const [section, setSection] = useState<RotaSection>("schedule")
+  const [place, setPlace] = useState("This week")
+  const go = (next: RotaSection) => {
+    setSection(next)
+    setPlace(ROTA_PLACES[next][0]!)
+  }
+  const current = ROTA_SECTIONS.find((item) => item.value === section)!
+  return (
+    <div className="gallery-shell-frame" data-testid="app-frame">
+      <AppFrame
+        storageKey="gallery-frame.sidebar"
+        shortcut={false}
+        topBar={
+          <TopBar
+            scope={<ContextSwitcher items={SWITCHER_ORGS} value={scope} onValueChange={setScope} />}
+            nav={<RotaTabs value={section} onValueChange={go} label={`${prefix}Frame sections`} />}
+            search={<SearchTrigger placeholder="Search people and shifts…" shortcut="mod+shift+k" onOpen={() => {}} />}
+            account={<RotaAccount />}
+          />
+        }
+        tabBar={
+          <TabBar.Root aria-label={`${prefix}Frame sections on phones`}>
+            {ROTA_SECTIONS.map(({ value, label, icon: Icon }) => (
+              <TabBar.Item key={value} icon={<Icon />} label={label} active={value === section} onClick={() => go(value)} />
+            ))}
+          </TabBar.Root>
+        }
+      >
+        <Sidebar resizable aria-label={`${prefix}${current.label} navigation`}>
+          <Sidebar.Header title={current.label} toggle={false} />
+          <Sidebar.Content>
+            <Sidebar.Group>
+              <Sidebar.Menu>
+                {ROTA_PLACES[section].map((name) => (
+                  <Sidebar.MenuItem key={name}>
+                    <Sidebar.MenuButton active={name === place} onClick={() => setPlace(name)}>
+                      {name}
+                    </Sidebar.MenuButton>
+                  </Sidebar.MenuItem>
+                ))}
+              </Sidebar.Menu>
+            </Sidebar.Group>
+          </Sidebar.Content>
+          <Sidebar.Rail />
+        </Sidebar>
+        <SidebarInset render={<div />} className="gallery-shell-frame-work">
+          <ul className="gallery-shell-frame-rows" data-testid="app-frame-rows">
+            {Array.from({ length: 14 }, (_, index) => (
+              <li key={index}>
+                <span>{place}</span>
+                <span className="text-fg-muted">Shift {index + 1} · {7 + (index % 10)}:00</span>
+              </li>
+            ))}
+          </ul>
+        </SidebarInset>
+      </AppFrame>
+    </div>
+  )
+}
+
 function SpecimenHeader() {
   const endpoint = ENDPOINTS[0]!
   return (
@@ -347,6 +477,8 @@ const SLOTS: Array<[string, string]> = [
   ["AppShell.children", "The Workspace: primary (the routed view) and the dock."],
   ["AppShell.inspector", "Inspector (title, icon, actions, footer, closeName). Docked at 80rem and wider, a Sheet below. inspectorDefault sets whether it starts open; a stored choice wins."],
   ["AppShell.tabBar", "TabBar.Root with TabBar.Item, TabBar.More and TabBar.MoreItem for phones."],
+  ["TopBar.nav", "TabNav of the product's sections after the scope, in place of the breadcrumb. Hidden on phones when the shell or frame has a tabBar."],
+  ["AppFrame", "A frame without a rail: topBar across the top, a Sidebar and SidebarInset beside each other under it, and tabBar on phones. Takes SidebarProvider's props."],
   ["EntityHeader", "icon, iconStatus, title, status, subtitle (data only), actions (ActionBar over the entity's ActionSet), tabs (RouteTabs)."],
 ]
 
@@ -429,6 +561,20 @@ export default function AppShellSection() {
             </div>
           </Example>
         ))}
+      </Specimen>
+
+      <Specimen title="Top bar with section tabs" description="nav puts a TabNav of three to six sections after the scope, with no separator. The tabs fill the bar's height, so the underline sits on its bottom edge. As the bar narrows the search folds to an icon first, then tabs move into More; the scope stays." wide layout="stack">
+        {(["wide", "medium", "narrow"] as const).map((width) => (
+          <Example key={width} label={width === "wide" ? "Wide" : width === "medium" ? "Medium" : "Narrow"}>
+            <div className="gallery-shell-topbar" data-width={width} data-testid={`topbar-nav-${width}`}>
+              <SpecimenNavTopBar label={width} />
+            </div>
+          </Example>
+        ))}
+      </Specimen>
+
+      <Specimen title="Frame without a rail" description="AppFrame: a full-width top bar above a flush sidebar that collapses, resizes and remembers its width, with the workspace beside it. Docked here the sidebar draws only its inner edge. On phones the sidebar is a sheet from the top bar's trigger, the tab bar carries the sections and the workspace keeps clear of it." wide layout="bare">
+        <RotaFrame />
       </Specimen>
 
       <Specimen title="Phone tab bar" description="The rail on phones: a floating glass pill above the safe area. Scrolling down condenses it; scrolling up restores it." backdrop>

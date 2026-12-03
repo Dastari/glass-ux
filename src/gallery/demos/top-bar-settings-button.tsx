@@ -5,10 +5,12 @@ import { DemoScope } from "../demo-scope.js";
 import { MOCK_ORGANISATIONS, PORTRAITS, toContextItem } from "../fixtures/organisations.js";
 import { WORKSPACE_SETTINGS } from "../fixtures/brand.js";
 import { Example, SectionPage, Specimen } from "../kit.js";
+import { IconCalendar, IconInbox, IconReporting, IconUsers } from "../../icons/generated/icons.js";
 import { AccountButton, SearchTrigger, TopBar, TopBarSettingsButton } from "../../shell/index.js";
 import { ContextSwitcher } from "../../shell/context-switcher/index.js";
 import { Breadcrumb } from "../../ui/breadcrumb/index.js";
 import { Menu } from "../../ui/menu/index.js";
+import { TabNav } from "../../ui/tabs/index.js";
 
 const SWITCHER_ORGS = MOCK_ORGANISATIONS.map(toContextItem);
 
@@ -67,6 +69,94 @@ function SpecimenTopBar({ label }: { label: string }) {
   );
 }
 
+// A fictional staff planner's sections.
+const ROTA_SECTIONS = [
+  { value: "schedule", label: "Schedule", icon: IconCalendar },
+  { value: "people", label: "People", icon: IconUsers },
+  { value: "requests", label: "Requests", icon: IconInbox },
+  { value: "reports", label: "Reports", icon: IconReporting },
+] as const;
+
+type RotaSection = (typeof ROTA_SECTIONS)[number]["value"];
+
+/** The planner's sections as link tabs; the sample links only change the current section. */
+function RotaTabs({
+  value,
+  onValueChange,
+  label,
+}: {
+  value: RotaSection;
+  onValueChange: (value: RotaSection) => void;
+  label: string;
+}) {
+  return (
+    <TabNav
+      aria-label={label}
+      items={ROTA_SECTIONS.map(({ value: section, label: name }) => ({
+        value: section,
+        label: name,
+      }))}
+      value={value}
+      renderLink={(item, props) => (
+        <a
+          {...props}
+          href={`#${item.value}`}
+          onClick={(event) => {
+            event.preventDefault();
+            onValueChange(item.value as RotaSection);
+          }}
+        />
+      )}
+    />
+  );
+}
+
+function RotaAccount() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        render={
+          <AccountButton
+            name="Rowan Ellis"
+            email="rowan.ellis@harbour.example.com"
+            avatarSrc={PORTRAITS[2]}
+          />
+        }
+      />
+      <Menu.Popup align="end">
+        <Menu.Item>Sign out</Menu.Item>
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+
+function SpecimenNavTopBar({ label }: { label: string }) {
+  const demo = useContext(DemoScope);
+  const [scope, setScope] = useState<string | null>("northstar");
+  const [section, setSection] = useState<RotaSection>("schedule");
+  return (
+    <TopBar
+      scope={<ContextSwitcher items={SWITCHER_ORGS} value={scope} onValueChange={setScope} />}
+      nav={
+        <RotaTabs
+          value={section}
+          onValueChange={setSection}
+          label={`Sections: ${demo ? `${demo}: ` : ""}${label}`}
+        />
+      }
+      search={
+        <SearchTrigger
+          placeholder="Search people and shifts…"
+          shortcut="mod+shift+k"
+          onOpen={() => {}}
+        />
+      }
+      actions={<TopBarSettingsButton label={WORKSPACE_SETTINGS.label} data-keep="" />}
+      account={<RotaAccount />}
+    />
+  );
+}
+
 /* ── Section ─────────────────────────────────────────────────────────────── */
 export default function AppShellSection() {
   return (
@@ -85,6 +175,29 @@ export default function AppShellSection() {
           >
             <div className="gallery-shell-topbar" data-width={width}>
               <SpecimenTopBar label={width} />
+            </div>
+          </Example>
+        ))}
+      </Specimen>
+
+      <Specimen
+        title="Top bar with section tabs"
+        description="nav puts a TabNav of three to six sections after the scope, with no separator. The tabs fill the bar's height, so the underline sits on its bottom edge. As the bar narrows the search folds to an icon first, then tabs move into More; the scope stays."
+        wide
+        layout="stack"
+        specimenKey="app-shell:default:9"
+      >
+        {(["wide", "medium", "narrow"] as const).map((width) => (
+          <Example
+            key={width}
+            label={width === "wide" ? "Wide" : width === "medium" ? "Medium" : "Narrow"}
+          >
+            <div
+              className="gallery-shell-topbar"
+              data-width={width}
+              data-testid={`topbar-nav-${width}`}
+            >
+              <SpecimenNavTopBar label={width} />
             </div>
           </Example>
         ))}

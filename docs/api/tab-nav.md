@@ -4,7 +4,8 @@ The same strip as `Tabs.List` for tabs that are places (R6.2: routes by default)
 links in a `<nav>`: the active one carries `aria-current="page"`, one link is tabbable,
 and the arrow keys, Home / End and Space work exactly as in `Tabs`. Overflow moves into the
 same "More" menu, whose rows are links too. Router-agnostic: `RouteTabs` adapts it to
-TanStack Router.
+TanStack Router. Once measured, the `<nav>` carries `data-natural-width`, the pixel width of
+every tab inline, so a container such as TopBar can give way before the tabs do.
 
 `import { TabNav } from "glass-ux/tabs"`
 

@@ -596,6 +596,78 @@ function FilledWithTree() {
   );
 }
 
+/** One page's own sidebar group, rendered from the page into the shell's slot. */
+function PagePlaces({ page }: { page: "planner" | "reports" }) {
+  const places =
+    page === "planner"
+      ? ["This week", "Unassigned shifts", "Leave requests"]
+      : ["Hours by team", "Overtime", "Coverage"];
+  const [current, setCurrent] = useState(places[0]);
+  return (
+    <Sidebar.Portal>
+      <Sidebar.Group>
+        <Sidebar.GroupLabel>{page === "planner" ? "Planner" : "Reports"}</Sidebar.GroupLabel>
+        <Sidebar.Menu>
+          {places.map((place) => (
+            <Sidebar.MenuItem key={place}>
+              <Sidebar.MenuButton
+                icon={page === "planner" ? <IconCalendar /> : <IconReporting />}
+                active={place === current}
+                onClick={() => setCurrent(place)}
+              >
+                {place}
+              </Sidebar.MenuButton>
+            </Sidebar.MenuItem>
+          ))}
+        </Sidebar.Menu>
+      </Sidebar.Group>
+    </Sidebar.Portal>
+  );
+}
+
+function PageSlot() {
+  const [page, setPage] = useState<"planner" | "reports">("planner");
+  return (
+    <div className="gallery-sidebar-frame" data-testid="sidebar-slot">
+      <SidebarProvider shortcut={false}>
+        <Sidebar collapsible="icon" aria-label="Rota navigation">
+          <Sidebar.Header icon={<Mark />} title="Northstar Studio" />
+          <Sidebar.Content>
+            <Sidebar.Group>
+              <Sidebar.Menu>
+                <Sidebar.MenuItem>
+                  <Sidebar.MenuButton
+                    icon={<IconHome />}
+                    active={page === "planner"}
+                    onClick={() => setPage("planner")}
+                  >
+                    Planner
+                  </Sidebar.MenuButton>
+                </Sidebar.MenuItem>
+                <Sidebar.MenuItem>
+                  <Sidebar.MenuButton
+                    icon={<IconReporting />}
+                    active={page === "reports"}
+                    onClick={() => setPage("reports")}
+                  >
+                    Reports
+                  </Sidebar.MenuButton>
+                </Sidebar.MenuItem>
+              </Sidebar.Menu>
+            </Sidebar.Group>
+            <Sidebar.Slot />
+          </Sidebar.Content>
+          <Sidebar.Rail />
+        </Sidebar>
+        <SidebarInset render={<div />}>
+          <Page place={page === "planner" ? "Planner" : "Reports"} label="Slot breadcrumb" />
+          <PagePlaces key={page} page={page} />
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
+  );
+}
+
 function PhoneSheet() {
   return (
     <div className="gallery-sidebar-frame" data-size="phone" data-testid="sidebar-phone">
@@ -690,11 +762,21 @@ export default function SidebarSection() {
       </Specimen>
 
       <Specimen
+        title="Page content in a slot"
+        description="The shell renders Sidebar.Slot in the content; each page renders its own group into it with Sidebar.Portal, keeping the page's own context. Portaled rows still follow the pane: in icon mode they show tooltips, and in the phone sheet choosing one closes the sheet."
+        wide
+        layout="bare"
+        specimenKey="sidebar:default:7"
+      >
+        <PageSlot />
+      </Specimen>
+
+      <Specimen
         title="Loading"
         description="MenuSkeleton rows have the loaded rows' box, icon and label, so the items replace them in place."
         wide
         layout="bare"
-        specimenKey="sidebar:default:7"
+        specimenKey="sidebar:default:8"
       >
         <Loading />
       </Specimen>
@@ -704,7 +786,7 @@ export default function SidebarSection() {
         description="Below mobileQuery the same parts open in a sheet from the sidebar's edge. Swipe, Esc or the scrim closes it, and so does choosing a destination."
         wide
         layout="bare"
-        specimenKey="sidebar:default:8"
+        specimenKey="sidebar:default:9"
       >
         <PhoneSheet />
       </Specimen>

@@ -23,6 +23,7 @@
 - [AlertDialogPreview](alert-dialog-preview.md) — `glass-ux/alert-dialog`
 - [AppearanceProvider](appearance-provider.md) — `glass-ux/appearance`
 - [AppearanceSettings](appearance-settings.md) — `glass-ux/appearance-settings`
+- [AppFrame](app-frame.md) — `glass-ux/shell`
 - [ApprovalCard](approval-card.md) — `glass-ux/ai`
 - [ApprovalRecord](approval-record.md) — `glass-ux/ai`
 - [AppShell](app-shell.md) — `glass-ux/shell`

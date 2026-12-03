@@ -20,6 +20,10 @@
   .fa-shell-topbar-drawer-toggle {
     display: none;
   }
+  /* AppFrame's sidebar trigger stays at every width. */
+  .fa-shell-topbar-frame-toggle {
+    flex: none;
+  }
   @media (width < 64rem) {
     .fa-shell-topbar-drawer-toggle {
       display: inline-flex;
@@ -71,6 +75,40 @@
   }
   .fa-shell-topbar[data-search="icon"] .fa-shell-topbar-crumbs {
     flex: 1 1 0;
+  }
+  /* Primary navigation (nav): a TabNav after the scope, with no separator. Like the
+     breadcrumb it holds its natural width (--_nav-need, measured by TopBar) while the search
+     is a field, then gives way (data-search="icon") by moving tabs into its More menu. It
+     fills the bar's height, so the active underline sits on the bar's bottom edge; the hover
+     pill keeps the control height, centred. */
+  .fa-shell-topbar-nav {
+    --_nav-min: min(8rem, 24cqw);
+    display: flex;
+    flex: 1 0 var(--_nav-need, 0px);
+    align-self: stretch;
+    min-width: var(--_nav-min);
+  }
+  .fa-shell-topbar[data-search="icon"] .fa-shell-topbar-nav {
+    flex: 1 1 0;
+  }
+  .fa-shell-topbar-nav > .fa-tabs,
+  .fa-shell-topbar-nav .fa-tabs-bar,
+  .fa-shell-topbar-nav .fa-tabs-bar .fa-tab {
+    block-size: 100%;
+  }
+  .fa-shell-topbar-nav .fa-tabs-bar .fa-tab {
+    --_pill-inset: max(var(--space-1), calc((100% - var(--control-h-md)) / 2 + var(--space-1)));
+  }
+  /* On phones a TabBar carries the same sections: the tabs hide, and their slot keeps the
+     controls after it at the far edge. */
+  @media (width < 48rem) {
+    :is(.fa-shell, .fa-frame)[data-has-tabbar] .fa-shell-topbar-nav {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    :is(.fa-shell, .fa-frame)[data-has-tabbar] .fa-shell-topbar-nav > * {
+      display: none;
+    }
   }
   .fa-shell-topbar-search {
     /* Gives way before anything else: it takes nearly all of any shrink, down to its minimum

@@ -7,6 +7,7 @@
  *   Group    labelled (optionally collapsible, remembered) groups of Menu items
  *   Footer   pinned items (the account)
  *   Rail     the pane's edge: press to toggle, drag to resize
+ *   Slot     a place in the parts that a page fills from elsewhere with Sidebar.Portal
  *
  * Layout and the remembered state come from data attributes on `.fa-sidebar` (set before the
  * first paint by the boot script), so React only drives behaviour. Collapsing never animates
@@ -25,8 +26,10 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   createContext,
   type ComponentProps,
   type CSSProperties,
@@ -34,6 +37,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react"
+import { createPortal } from "react-dom"
 import { IconChevronDown, IconSearch, IconSidebar } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
 import { focusFirst } from "../../lib/focus.js"
@@ -49,6 +53,7 @@ import { matchesShortcut, shortcutAllowed, useAriaShortcut, usePlatform } from "
 import { Tooltip } from "../tooltip/index.js"
 import {
   SidebarConfig,
+  SidebarContext,
   SidebarIconMode,
   SidebarPartClasses,
   SidebarPlacement,
@@ -232,7 +237,11 @@ function SidebarRoot({
     ...(storedWidth !== null ? { "--fa-sidebar-width": `${storedWidth}rem` } : {}),
   } as CSSProperties
 
-  const config: SidebarConfigValue = { side, collapsible, resizable, min, max, rootRef, paneRef, label }
+  // Memoised: a Sidebar.Slot hands it to portaled parts, which re-render when it changes.
+  const config = useMemo<SidebarConfigValue>(
+    () => ({ side, collapsible, resizable, min, max, rootRef, paneRef, label }),
+    [side, collapsible, resizable, min, max, label]
+  )
   // Docked, the landmark is the outer element, so the rail beside the pane is inside it too;
   // in the sheet it is the surface itself.
   const landmark = (placement: "pane" | "sheet") => {
@@ -710,6 +719,74 @@ function currentRemSafe(width: number | null, min: number, max: number) {
   return Math.min(max, Math.max(min, width ?? themeSidebarRem()))
 }
 
+/* ── Slot and Portal ─────────────────────────────────────────────────────── */
+
+export interface SidebarSlotProps extends Omit<ComponentProps<"div">, "children"> {
+  /** Names the slot, for a sidebar with more than one. A `Sidebar.Portal` with the same `slot` fills it. @defaultValue "default" */
+  name?: string
+}
+
+/**
+ * A place in the sidebar's parts that a page fills from elsewhere in the tree with
+ * `Sidebar.Portal`, usually inside `Sidebar.Content`. It lays out as if its content were
+ * written here (`display: contents`), and the content sees the pane's state: a `MenuButton`
+ * press in the phone sheet closes the sheet, and in icon mode rows show tooltips and flyouts.
+ */
+function SidebarSlot({ name = "default", className, ...rest }: SidebarSlotProps) {
+  const { slots } = useSidebarInternal()
+  const placement = useContext(SidebarPlacement)
+  const iconMode = useContext(SidebarIconMode)
+  const config = useContext(SidebarConfig)
+  const classes = useContext(SidebarPartClasses)
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  useIsoLayoutEffect(() => {
+    if (!element) return
+    slots.set(name, { element, placement, iconMode, config, classes })
+    return () => {
+      if (slots.get(name)?.element === element) slots.set(name, null)
+    }
+  }, [slots, name, element, placement, iconMode, config, classes])
+  return <div {...rest} ref={setElement} className={cx("fa-sidebar-slot", className)} data-sidebar-slot={name} />
+}
+
+export interface SidebarPortalProps {
+  /** The `Sidebar.Slot` to render into. @defaultValue "default" */
+  slot?: string
+  /** Render into a slot of the enclosing provider with this `name` instead of the nearest one. */
+  sidebar?: string
+  /** Sidebar parts (Groups, Menus) and anything else for the slot. */
+  children?: ReactNode
+}
+
+/**
+ * Renders its children into a `Sidebar.Slot` of the sidebar, keeping the React context of
+ * where it is written (a page's router, data and drag and drop) and adding the pane's own:
+ * placement (pane or phone sheet), icon mode and the sidebar's configuration. Place it
+ * anywhere inside the SidebarProvider. It renders nothing while the slot is not mounted
+ * (the phone sheet closed, or during server rendering), and its content remounts when the
+ * slot moves between the pane and the sheet.
+ */
+function SidebarPortal({ slot = "default", sidebar, children }: SidebarPortalProps) {
+  const ctx = useSidebarInternal(sidebar)
+  const { slots } = ctx
+  const target = useSyncExternalStore(slots.subscribe, () => slots.get(slot), noTarget)
+  if (!target) return null
+  return createPortal(
+    <SidebarContext.Provider value={ctx}>
+      <SidebarPlacement.Provider value={target.placement}>
+        <SidebarIconMode.Provider value={target.iconMode}>
+          <SidebarConfig.Provider value={target.config}>
+            <SidebarPartClasses.Provider value={target.classes}>{children}</SidebarPartClasses.Provider>
+          </SidebarConfig.Provider>
+        </SidebarIconMode.Provider>
+      </SidebarPlacement.Provider>
+    </SidebarContext.Provider>,
+    target.element
+  )
+}
+
+const noTarget = () => undefined
+
 /* ── Groups ──────────────────────────────────────────────────────────────── */
 
 interface GroupValue {
@@ -869,7 +946,8 @@ function SidebarGroupContent({ className, children, ...rest }: ComponentProps<"d
  *
  * Parts: `Header`, `Search`, `Content`, `Match`, `Group`, `GroupLabel`, `GroupAction`, `GroupContent`,
  * `Menu`, `MenuItem`, `MenuButton`, `MenuAction`, `MenuBadge`, `MenuSub`, `MenuSubItem`,
- * `MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer` and `Rail`.
+ * `MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer` and `Rail`. A page fills a `Slot`
+ * in the parts from elsewhere in the tree with `Portal`.
  */
 export const Sidebar = /* @__PURE__ */ Object.assign(SidebarRoot, {
   Header: SidebarHeader,
@@ -892,4 +970,6 @@ export const Sidebar = /* @__PURE__ */ Object.assign(SidebarRoot, {
   Separator: SidebarSeparator,
   Footer: SidebarFooter,
   Rail: SidebarRail,
+  Slot: SidebarSlot,
+  Portal: SidebarPortal,
 })

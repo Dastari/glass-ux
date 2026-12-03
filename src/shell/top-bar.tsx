@@ -6,9 +6,13 @@ import { TruncatedText } from "../ui/truncated-text/index.js";
  * TopBar — the application context, on the canvas, not in glass (R5.2). Everything in it
  * is independent of the organisation; everything below it (rail, drawer, workspace) is the
  * organisation context. Left to right:
- *   leading     the drawer toggle on tablets and phones
+ *   leading     the drawer toggle on tablets and phones; in an AppFrame, its SidebarTrigger
+ *               at every width
  *   scope       the context switcher (ContextSwitcher): the door between the two contexts,
  *               always visible, first after the logo. The breadcrumb continues from it.
+ *   nav         primary navigation instead of a breadcrumb: a TabNav of the product's three to
+ *               six sections, no separator, filling the bar's height so the underline sits on
+ *               its bottom edge
  *   breadcrumb  the universal breadcrumb, always at the same x (R6.4)
  *   search      SearchTrigger (opens the command palette; global, across organisations)
  *   actions     application-level buttons: the inspector toggle and the product's settings
@@ -21,10 +25,10 @@ import { TruncatedText } from "../ui/truncated-text/index.js";
  *
  * The bar is an inline-size container, so it adapts to the width it is given. What gives
  * way, in order (R5.2): the search field shrinks to its minimum, then folds to an icon square;
- * then the breadcrumb compacts; the account folds to its avatar under 84rem; the
- * organisation folds to its avatar and short code only under 70rem. The first two need the
- * breadcrumb's natural width, so the bar measures them (useBarFit); the rest are container
- * queries.
+ * then the breadcrumb compacts (or the nav's tabs move into their More menu); the account
+ * folds to its avatar under 84rem; the organisation folds to its avatar and short code only
+ * under 70rem. The first two need the breadcrumb's (or the tabs') natural width, so the bar
+ * measures them (useBarFit); the rest are container queries.
  *
  * Under 34rem (phones) the bar folds (data-fold): the module switch becomes its menu button
  * ("RMM ▾", SegmentedCollapseContext), the breadcrumb shows only the current place and its
@@ -74,6 +78,7 @@ import {
 } from "../ui/kbd/index.js";
 import { SegmentedCollapseContext } from "../ui/segmented/index.js";
 import { ShellFocusContext, useOptionalShell } from "./app-shell.js";
+import { TopBarLeadingContext } from "./frame-context.js";
 import { remPx } from "../lib/rem.js";
 
 export interface TopBarProps extends Omit<
@@ -90,6 +95,16 @@ export interface TopBarProps extends Omit<
   scope?: ReactNode;
   /** A Breadcrumb. On a phone it shows only the current place; give it a `header` (the module switch) and a `scope`. */
   breadcrumb?: ReactNode;
+  /**
+   * Primary navigation after the scope, in place of the breadcrumb: a TabNav of the product's
+   * three to six sections. No separator follows the scope; the tabs fill the bar's height,
+   * so the active underline sits on its bottom edge. As the bar narrows the search folds to
+   * an icon before any tab gives way, then tabs move into the strip's More menu. The scope
+   * stays in the bar at every width. On phones, inside an AppShell or AppFrame with a
+   * `tabBar`, the tabs hide and the TabBar carries the sections; without one, the strip keeps
+   * the current section and More. Use `nav` or `breadcrumb`, not both.
+   */
+  nav?: ReactNode;
   /** Live state that appears only while it runs (a TimerChip), after the breadcrumb. */
   status?: ReactNode;
   /** Search definition or controlled search value. */
@@ -107,6 +122,7 @@ export function TopBar({
   module,
   scope,
   breadcrumb,
+  nav,
   status,
   search,
   actions,
@@ -118,6 +134,7 @@ export function TopBar({
 }: TopBarProps) {
   const ref = useRef<HTMLElement>(null);
   const fit = useBarFit(ref);
+  const leading = useContext(TopBarLeadingContext);
   const fold = useMemo<BreadcrumbFold>(
     () => ({ folded: fit.fold, anchor: ref }),
     [fit.fold],
@@ -130,14 +147,18 @@ export function TopBar({
       data-search={fit.search}
       data-fold={fit.fold ? "" : undefined}
       data-crumbs={breadcrumb ? "" : undefined}
+      data-nav={nav ? "" : undefined}
       style={{
         ...style,
         ...(fit.crumbs
           ? ({ "--_crumbs-need": `${fit.crumbs}px` } as CSSProperties)
           : null),
+        ...(fit.nav
+          ? ({ "--_nav-need": `${fit.nav}px` } as CSSProperties)
+          : null),
       }}
     >
-      <DrawerToggle />
+      {leading ?? <DrawerToggle />}
       {module ? (
         <div className="fa-shell-topbar-module">
           <SegmentedCollapseContext value={fit.fold ? "menu" : undefined}>
@@ -148,14 +169,17 @@ export function TopBar({
       {scope ? (
         <div className="fa-shell-topbar-scope">
           {scope}
-          {breadcrumb ? (
+          {breadcrumb && !nav ? (
             <IconChevronRight className="fa-shell-topbar-sep" aria-hidden />
           ) : null}
         </div>
       ) : null}
-      <div className="fa-shell-topbar-crumbs">
-        <BreadcrumbFoldContext value={fold}>{breadcrumb}</BreadcrumbFoldContext>
-      </div>
+      {nav ? <div className="fa-shell-topbar-nav">{nav}</div> : null}
+      {breadcrumb || !nav ? (
+        <div className="fa-shell-topbar-crumbs">
+          <BreadcrumbFoldContext value={fold}>{breadcrumb}</BreadcrumbFoldContext>
+        </div>
+      ) : null}
       {status ? <div className="fa-shell-topbar-status">{status}</div> : null}
       {search ? <div className="fa-shell-topbar-search">{search}</div> : null}
       {actions ? (
@@ -187,7 +211,10 @@ const FOLD_REM = 34;
 interface BarFit {
   /** Search definition or controlled search value. */
   search: "field" | "icon";
+  /** The breadcrumb's natural width, in pixels (0 before it measures). */
   crumbs: number;
+  /** The nav's natural width (its TabNav's data-natural-width), in pixels; 0 while hidden. */
+  nav: number;
   /** Under 34rem: the module switch, the organisation and the trail fold into the breadcrumb. */
   fold: boolean;
 }
@@ -195,10 +222,10 @@ interface BarFit {
 /**
  * How the bar fits (R5.2 collapse order).
  *
- * The search gives way before the breadcrumb: it stays a field only while everything else,
- * the breadcrumb at its natural width (its data-natural-width) and the search at its minimum
- * (--_search-min) fit the bar. Otherwise it folds to an icon and the breadcrumb takes the
- * room. While it is a field the breadcrumb's natural width is its flex basis, so the field
+ * The search gives way before the breadcrumb and the nav's tabs: it stays a field only while
+ * everything else, the breadcrumb and the tabs at their natural widths (their
+ * data-natural-width) and the search at its minimum (--_search-min) fit the bar. Otherwise it
+ * folds to an icon and the breadcrumb (or the tabs) takes the room. While it is a field the breadcrumb's natural width is its flex basis, so the field
  * shrinks first.
  *
  * Under 34rem of its own width the bar folds (the same threshold as its container queries,
@@ -209,6 +236,7 @@ function useBarFit(ref: RefObject<HTMLElement | null>): BarFit {
   const [fit, setFit] = useState<BarFit>({
     search: "field",
     crumbs: 0,
+    nav: 0,
     fold: false,
   });
   useIsomorphicLayoutEffect(() => {
@@ -223,11 +251,25 @@ function useBarFit(ref: RefObject<HTMLElement | null>): BarFit {
       const searchSlot = bar.querySelector<HTMLElement>(
         ":scope > .fa-shell-topbar-search",
       );
+      const navSlot = bar.querySelector<HTMLElement>(
+        ":scope > .fa-shell-topbar-nav",
+      );
       const natural = Number(
         crumbsSlot
           ?.querySelector("[data-natural-width]")
           ?.getAttribute("data-natural-width") ?? 0,
       );
+      // Tabs hidden on a phone (a TabBar carries the sections) need no room.
+      const navShown = navSlot?.firstElementChild
+        ? getComputedStyle(navSlot.firstElementChild).display !== "none"
+        : false;
+      const navNatural = navShown
+        ? Number(
+            navSlot
+              ?.querySelector("[data-natural-width]")
+              ?.getAttribute("data-natural-width") ?? 0,
+          )
+        : 0;
       const style = getComputedStyle(bar);
       const inner =
         bar.clientWidth -
@@ -238,9 +280,10 @@ function useBarFit(ref: RefObject<HTMLElement | null>): BarFit {
         setFit((current) =>
           current.search === search &&
           current.crumbs === natural &&
+          current.nav === navNatural &&
           current.fold === fold
             ? current
-            : { search, crumbs: natural, fold },
+            : { search, crumbs: natural, nav: navNatural, fold },
         );
       if (!searchSlot) return update("field");
       const gap = Number.parseFloat(style.columnGap) || 0;
@@ -250,14 +293,18 @@ function useBarFit(ref: RefObject<HTMLElement | null>): BarFit {
       );
       let others = 0;
       for (const child of shown)
-        if (child !== crumbsSlot && child !== searchSlot)
+        if (child !== crumbsSlot && child !== searchSlot && child !== navSlot)
           others += child.getBoundingClientRect().width;
       const searchMin = cssPixels(
         getComputedStyle(searchSlot).getPropertyValue("--_search-min"),
         bar,
       );
       const need =
-        others + gap * Math.max(0, shown.length - 1) + natural + searchMin;
+        others +
+        gap * Math.max(0, shown.length - 1) +
+        natural +
+        navNatural +
+        searchMin;
       update(need <= inner - 1 ? "field" : "icon");
     };
     const schedule = () => {

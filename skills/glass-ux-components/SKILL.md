@@ -42,7 +42,11 @@ For an application's own frame (a navigation pane beside the content, outside Ap
 icon strip or off canvas, remembers its state and width without a flash, toggles with ⌘B or
 Ctrl+B and becomes a sheet on phones (`docs/components/sidebar.md`). Rows take a `detail`
 line, a quiet `count` or an entity `face`; `Sidebar.Match` marks a filter's matches, and
-`Sidebar.Content fill` hands the height to a Tree that scrolls itself.
+`Sidebar.Content fill` hands the height to a Tree that scrolls itself. Pages fill a
+`Sidebar.Slot` in the shell's sidebar with `Sidebar.Portal`, so their rows keep the pane's
+behaviour. For a full-width `TopBar` above a flush sidebar with a phone `TabBar` and no rail,
+use `AppFrame` (glass-ux/shell). `TopBar nav` takes a `TabNav` of three to six sections after
+the scope, in place of the breadcrumb.
 
 For a list that opens from text and leaves focus there, use `Typeahead` with `useTypeahead`
 (glass-ux/typeahead), anchored to a caret or any rectangle; base UI menus move focus and cannot

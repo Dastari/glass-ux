@@ -11,7 +11,7 @@ Chrome, Edge, Firefox and Safari, and Firefox ESR 140. Firefox before 146 has no
 Install the built archive from a GitHub release and commit the package-manager lockfile:
 
 ```sh
-pnpm add https://github.com/Dastari/glass-ux/releases/download/v0.19.18/glass-ux-0.19.18.tgz
+pnpm add https://github.com/Dastari/glass-ux/releases/download/v0.19.19/glass-ux-0.19.19.tgz
 ```
 
 The archive includes JavaScript, TypeScript declarations, styles, fonts, guides and skills.

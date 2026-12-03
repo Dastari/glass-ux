@@ -4,6 +4,56 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.19
+
+### Added
+
+- Scheduler event colours from your data (#45). `SchedulerEvent.color` takes any CSS colour in place
+  of `tone`'s, and `fill: "solid"` fills block, bar and timeline cards with it: the text turns black
+  or white by the colour's luminance, whichever reads 4.5:1, and `--sch-ev-fg` carries it to
+  `renderEvent` content. A card's hover mix no longer passes 100% with a strong `--sch-tint`.
+- Timeline day-heading tokens (#46): `--sch-head-bg`, `--sch-head-fg`, `--sch-head-today-bg` and
+  `--sch-head-today-fg`.
+- Timeline cell menus and an add strip (#47). `cellActions` (an `ActionSet<SchedulerCell>`) opens on
+  right-click or a long press on an empty cell (`{ resourceId, day }`) or a day heading (`{ day }`), and
+  on Shift+F10 or the Menu key at the keyboard cursor, which now works with `cellActions` alone. An
+  event's own menu still wins on an event. `slotAffordance="strip"` reserves a short row under the
+  events of each row that has them, where the "+" for the column under the mouse shows even over an
+  event. `ActionContextMenu` takes `onOpenChange`.
+- `EntityIdentity` row sizes (#48): `size="md"` (32px glyph or portrait) and `size="lg"` (40px, with the
+  name and second line one type role larger) on the row tier, for lane headings and people with photos.
+  Its skeleton takes the same sizes. `EntitySize` is exported.
+- A timeline layout for phones (#49): `compactLayout="resource-list"` shows a strip of the week's days
+  that chooses the day, and each resource's heading beside that day's events. Pass `compact` from your
+  own media query to move the breakpoint.
+- `viewSwitch={{ labels: "always" }}` on the Scheduler (#50): the Day / Week / Month switch keeps its
+  labels, and `actions` move after it and wrap first.
+- `SchedulerSlotDetails.clearSelection()` (#54), to clear the slot highlight when the popover or dialog
+  you anchored to it closes.
+- Section tabs in the top bar (#52). `TopBar` takes `nav`: a `TabNav` of three to six sections after
+  the scope, with no separator, filling the bar's height so the active underline sits on its bottom
+  edge. The search folds to an icon before any tab gives way, then tabs move into the strip's More
+  menu. On phones the tabs hide when the AppShell or AppFrame has a `tabBar`, and the scope stays.
+  `TabNav` publishes `data-natural-width`. `PHONE_QUERY` and a new `DESKTOP_QUERY` are exported
+  from `glass-ux/hooks`.
+- `AppFrame` in `glass-ux/shell` (#53): a full-width TopBar, with a sidebar trigger at its start,
+  above a flush Sidebar that collapses, resizes and remembers through `SidebarProvider`'s props; the
+  workspace beside it, and a `tabBar` slot at the bottom on phones with room kept for it. Docked
+  there, a `variant="sidebar"` pane draws only its inner-edge divider; sidebars elsewhere are
+  unchanged. A catalogue page and a "Frame without a rail" demo.
+- `Sidebar.Slot` and `Sidebar.Portal` (#55): the shell renders the slot in the pane, and a page
+  portals its own content into it, keeping the page's React context. Portaled rows follow the pane:
+  a press in the phone sheet closes it, and icon mode gives them tooltips and flyouts.
+
+### Fixed
+
+- A slot selected in the Scheduler stayed highlighted until the days changed, and in the timeline it
+  covered an event created in that slot, so the new event seemed to appear only after a reload (#54).
+  The highlight now clears when an event is added or removed, and in the timeline it sits under the
+  row's events.
+- The compact timeline's today stripe was offset from its day column when the Scheduler had a
+  `resourceWidth` (#49).
+
 ## 0.19.18
 
 ### Added

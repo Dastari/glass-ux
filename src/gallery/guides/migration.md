@@ -3,6 +3,21 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.18 → 0.19.19
+
+No code edits are needed. Review:
+
+- The Scheduler's slot highlight now clears when an event is added or removed, as well as when the
+  shown days change; in the timeline it sits under the row's events. A popover anchored to
+  `details.element` while your events change (a live feed) loses its highlight then: call
+  `details.clearSelection()` when it closes, and keep the slot's dates in your own state.
+- A host that removed `data-show` from `.fa-sch-tl-selection` by hand can call
+  `details.clearSelection()` instead.
+- Hosts that recoloured events by re-pointing chart tokens or selecting on `[data-tone]` can pass
+  `color` and `fill: "solid"`; hosts that read timeline cells from `.fa-sch-tl-day`,
+  `.fa-sch-tl-lanes` or `--_first` can use `cellActions`.
+- An application frame built from `TopBar` and `SidebarProvider` by hand can use `AppFrame`.
+
 ## 0.19.17 → 0.19.18
 
 No code edits are needed. A host that read the palette's query from `input` events bubbling out of

@@ -4,6 +4,21 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.18
+
+### Added
+
+- Command palette record search (#44). `usePaletteQuery()` gives the text typed in the palette and
+  whether it is open; the query is empty whenever the palette opens or closes, so a host can debounce
+  on it and start, reset or suspend a server search without reading DOM events. `CommandPanel` takes
+  `onQueryChange`.
+- `PaletteCommand.matched`, and `usePaletteCommands(commands, { matched: true })` for a whole source:
+  commands already matched elsewhere, such as people a server found by phone number, show whatever the
+  query, in the order registered, with their group ranked beside the best local match and then by
+  `groupOrder`. The label is highlighted only where it also matches.
+- A component guide, [Command palette](docs/components/command-palette.md), with a record-search
+  example, and a "Records from a server" demo on the PaletteProvider page.
+
 ## 0.19.17
 
 ### Added

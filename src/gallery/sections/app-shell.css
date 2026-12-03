@@ -238,6 +238,37 @@
     min-width: 0;
   }
 
+  /* The frame demo: a bounded stand-in for the viewport. */
+  .gallery-shell-frame {
+    position: relative;
+    block-size: 30rem;
+    inline-size: 100%;
+    overflow: hidden;
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-surface);
+  }
+  .gallery-shell-frame > .fa-frame {
+    block-size: 100%;
+  }
+  .gallery-shell-frame-work {
+    overflow: auto;
+  }
+  .gallery-shell-frame-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-half);
+    margin: 0;
+    padding: var(--space-2) var(--space-4) var(--space-4);
+    list-style: none;
+  }
+  .gallery-shell-frame-rows > li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-line);
+  }
+
   .gallery-shell-table {
     width: 100%;
     border-collapse: collapse;

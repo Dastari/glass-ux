@@ -7,7 +7,7 @@ export {
   type ElementSize,
   type ElementSizeOptions,
 } from "../lib/use-element-size.js";
-export { useMediaQuery } from "../lib/use-media-query.js";
+export { DESKTOP_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/use-media-query.js";
 export { useHotkeys, type HotkeyOptions } from "./use-hotkeys.js";
 export {
   cameraTransform,

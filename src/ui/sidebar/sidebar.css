@@ -285,6 +285,19 @@
     flex: 1 1 0;
     min-block-size: 0;
   }
+  /* A Slot lays out as if its portaled content were written in its place. Last in a filled
+     content, it is the box that takes the rest, and its own last child scrolls. */
+  .fa-sidebar-slot {
+    display: contents;
+  }
+  .fa-sidebar-content[data-fill] > .fa-sidebar-slot:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .fa-sidebar-content[data-fill] > .fa-sidebar-slot:last-child > :last-child {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
   .fa-sidebar-footer {
     display: flex;
     flex: none;

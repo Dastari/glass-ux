@@ -147,6 +147,68 @@ to reach it from inside the other: `<SidebarTrigger sidebar="navigation" />` or
 </SidebarProvider>
 ```
 
+## Content from the page
+
+An application with one shell-level sidebar often lets each page supply part of its content
+(a planner's calendar and backlog, a report's filters). Render `Sidebar.Slot` in the shell's
+parts, and `Sidebar.Portal` from the page, anywhere inside the provider:
+
+```tsx
+// The shell
+<Sidebar aria-label="Planner">
+  <Sidebar.Content>
+    <Sidebar.Group>{/* the application's own destinations */}</Sidebar.Group>
+    <Sidebar.Slot />
+  </Sidebar.Content>
+</Sidebar>
+<SidebarInset><Outlet /></SidebarInset>
+
+// A page
+<Sidebar.Portal>
+  <Sidebar.Group>
+    <Sidebar.GroupLabel>Backlog</Sidebar.GroupLabel>
+    <Sidebar.Menu>…</Sidebar.Menu>
+  </Sidebar.Group>
+</Sidebar.Portal>
+```
+
+The portaled parts keep the page's React context (its router, data and drag and drop) and see
+the pane's own: a `MenuButton` press in the phone sheet closes the sheet, and in icon mode rows
+show tooltips and flyouts. The slot lays out as if its content were written in its place
+(`display: contents`); as the last child of `Sidebar.Content fill` it takes the remaining
+height and its own last child scrolls. Name slots for more than one (`<Sidebar.Slot name="filters" />`,
+`<Sidebar.Portal slot="filters">`), and reach a named provider's slot with `sidebar`. A portal
+renders nothing while its slot is not mounted (the phone sheet closed, or during server
+rendering), and its content remounts when the layout moves between the pane and the sheet,
+so keep state that must survive that in the page.
+
+## Under a top bar
+
+`AppFrame` (`glass-ux/shell`) is a SidebarProvider laid out as an application frame without a
+rail: a full-width `TopBar` with a `SidebarTrigger` at its start, the Sidebar docked flush
+along the edge under it, the `SidebarInset` beside it, and a phone `TabBar` that floats over the
+bottom while the workspace keeps clear of it. It takes the provider's props.
+
+```tsx
+import { AppFrame, TabBar, TopBar } from "glass-ux/shell"
+
+<AppFrame
+  storageKey="planner.sidebar"
+  className="h-dvh"
+  topBar={<TopBar scope={<ContextSwitcher … />} nav={<TabNav … />} search={…} account={…} />}
+  tabBar={<TabBar.Root aria-label="Sections">…</TabBar.Root>}
+>
+  <Sidebar resizable aria-label="Planner">…<Sidebar.Rail /></Sidebar>
+  <SidebarInset>…</SidebarInset>
+</AppFrame>
+```
+
+Docked in the frame, a `variant="sidebar"` pane draws only its inner-edge divider: no edge along
+the screen, under the bar or at the bottom, and no shadow. The same Sidebar elsewhere keeps its
+four edges. Pass `sidebarTrigger={false}` to place the trigger yourself. The tab bar shows
+below 48rem (`PHONE_QUERY`); there the TopBar's `nav` tabs hide, since the tab bar carries the
+same sections, and the scope stays in the bar.
+
 ## Loading
 
 `Sidebar.MenuSkeleton` (`icon`, `width`, `size`) is a row with the same box, icon and label as
@@ -156,6 +218,6 @@ a `MenuButton` of that size, so the loaded items replace it in place (R9.3).
 
 **Parts:** `Sidebar` with `Header`, `Search`, `Content`, `Match`, `Group`, `GroupLabel`, `GroupAction`,
 `GroupContent`, `Menu`, `MenuItem`, `MenuButton`, `MenuAction`, `MenuBadge`, `MenuSub`,
-`MenuSubItem`, `MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer` and `Rail`;
+`MenuSubItem`, `MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer`, `Rail`, `Slot` and `Portal`;
 `SidebarProvider`, `SidebarInset`, `SidebarTrigger`, `useSidebar`, `sidebarBootScript`,
 `sidebarStorageKey`, `normaliseSidebarPrefs`.

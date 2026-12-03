@@ -27,6 +27,7 @@ import { matchesShortcut, usePlatform } from "../kbd/index.js"
 import { TooltipProvider } from "../tooltip/index.js"
 import {
   SidebarContext,
+  createSidebarSlots,
   useSidebarInternal,
   type SidebarChangeDetails,
   type SidebarChangeReason,
@@ -144,6 +145,7 @@ export function useSidebarState({
   )
   const [hint] = useState<SidebarInternal["hint"]>(() => ({ variant: null }))
   const [returns] = useState(() => new Set<HTMLElement>())
+  const [slots] = useState(createSidebarSlots)
   const beforeCollapse = useRef<(() => void) | null>(null)
 
   // Desktop state: controlled, else remembered (with a storage key) or local.
@@ -280,6 +282,7 @@ export function useSidebarState({
       beforeCollapse,
       nonce,
       chain: [],
+      slots,
     }
     internal.chain = [internal, ...(parent?.chain ?? [])]
     return internal
@@ -307,6 +310,7 @@ export function useSidebarState({
     returns,
     nonce,
     parent,
+    slots,
   ])
   return value
 }

@@ -25,7 +25,8 @@ a SidebarInset:
 
 Parts: `Header`, `Search`, `Content`, `Match`, `Group`, `GroupLabel`, `GroupAction`, `GroupContent`,
 `Menu`, `MenuItem`, `MenuButton`, `MenuAction`, `MenuBadge`, `MenuSub`, `MenuSubItem`,
-`MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer` and `Rail`.
+`MenuSubButton`, `MenuSkeleton`, `Separator`, `Footer` and `Rail`. A page fills a `Slot`
+in the parts from elsewhere in the tree with `Portal`.
 
 `import { Sidebar } from "glass-ux/sidebar"`
 

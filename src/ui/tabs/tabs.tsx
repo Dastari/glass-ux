@@ -221,6 +221,8 @@ interface Overflow {
   /** Keeps the item out of the visible layout. */
   hidden: number[]
   solo: boolean
+  /** Every tab inline at its natural width, gaps included, once measured: for a container that sizes the strip before it gives way. */
+  natural: number | undefined
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
@@ -263,7 +265,12 @@ function useTabOverflow(items: TabItem[], keep: number): Overflow {
     shown.current = indices
     const visible = new Set(indices)
     const hidden = items.flatMap((_, index) => (visible.has(index) ? [] : [index]))
-    return { barRef, measureRef, visible, hidden, solo: hidden.length > 0 && visible.size === 1 }
+    const itemWidths = widths.slice(0, items.length)
+    const natural =
+      items.length > 0 && itemWidths.length === items.length
+        ? Math.ceil(itemWidths.reduce((total, width) => total + width, 0) + gap * (items.length - 1))
+        : undefined
+    return { barRef, measureRef, visible, hidden, solo: hidden.length > 0 && visible.size === 1, natural }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- fit is built from these, and fitChange reports a new width
   }, [widths, gap, items, keep, fitChange])
 }
@@ -736,7 +743,8 @@ export interface TabNavProps<T extends TabItem> {
  * links in a `<nav>`: the active one carries `aria-current="page"`, one link is tabbable,
  * and the arrow keys, Home / End and Space work exactly as in `Tabs`. Overflow moves into the
  * same "More" menu, whose rows are links too. Router-agnostic: `RouteTabs` adapts it to
- * TanStack Router.
+ * TanStack Router. Once measured, the `<nav>` carries `data-natural-width`, the pixel width of
+ * every tab inline, so a container such as TopBar can give way before the tabs do.
  */
 export function TabNav<T extends TabItem>(props: TabNavProps<T>) {
   return <TabNavStrip {...props} />
@@ -755,7 +763,7 @@ export function TabNavStrip<T extends TabItem>({
   const messages = useMessages(tabsMessages)
 
   const activeIndex = items.findIndex((item) => item.value === value)
-  const { barRef, measureRef, visible, hidden, solo } = useTabOverflow(items, activeIndex)
+  const { barRef, measureRef, visible, hidden, solo, natural } = useTabOverflow(items, activeIndex)
   const listRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const tabbable = activeIndex >= 0 ? activeIndex : items.findIndex((_, index) => visible.has(index))
@@ -764,7 +772,7 @@ export function TabNavStrip<T extends TabItem>({
   const placed = useGlide(indicatorRef, "[data-active]", "x", [value, activeIndex, visible.size, solo])
 
   return (
-    <nav aria-label={rest["aria-label"]} className={cx("fa-tabs", className)}>
+    <nav aria-label={rest["aria-label"]} className={cx("fa-tabs", className)} data-natural-width={natural}>
       <div ref={barRef} className="fa-tabs-bar">
         <div ref={listRef} className="fa-tabs-list" data-solo={solo ? "" : undefined} data-roving-group="">
           {items.map((item, index) => {

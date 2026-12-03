@@ -6,9 +6,11 @@ export {
   type SidebarGroupLabelProps,
   type SidebarGroupProps,
   type SidebarHeaderProps,
+  type SidebarPortalProps,
   type SidebarProps,
   type SidebarRailProps,
   type SidebarSearchProps,
+  type SidebarSlotProps,
   type SidebarWidth,
 } from "./sidebar.js"
 export {

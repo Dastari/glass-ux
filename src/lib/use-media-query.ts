@@ -39,8 +39,11 @@ export function mediaList(query: string): MediaQueryList {
   return list
 }
 
-/** The phone breakpoint from tailwind-theme.css (--breakpoint-md, 48rem). */
+/** The phone breakpoint from tailwind-theme.css (--breakpoint-md, 48rem): below it the shell and AppFrame show the TabBar and sidebars become sheets. */
 export const PHONE_QUERY = "(width < 48rem)"
+
+/** The desktop breakpoint (64rem): from it AppShell docks its section drawer. The same as `SHELL_QUERIES.desktop`. */
+export const DESKTOP_QUERY = "(width >= 64rem)"
 
 /** Whether the viewport is phone-sized (narrower than 48rem); `false` on the server and the first client render. For viewport-positioned overlays only. */
 export function usePhoneLayout() {

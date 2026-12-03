@@ -7,10 +7,12 @@ import {
 } from "glass-ux/gallery/fixtures/organisations";
 import { WORKSPACE_SETTINGS } from "glass-ux/gallery/fixtures/brand";
 import { Example, SectionPage, Specimen } from "glass-ux/gallery/kit";
+import { IconCalendar, IconInbox, IconReporting, IconUsers } from "glass-ux/icons";
 import { AccountButton, SearchTrigger, TopBar, TopBarSettingsButton } from "glass-ux/shell";
 import { ContextSwitcher } from "glass-ux/shell/context-switcher";
 import { Breadcrumb } from "glass-ux/breadcrumb";
 import { Menu } from "glass-ux/menu";
+import { TabNav } from "glass-ux/tabs";
 
 const SWITCHER_ORGS = MOCK_ORGANISATIONS.map(toContextItem);
 
@@ -69,6 +71,94 @@ function SpecimenTopBar({ label }: { label: string }) {
   );
 }
 
+// A fictional staff planner's sections.
+const ROTA_SECTIONS = [
+  { value: "schedule", label: "Schedule", icon: IconCalendar },
+  { value: "people", label: "People", icon: IconUsers },
+  { value: "requests", label: "Requests", icon: IconInbox },
+  { value: "reports", label: "Reports", icon: IconReporting },
+] as const;
+
+type RotaSection = (typeof ROTA_SECTIONS)[number]["value"];
+
+/** The planner's sections as link tabs; the sample links only change the current section. */
+function RotaTabs({
+  value,
+  onValueChange,
+  label,
+}: {
+  value: RotaSection;
+  onValueChange: (value: RotaSection) => void;
+  label: string;
+}) {
+  return (
+    <TabNav
+      aria-label={label}
+      items={ROTA_SECTIONS.map(({ value: section, label: name }) => ({
+        value: section,
+        label: name,
+      }))}
+      value={value}
+      renderLink={(item, props) => (
+        <a
+          {...props}
+          href={`#${item.value}`}
+          onClick={(event) => {
+            event.preventDefault();
+            onValueChange(item.value as RotaSection);
+          }}
+        />
+      )}
+    />
+  );
+}
+
+function RotaAccount() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        render={
+          <AccountButton
+            name="Rowan Ellis"
+            email="rowan.ellis@harbour.example.com"
+            avatarSrc={PORTRAITS[2]}
+          />
+        }
+      />
+      <Menu.Popup align="end">
+        <Menu.Item>Sign out</Menu.Item>
+      </Menu.Popup>
+    </Menu.Root>
+  );
+}
+
+function SpecimenNavTopBar({ label }: { label: string }) {
+  const demo = useContext(DemoScope);
+  const [scope, setScope] = useState<string | null>("northstar");
+  const [section, setSection] = useState<RotaSection>("schedule");
+  return (
+    <TopBar
+      scope={<ContextSwitcher items={SWITCHER_ORGS} value={scope} onValueChange={setScope} />}
+      nav={
+        <RotaTabs
+          value={section}
+          onValueChange={setSection}
+          label={`Sections: ${demo ? `${demo}: ` : ""}${label}`}
+        />
+      }
+      search={
+        <SearchTrigger
+          placeholder="Search people and shifts…"
+          shortcut="mod+shift+k"
+          onOpen={() => {}}
+        />
+      }
+      actions={<TopBarSettingsButton label={WORKSPACE_SETTINGS.label} data-keep="" />}
+      account={<RotaAccount />}
+    />
+  );
+}
+
 /* ── Section ─────────────────────────────────────────────────────────────── */
 export default function AppShellSection() {
   return (
@@ -86,6 +176,28 @@ export default function AppShellSection() {
           >
             <div className="gallery-shell-topbar" data-width={width}>
               <SpecimenTopBar label={width} />
+            </div>
+          </Example>
+        ))}
+      </Specimen>
+
+      <Specimen
+        title="Top bar with section tabs"
+        description="nav puts a TabNav of three to six sections after the scope, with no separator. The tabs fill the bar's height, so the underline sits on its bottom edge. As the bar narrows the search folds to an icon first, then tabs move into More; the scope stays."
+        wide
+        layout="stack"
+      >
+        {(["wide", "medium", "narrow"] as const).map((width) => (
+          <Example
+            key={width}
+            label={width === "wide" ? "Wide" : width === "medium" ? "Medium" : "Narrow"}
+          >
+            <div
+              className="gallery-shell-topbar"
+              data-width={width}
+              data-testid={`topbar-nav-${width}`}
+            >
+              <SpecimenNavTopBar label={width} />
             </div>
           </Example>
         ))}

@@ -117,6 +117,44 @@ export interface SidebarInternal extends SidebarContextValue {
   nonce: string | undefined
   /** The enclosing named providers, nearest first, for `useSidebar(name)`. */
   chain: SidebarInternal[]
+  /** The mounted `Sidebar.Slot`s, by name, that `Sidebar.Portal` renders into. */
+  slots: SidebarSlots
+}
+
+/** Internal: where a `Sidebar.Slot` is, and the part contexts its content should see. */
+export interface SidebarSlotTarget {
+  element: HTMLElement
+  placement: "pane" | "sheet"
+  iconMode: boolean
+  config: SidebarConfigValue | null
+  classes: SidebarPartClassNames
+}
+
+/** Internal: a provider's slots, read with useSyncExternalStore so a slot moving never re-renders the provider. */
+export interface SidebarSlots {
+  get: (name: string) => SidebarSlotTarget | undefined
+  set: (name: string, target: SidebarSlotTarget | null) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+/** Internal: an empty slot registry. */
+export function createSidebarSlots(): SidebarSlots {
+  const targets = new Map<string, SidebarSlotTarget>()
+  const listeners = new Set<() => void>()
+  return {
+    get: (name) => targets.get(name),
+    set: (name, target) => {
+      if (target) targets.set(name, target)
+      else targets.delete(name)
+      for (const listener of listeners) listener()
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
 }
 
 export const SidebarContext = /* @__PURE__ */ createContext<SidebarInternal | null>(null)
@@ -226,6 +264,7 @@ export function detachedSidebar(): SidebarInternal {
     beforeCollapse: { current: null },
     nonce: undefined,
     chain: [],
+    slots: createSidebarSlots(),
   }
   return internal
 }

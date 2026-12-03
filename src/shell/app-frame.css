@@ -1,0 +1,83 @@
+/*
+ * AppFrame — a TopBar across the full width, and under it the sidebar's flex row: the
+ * Sidebar docked flush along the edge and the workspace (SidebarInset) beside it. On
+ * phones the TabBar floats over the bottom of the frame and the workspace reserves its room.
+ *
+ *   "top"     row 1: the TopBar on the canvas (--topbar-h)
+ *   "body"    row 2: Sidebar and SidebarInset
+ *
+ * Component tokens
+ *   --_tabbar-space   room reserved at the end of the workspace for the phone tab bar
+ */
+@layer components {
+  .fa-frame {
+    --_tabbar-space: 0px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+    padding-block-start: var(--safe-top);
+  }
+  /* The top bar sits on the canvas: corner marks there are cut out of it. */
+  .fa-frame-top {
+    --overlay-underlay: var(--canvas);
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    padding-inline: max(var(--page-gutter), var(--safe-inline-start)) max(var(--page-gutter), var(--safe-inline-end));
+  }
+  .fa-frame-body {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .fa-frame-body > .fa-sidebar-inset {
+    padding-block-end: var(--_tabbar-space);
+  }
+
+  /* Docked flush under the bar, a `sidebar` pane draws only its inner-edge divider: no
+     edge along the screen's edge, under the bar or at the bottom, and no elevation. The
+     border keeps its width, so nothing inside moves. */
+  .fa-frame-body > .fa-sidebar[data-variant="sidebar"] > .fa-sidebar-pane {
+    border-block-color: transparent;
+    border-inline-start-color: transparent;
+    box-shadow: none;
+  }
+  .fa-frame-body > .fa-sidebar[data-variant="sidebar"][data-side="end"] > .fa-sidebar-pane {
+    border-inline-start-color: var(--glass-edge);
+    border-inline-end-color: transparent;
+  }
+  .fa-frame-body > .fa-sidebar[data-variant="sidebar"] > .fa-sidebar-pane::before {
+    border-block-color: transparent;
+    border-inline-start-color: transparent;
+    box-shadow: none;
+  }
+  .fa-frame-body > .fa-sidebar[data-variant="sidebar"][data-side="end"] > .fa-sidebar-pane::before {
+    border-inline-start-color: var(--glass-edge);
+    border-inline-end-color: transparent;
+  }
+
+  .fa-frame-tabbar {
+    display: none;
+  }
+
+  /* ── Phone: the sidebar is a sheet; the tab bar floats over the workspace ── */
+  @media (width < 48rem) {
+    .fa-frame[data-has-tabbar] {
+      --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
+    }
+    .fa-frame-tabbar {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: max(var(--space-3), var(--safe-bottom));
+      z-index: var(--z-shell);
+      display: flex;
+      justify-content: center;
+      padding-inline: var(--page-gutter);
+      pointer-events: none;
+    }
+    .fa-frame-tabbar > * {
+      pointer-events: auto;
+    }
+  }
+}

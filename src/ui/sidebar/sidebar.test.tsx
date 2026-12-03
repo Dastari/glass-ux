@@ -428,3 +428,67 @@ describe("rows with more than a label", () => {
     expect(document.querySelector(".fa-sidebar-content")).not.toHaveAttribute("data-scroll-container")
   })
 })
+
+describe("slot and portal", () => {
+  /** A shell whose sidebar content comes from the page, through a portal. */
+  function Shell({ collapsible = "offcanvas", page = true, onNavigate }: { collapsible?: SidebarCollapsible; page?: boolean; onNavigate?: (reason: string) => void }) {
+    return (
+      <SidebarProvider onOpenMobileChange={(_open, details) => onNavigate?.(details.reason)}>
+        <Sidebar collapsible={collapsible} aria-label="Planner">
+          <Sidebar.Header title="Planner" />
+          <Sidebar.Content>
+            <Sidebar.Slot />
+          </Sidebar.Content>
+        </Sidebar>
+        <SidebarInset>
+          <SidebarTrigger />
+          {page ? (
+            <Sidebar.Portal>
+              <Sidebar.Group>
+                <Sidebar.Menu>
+                  <Sidebar.MenuItem>
+                    <Sidebar.MenuButton icon={<svg />} href="#roster">
+                      Roster
+                    </Sidebar.MenuButton>
+                  </Sidebar.MenuItem>
+                </Sidebar.Menu>
+              </Sidebar.Group>
+            </Sidebar.Portal>
+          ) : null}
+        </SidebarInset>
+      </SidebarProvider>
+    )
+  }
+
+  it("renders the page's parts inside the pane's slot", () => {
+    const { rerender } = render(<Shell />)
+    const slot = document.querySelector(".fa-sidebar-slot")!
+    expect(document.querySelector(".fa-sidebar-content")).toContainElement(slot as HTMLElement)
+    expect(within(slot as HTMLElement).getByRole("link", { name: "Roster" })).toBeInTheDocument()
+    rerender(<Shell page={false} />)
+    expect(slot).toBeEmptyDOMElement()
+  })
+
+  it("closes the phone sheet when a portaled destination is chosen", async () => {
+    phone = true
+    stubMedia()
+    const reasons: string[] = []
+    render(<Shell onNavigate={(reason) => reasons.push(reason)} />)
+    // Nothing to render into while the sheet is closed.
+    expect(screen.queryByRole("link", { name: "Roster" })).toBeNull()
+    const trigger = screen.getByRole("button", { name: "Toggle sidebar" })
+    fireEvent.click(trigger)
+    const sheet = await screen.findByRole("dialog", { name: "Planner" })
+    fireEvent.click(within(sheet).getByRole("link", { name: "Roster" }))
+    expect(trigger).toHaveAttribute("aria-expanded", "false")
+    expect(reasons).toEqual(["trigger", "navigation"])
+  })
+
+  it("draws portaled rows as icons with tooltips in icon mode", () => {
+    render(<Shell collapsible="icon" />)
+    expect(screen.getByRole("link", { name: "Roster" })).not.toHaveAttribute("data-base-ui-tooltip-trigger")
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
+    expect(pane()).toHaveAttribute("data-state", "collapsed")
+    expect(screen.getByRole("link", { name: "Roster" })).toHaveAttribute("data-base-ui-tooltip-trigger")
+  })
+})

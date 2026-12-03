@@ -121,7 +121,7 @@ function useTabBarOverflow(maxItems: number) {
     setHidden(next);
   }, [maxItems]);
 
-  useIsoLayoutEffect(measure);
+  useIsoLayoutEffect(measure, [measure, revision]);
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -328,6 +328,12 @@ function More({
   children: ReactNode;
 }) {
   const overflow = useContext(TabBarOverflow);
+  const actions = overflow?.actions;
+  useIsoLayoutEffect(() => {
+    if (auto) return;
+    actions?.changed();
+    return () => actions?.changed();
+  }, [actions, auto]);
   const hidden = (overflow?.hidden ?? []).flatMap((id) => {
     const row = overflow?.rows.get(id);
     return row ? [{ id, ...row }] : [];

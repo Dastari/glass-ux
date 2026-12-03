@@ -77,4 +77,9 @@ export {
   type WindowFrameRootProps,
   type WindowStatusBarProps,
 } from "./window-frame.js"
-export { Workspace, type WorkspaceProps } from "./workspace.js"
+export {
+  WORKSPACE_SHORTCUT_IDS,
+  Workspace,
+  type WorkspaceProps,
+  type WorkspaceShortcutIds,
+} from "./workspace.js"

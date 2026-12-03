@@ -164,7 +164,7 @@ export interface RailProps extends ComponentProps<"nav"> {
 function Root({ overflow: mode = "more", labels = false, className, children, ...rest }: RailProps) {
   const [registry] = useState<ShortcutRegistry>(() => new Map())
   useSequenceShortcuts(registry)
-  const overflow = useRailOverflow(mode)
+  const overflow = useRailOverflow(mode, labels)
   const indicatorRef = useRef<HTMLLIElement>(null)
   const placed = useGlide(
     indicatorRef,
@@ -198,7 +198,7 @@ function Root({ overflow: mode = "more", labels = false, className, children, ..
 const px = (value: string) => Number.parseFloat(value) || 0
 
 /** Fit the rail's items to its height, before paint and whenever a size changes. */
-function useRailOverflow(mode: "more" | "scroll") {
+function useRailOverflow(mode: "more" | "scroll", labels: boolean) {
   const listRef = useRef<HTMLUListElement>(null)
   const chosen = useRef<string | null>(null)
   const [rows] = useState(() => new Map<string, RailEntry>())
@@ -283,7 +283,7 @@ function useRailOverflow(mode: "more" | "scroll") {
   }, [mode])
 
   // Hidden items keep their height, so these measure the same whatever is in More.
-  useIsoLayoutEffect(measure)
+  useIsoLayoutEffect(measure, [measure, revision, labels])
   useEffect(() => {
     const list = listRef.current
     if (!list || mode === "scroll") return
@@ -544,7 +544,12 @@ function Item({ icon, label, shortcut, active = false, render, badge, disabledRe
 /** Pushes the following items to the foot of the rail (settings, help). */
 function Spacer() {
   const overflow = useContext(RailOverflow)
+  const actions = overflow?.actions
   const [element, setElement] = useState<HTMLLIElement | null>(null)
+  useIsoLayoutEffect(() => {
+    actions?.changed()
+    return () => actions?.changed()
+  }, [actions])
   return (
     <>
       {element && overflow?.host === element ? <More /> : null}

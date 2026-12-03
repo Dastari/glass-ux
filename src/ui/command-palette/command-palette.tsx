@@ -160,6 +160,17 @@ export interface PaletteProviderProps {
   children: ReactNode
   /** Group order; "*" marks where unlisted groups go. Defaults to `DEFAULT_PALETTE_GROUP_ORDER`. */
   groupOrder?: readonly string[]
+  /**
+   * The command's id in a `KeymapProvider`. When registered there, the provider runs it (and
+   * rebinding or unbinding it takes effect here); even when not yet registered, any keymap
+   * override for this id replaces `shortcut`.
+   */
+  keymapId?: string
+  /**
+   * Keyboard shortcut that toggles the palette (default `"mod+k"`). Pass `false` to disable
+   * the built-in listener when the host binds the palette itself.
+   */
+  shortcut?: string | false
 }
 
 /**
@@ -172,10 +183,14 @@ export interface PaletteProviderProps {
  * records on a server reads the query with `usePaletteQuery` and registers what it found with
  * `usePaletteCommands(commands, { matched: true })` (docs/components/command-palette.md).
  */
-export function PaletteProvider({ children, groupOrder = DEFAULT_ORDER }: PaletteProviderProps) {
+export function PaletteProvider({ children, groupOrder = DEFAULT_ORDER, keymapId, shortcut = "mod+k" }: PaletteProviderProps) {
   const parent = useContext(PaletteContext)
   if (parent) return children
-  return <PaletteHost groupOrder={groupOrder}>{children}</PaletteHost>
+  return (
+    <PaletteHost groupOrder={groupOrder} keymapId={keymapId} shortcut={shortcut}>
+      {children}
+    </PaletteHost>
+  )
 }
 
 /** A row's shortcut: the keymap's when it holds the command. */
@@ -190,7 +205,17 @@ function isEditable(target: EventTarget | null) {
   return element.isContentEditable || /^(input|textarea|select)$/i.test(element.tagName)
 }
 
-function PaletteHost({ children, groupOrder }: Required<PaletteProviderProps>) {
+function PaletteHost({
+  children,
+  groupOrder,
+  keymapId,
+  shortcut,
+}: {
+  children: ReactNode
+  groupOrder: readonly string[]
+  keymapId?: string
+  shortcut: string | false
+}) {
   const [store] = useState(() => new PaletteStore())
   const [open, setOpen] = useState(false)
   const platform = usePlatform()
@@ -206,9 +231,12 @@ function PaletteHost({ children, groupOrder }: Required<PaletteProviderProps>) {
 
   useEffect(() => {
     if (!owns) return
+    const fallbackKeys = shortcut === false ? [] : [shortcut]
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return
-      const paletteShortcut = matchesShortcut(event, "mod+k", platform)
+      const handledByKeymap = Boolean(keymapId && keymap?.has(keymapId))
+      const paletteKeys = handledByKeymap ? [] : keymapId && keymap ? keymap.bindingFor(keymapId, fallbackKeys).keys : fallbackKeys
+      const paletteShortcut = paletteKeys.some((keys) => !isChord(keys) && shortcutAllowed(keys) && matchesShortcut(event, keys, platform))
       // Base UI cancels every non-Tab key on focusable disabled buttons. That blocks
       // their activation, but must not make the global palette unavailable from them.
       const disabledButton = event.target instanceof Element && event.target.closest(
@@ -239,7 +267,7 @@ function PaletteHost({ children, groupOrder }: Required<PaletteProviderProps>) {
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [owns, platform, store, keymap])
+  }, [owns, platform, store, keymap, keymapId, shortcut])
 
   return (
     <PaletteContext value={value}>

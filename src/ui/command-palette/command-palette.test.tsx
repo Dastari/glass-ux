@@ -11,11 +11,13 @@ import {
 } from "vitest";
 import { Button } from "../button/index.js";
 import { configureShortcuts } from "../kbd/index.js";
+import { KeymapProvider, useShortcutCommands } from "../keymap/index.js";
 import { TooltipProvider } from "../tooltip/index.js";
 import {
   CommandPanel,
   DEFAULT_PALETTE_GROUP_ORDER,
   PaletteProvider,
+  useCommandPalette,
   usePaletteCommands,
   type PaletteCommand,
 } from "./command-palette.js";
@@ -226,5 +228,58 @@ describe("rich meta after a command's label", () => {
     render(<CommandPanel commands={[{ ...job, disabledReason: "Archived" }]} onRun={() => undefined} />);
     expect(screen.queryByTestId("meta")).toBeNull();
     expect(screen.getByText("Archived")).toBeTruthy();
+  });
+});
+
+describe("PaletteProvider keymap integration (#57)", () => {
+  function RegisteredPalette({ id }: { id: string }) {
+    const { toggle } = useCommandPalette();
+    useShortcutCommands([{ id, label: "Command palette", keys: "mod+k", run: toggle }]);
+    return <button type="button">Page</button>;
+  }
+
+  it("defers to KeymapProvider when keymapId is registered and rebound away from mod+k", () => {
+    render(
+      <TooltipProvider>
+        <KeymapProvider keymap={{ "app.palette": ["mod+p"] }}>
+          <PaletteProvider keymapId="app.palette">
+            <RegisteredPalette id="app.palette" />
+          </PaletteProvider>
+        </KeymapProvider>
+      </TooltipProvider>,
+    );
+    const page = screen.getByRole("button", { name: "Page" });
+    fireEvent.keyDown(page, { key: "k", ctrlKey: true });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.keyDown(page, { key: "p", ctrlKey: true });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("respects an unbound keymap entry even before the command is registered", () => {
+    render(
+      <TooltipProvider>
+        <KeymapProvider keymap={{ "app.palette": [] }}>
+          <PaletteProvider keymapId="app.palette">
+            <button type="button">Page</button>
+          </PaletteProvider>
+        </KeymapProvider>
+      </TooltipProvider>,
+    );
+    const page = screen.getByRole("button", { name: "Page" });
+    fireEvent.keyDown(page, { key: "k", ctrlKey: true });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("disables the built-in listener when shortcut={false}", () => {
+    render(
+      <TooltipProvider>
+        <PaletteProvider shortcut={false}>
+          <button type="button">Page</button>
+        </PaletteProvider>
+      </TooltipProvider>,
+    );
+    const page = screen.getByRole("button", { name: "Page" });
+    fireEvent.keyDown(page, { key: "k", ctrlKey: true });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

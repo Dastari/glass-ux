@@ -273,3 +273,61 @@ describe("create mode", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /^Save/ })).toHaveAttribute("aria-description", "No changes to save"), { timeout: 5000 });
   });
 });
+
+describe("identity header loading, dialogs slot and aria-label (#59)", () => {
+  function IdentityHost({
+    loading = false,
+    withIdentity = true,
+    ariaLabel,
+  }: {
+    loading?: boolean;
+    withIdentity?: boolean;
+    ariaLabel?: string;
+  }) {
+    const form = useAppForm({
+      defaultValues: { name: "Hobart office" },
+      onSubmit: async () => {},
+    });
+    return (
+      <TooltipProvider>
+        <EntitySettingsDialog
+          open
+          loading={loading}
+          aria-label={ariaLabel}
+          identity={withIdentity ? { name: "Hobart office" } : undefined}
+          onOpenChange={() => {}}
+          form={form}
+          dialogs={<div data-testid="nested-dialog">Nested confirm</div>}
+          tabs={[
+            {
+              value: "general",
+              label: "General",
+              fields: ["name"],
+              content: <form.AppField name="name">{(field) => <field.TextField label="Name" />}</form.AppField>,
+            },
+            { value: "audit", label: "Audit", content: <p>Audit log</p> },
+          ]}
+        />
+      </TooltipProvider>
+    );
+  }
+
+  it("renders EntityIdentity.Skeleton in the header while loading without identity and keeps an accessible dialog name", () => {
+    render(<IdentityHost loading withIdentity={false} />);
+    const dialog = screen.getByRole("dialog", { name: "Loading settings" });
+    expect(dialog.querySelector(".fa-dialog-identity .fa-entity[data-skeleton]")).not.toBeNull();
+  });
+
+  it("uses aria-label to override the default '<name> settings' name on both the dialog and sections", () => {
+    render(<IdentityHost ariaLabel="Hobart office details" />);
+    expect(screen.getByRole("dialog", { name: "Hobart office details" })).toBeTruthy();
+    expect(screen.getByRole("tablist", { name: "Hobart office details" })).toBeTruthy();
+  });
+
+  it("keeps the dialogs slot mounted across tab switches", () => {
+    render(<IdentityHost />);
+    expect(screen.getByTestId("nested-dialog")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Audit" }));
+    expect(screen.getByTestId("nested-dialog")).toBeTruthy();
+  });
+});

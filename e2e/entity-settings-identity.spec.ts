@@ -10,6 +10,11 @@ test("wide, the identity is the header tier with its ActionBar beside Close", as
   const header = frame.locator(".fa-dialog-header[data-identity]");
   const identity = header.locator(".fa-dialog-identity .fa-entity").first();
   await expect(identity).toHaveAttribute("data-tier", "header");
+  const padding = await identity.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { start: s.paddingBlockStart, end: s.paddingBlockEnd };
+  });
+  expect(padding).toEqual({ start: "0px", end: "0px" });
   await expect(identity.getByRole("heading", { level: 2, name: "Cedar Annex SMTP relay" })).toBeVisible();
   // The dialog's type, not a page's headline.
   const sizes = await Promise.all([

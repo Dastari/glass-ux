@@ -350,3 +350,50 @@ describe("focus regions", () => {
     expect(after.closest("[data-focus-region]")).not.toBeNull();
   });
 });
+
+describe("primary view transition marker (#56)", () => {
+  it("marks the primary view only for the duration of document.startViewTransition and restores on unmount", async () => {
+    let finish!: () => void;
+    const seenBeforeUpdate: boolean[] = [];
+    const doc = document as Document & {
+      startViewTransition?: unknown;
+    };
+    const original = vi.fn((cb?: () => unknown) => {
+      const view = document.querySelector(".fa-window-view");
+      seenBeforeUpdate.push(view?.hasAttribute("data-view-transition") ?? false);
+      cb?.();
+      return {
+        finished: new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+      };
+    });
+    doc.startViewTransition = original;
+    try {
+      const { unmount } = render(
+        <AppShell brand={null} rail={null} topBar={null}>
+          <div className="fa-window" data-primary="">
+            <div className="fa-window-view">View</div>
+          </div>
+        </AppShell>,
+      );
+      const view = document.querySelector(".fa-window-view")!;
+      expect(view).not.toHaveAttribute("data-view-transition");
+
+      const transition = (doc.startViewTransition as (cb?: () => unknown) => { finished: Promise<void> })(() => {});
+      expect(original).toHaveBeenCalledTimes(1);
+      expect(seenBeforeUpdate).toEqual([true]);
+      expect(view).toHaveAttribute("data-view-transition");
+
+      finish();
+      await transition.finished;
+      await Promise.resolve();
+      expect(view).not.toHaveAttribute("data-view-transition");
+
+      unmount();
+      expect(doc.startViewTransition).toBe(original);
+    } finally {
+      delete doc.startViewTransition;
+    }
+  });
+});

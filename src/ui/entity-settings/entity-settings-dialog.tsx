@@ -97,11 +97,24 @@ export interface EntitySettingsDialogProps<T = unknown> {
   /**
    * The entity's identity as the header: its tile, name, state, facts and ActionBar, beside the
    * close button. At a narrow width it takes its compact tier, with the actions in one ⋯. It names
-   * the dialog ("NST-C106 settings") and replaces `media`, `title` and `subtitle`.
+   * the dialog ("NST-C106 settings") and replaces `media`, `title` and `subtitle`. While `loading`
+   * is true and neither `identity` nor `title`/`media`/`subtitle` is provided, the header renders
+   * `EntityIdentity.Skeleton` automatically so the frame keeps its final height.
    */
   identity?: EntitySettingsIdentity<T>
   /** Controls in the header, before the close button, for a header without `identity`. */
   headerActions?: ReactNode
+  /**
+   * Nested dialogs triggered by header actions or tabs (confirmation prompts, action modals).
+   * Rendered inside the dialog frame beside the unsaved-changes confirmation so they stay mounted
+   * across tab switches.
+   */
+  dialogs?: ReactNode
+  /**
+   * Overrides the dialog's default accessible name (`"<name> settings"` when `identity` is given).
+   * Useful for read-only detail dialogs or edit-only dialogs where "settings" does not fit.
+   */
+  "aria-label"?: string
   /** The entity's identity tile: its glyph or photo with the state dot. */
   media?: ReactNode
   /** Default "Settings". */
@@ -197,6 +210,8 @@ export function EntitySettingsDialog<T = unknown>({
   onTabChange,
   identity,
   headerActions,
+  dialogs,
+  "aria-label": ariaLabel,
   media,
   title: titleProp,
   subtitle,
@@ -216,6 +231,17 @@ export function EntitySettingsDialog<T = unknown>({
   const entityName = entityNameProp ?? identity?.name
   const messages = useMessages(entitySettingsMessages)
   const title = titleProp ?? messages.settings
+  const showIdentitySkeleton =
+    loading && !identity && titleProp === undefined && media === undefined && subtitle === undefined
+  const dialogLabel =
+    ariaLabel ??
+    (identity
+      ? messages.entitySettings(identity.name)
+      : showIdentitySkeleton
+        ? messages.loadingSettings
+        : undefined)
+  const sectionsLabel =
+    ariaLabel ?? (entityName ? messages.entitySettings(entityName) : messages.settingsSections)
 
   const [innerTab, setInnerTab] = useState(defaultTab ?? tabs[0]?.value ?? "")
   const requested = tab ?? innerTab
@@ -416,12 +442,16 @@ export function EntitySettingsDialog<T = unknown>({
         <div ref={rootRef} hidden />
         {identity ? (
           <Dialog.Header identity={<EntityIdentity<T> {...identity} tier="auto" heading="h2" />}>{headerActions}</Dialog.Header>
+        ) : showIdentitySkeleton ? (
+          <Dialog.Header identity={<EntityIdentity.Skeleton tier="auto" actions={headerActions === undefined} />}>
+            {headerActions}
+          </Dialog.Header>
         ) : (
           <Dialog.Header media={media} title={title} subtitle={subtitle}>
             {headerActions}
           </Dialog.Header>
         )}
-        <SettingsSections sections={sections} section={current} onSectionChange={select} label={entityName ? messages.entitySettings(entityName) : messages.settingsSections} keepMounted />
+        <SettingsSections sections={sections} section={current} onSectionChange={select} label={sectionsLabel} keepMounted />
         <Dialog.Footer start={conflictNotice ?? footerStart}>
           <Button
             type="button"
@@ -456,15 +486,17 @@ export function EntitySettingsDialog<T = unknown>({
       <Dialog.Preview size={size} kind="settings">
         {body}
         {guard.confirm}
+        {dialogs}
       </Dialog.Preview>
     )
   }
   return (
     <Dialog.Root {...guard.rootProps}>
       {/* Focus starts on the open tab, not the Close button: its tooltip would take the first Esc. */}
-      <Dialog.Popup size={size} kind="settings" aria-label={identity ? messages.entitySettings(identity.name) : undefined} initialFocus={() => rootRef.current?.closest(".fa-dialog")?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? true}>
+      <Dialog.Popup size={size} kind="settings" aria-label={dialogLabel} initialFocus={() => rootRef.current?.closest(".fa-dialog")?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? true}>
         {body}
         {guard.confirm}
+        {dialogs}
       </Dialog.Popup>
     </Dialog.Root>
   )

@@ -25,6 +25,7 @@ import {
 import type { Virtualizer } from "@tanstack/react-virtual";
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -54,6 +55,9 @@ import { useElementSize } from "../../lib/use-element-size.js";
 import { observeElementSize } from "../../lib/resize-observer.js";
 import { useScrollEdges } from "../../lib/use-scroll-edges.js";
 import { Button } from "../button/index.js";
+import { isChord, matchesShortcut, usePlatform } from "../kbd/index.js";
+import { KeymapContext } from "../keymap/context.js";
+import { keymapClaims } from "../keymap/dispatcher.js";
 import { Menu, MenuPrimitive } from "../menu/index.js";
 import { toast } from "../toast/index.js";
 import { TooltipPopup, TooltipPrimitive } from "../tooltip/index.js";
@@ -1220,6 +1224,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
 
   /* ── Search (R16.8): the toolbar field, `/` to focus it ───────────────────────── */
   const searchHandle = useRef<SearchHandle | null>(null);
+  const keymap = useContext(KeymapContext);
+  const platform = usePlatform();
   const searchBinding = useMemo<ToolbarSearchBinding | undefined>(
     () =>
       search
@@ -1229,6 +1235,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
             label: m.searchRows(noun.other),
             placeholder: search.placeholder ?? m.searchRows(noun.other),
             handle: searchHandle,
+            shortcut: search.shortcut,
+            keymapId: search.keymapId,
           }
         : undefined,
     [search, searchQuery, setSearch, noun.other, m],
@@ -1280,13 +1288,19 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     [reorderable, reasonOf],
   );
   const onRootKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!searchBinding || event.defaultPrevented || keymapClaims(event.nativeEvent))
+      return;
+    const keymapId = search?.keymapId;
+    if (keymapId && keymap?.has(keymapId)) return;
+    const fallback = search?.shortcut === false ? [] : [search?.shortcut ?? "/"];
+    const keys =
+      keymapId && keymap
+        ? keymap.bindingFor(keymapId, fallback).keys
+        : fallback;
     if (
-      event.key !== "/" ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      !searchBinding ||
-      event.defaultPrevented
+      !keys.some(
+        (key) => !isChord(key) && matchesShortcut(event.nativeEvent, key, platform),
+      )
     )
       return;
     // Only from inside the table (not a portalled menu or popover), and never while typing.

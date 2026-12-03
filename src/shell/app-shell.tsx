@@ -148,15 +148,99 @@ export interface AppShellProps {
   className?: string
 }
 
+const PRIMARY_VIEW_SELECTOR = ".fa-shell .fa-window[data-primary] .fa-window-view"
+
+type StartViewTransitionFn = Document["startViewTransition"]
+
+interface ViewTransitionHook {
+  original: StartViewTransitionFn
+  wrapped: StartViewTransitionFn
+  active: number
+  marked: Set<Element>
+}
+
+const viewTransitionHooks = new WeakMap<Document, ViewTransitionHook>()
+
+function installPrimaryViewTransition(doc: Document) {
+  if (typeof doc.startViewTransition !== "function" || viewTransitionHooks.has(doc)) return
+  const original: StartViewTransitionFn = doc.startViewTransition
+  const hook: ViewTransitionHook = {
+    original,
+    active: 0,
+    marked: new Set(),
+    wrapped: ((arg?: Parameters<StartViewTransitionFn>[0]) => {
+      const markCurrent = () => {
+        for (const element of doc.querySelectorAll(PRIMARY_VIEW_SELECTOR)) {
+          element.setAttribute("data-view-transition", "")
+          hook.marked.add(element)
+        }
+      }
+      const clearMarked = () => {
+        hook.active = Math.max(0, hook.active - 1)
+        if (hook.active > 0) return
+        for (const element of hook.marked) element.removeAttribute("data-view-transition")
+        hook.marked.clear()
+      }
+      const wrapUpdate = (fn: () => unknown) => () => {
+        const result = fn()
+        if (result && typeof (result as PromiseLike<unknown>).then === "function") {
+          return Promise.resolve(result).finally(markCurrent)
+        }
+        markCurrent()
+        return result
+      }
+
+      markCurrent()
+      hook.active += 1
+      let nextArg = arg
+      if (typeof arg === "function") {
+        nextArg = wrapUpdate(arg)
+      } else if (arg && typeof arg === "object" && typeof arg.update === "function") {
+        nextArg = { ...arg, update: wrapUpdate(arg.update) }
+      }
+      let transition: ReturnType<StartViewTransitionFn>
+      try {
+        transition = original.call(doc, nextArg)
+      } catch (error) {
+        clearMarked()
+        throw error
+      }
+      if (transition?.finished && typeof transition.finished.finally === "function") {
+        void transition.finished.finally(clearMarked)
+      } else {
+        clearMarked()
+      }
+      return transition
+    }) as StartViewTransitionFn,
+  }
+  viewTransitionHooks.set(doc, hook)
+  doc.startViewTransition = hook.wrapped
+}
+
+function uninstallPrimaryViewTransition(doc: Document) {
+  const hook = viewTransitionHooks.get(doc)
+  if (!hook) return
+  viewTransitionHooks.delete(doc)
+  if (doc.startViewTransition === hook.wrapped) doc.startViewTransition = hook.original
+  if (hook.active === 0) {
+    for (const element of hook.marked) element.removeAttribute("data-view-transition")
+    hook.marked.clear()
+  }
+}
+
 /** Shells mounted in this document (the gallery can show several). */
 let mountedShells = 0
 
 function markShellMounted(root: HTMLElement) {
   mountedShells += 1
   root.dataset.shell = ""
+  if (mountedShells === 1) installPrimaryViewTransition(root.ownerDocument)
   return () => {
     mountedShells -= 1
-    if (mountedShells === 0) delete root.dataset.shell
+    if (mountedShells === 0) {
+      delete root.dataset.shell
+      uninstallPrimaryViewTransition(root.ownerDocument)
+    }
   }
 }
 

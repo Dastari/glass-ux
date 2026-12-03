@@ -150,7 +150,8 @@
     flex: 1 1 auto;
     min-width: 0;
   }
-  .fa-dialog-identity :is(.fa-entity, .fa-entity-fit):not(:where(.fa-entity *)) {
+  /* Specificity (0,3,0) beats .fa-entity[data-tier="header"] (0,2,0) regardless of sheet order. */
+  .fa-dialog-header .fa-dialog-identity :is(.fa-entity, .fa-entity-fit):not(:where(.fa-entity *)) {
     padding-block: 0;
   }
   .fa-dialog-identity .fa-entity[data-tier="header"] .fa-entity-title:not(:where(.fa-entity .fa-entity *)) {

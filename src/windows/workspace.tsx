@@ -17,6 +17,7 @@ import { windowsMessages } from "./messages.js"
 import { readingKey } from "../lib/direction.js";
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -35,6 +36,8 @@ import { useFlip } from "../lib/flip.js";
 import { observeElementSize } from "../lib/resize-observer.js";
 import { PHONE_QUERY, useMediaQuery } from "../lib/use-media-query.js";
 import { Button } from "../ui/button/index.js";
+import { KeymapContext } from "../ui/keymap/context.js";
+import { keymapClaims, type ShortcutCommand } from "../ui/keymap/dispatcher.js";
 import { createDragStore, type DragStore } from "./drag.js";
 import { Dock, WindowSwitcher } from "./dock.js";
 import { SNAP_LAYOUTS, SNAP_ZONES, assignTiles, clamp, fracVars, maxTileColumns, orderTiles, type FracRect } from "./geometry.js";
@@ -61,6 +64,22 @@ const FULL: FracRect = { x: 0, y: 0, w: 1, h: 1 };
 /** Where a window dropped on "beside the page" will go: the column after the primary. */
 const TILE_PREVIEW: FracRect = { x: 0.5, y: 0, w: 0.5, h: 1 };
 
+/** Default command ids `Workspace` registers when inside a `KeymapProvider`. */
+export const WORKSPACE_SHORTCUT_IDS = {
+  snapLeft: "window.snapLeft",
+  snapRight: "window.snapRight",
+  maximise: "window.maximise",
+  restoreOrMinimise: "window.restoreOrMinimise",
+} as const;
+
+/** Command ids for `Workspace`'s keyboard window actions, used when customising `shortcuts`. */
+export type WorkspaceShortcutIds = {
+  readonly snapLeft: string;
+  readonly snapRight: string;
+  readonly maximise: string;
+  readonly restoreOrMinimise: string;
+};
+
 export interface WorkspaceProps {
   /** The routed view. Render EntityHeader, WindowFrame.Body and WindowFrame.StatusBar. */
   primary: ReactNode;
@@ -86,6 +105,13 @@ export interface WorkspaceProps {
    * product without scopes.
    */
   scopes?: WindowScopes;
+  /**
+   * Built-in window keyboard shortcuts (`Ctrl+Alt+Arrow*`). Default `true`: registers with an
+   * enclosing `KeymapProvider` (using `WORKSPACE_SHORTCUT_IDS`) so they can be rebound, unbound
+   * and listed in help, or falls back to a `window` keydown listener when no provider is above.
+   * Pass an object to override the command ids, or `false` to disable them.
+   */
+  shortcuts?: boolean | Partial<WorkspaceShortcutIds>;
   className?: string;
 }
 
@@ -187,6 +213,7 @@ export function Workspace({
   reservePrimary = true,
   tileOrder,
   scopes,
+  shortcuts = true,
   className,
 }: WorkspaceProps) {
   const messages = useMessages(windowsMessages)
@@ -221,7 +248,7 @@ export function Workspace({
     const frame = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(frame);
   }, []);
-  useWindowShortcuts(manager);
+  useWindowShortcuts(manager, shortcuts);
 
   const visible = windows.filter((entry) => !entry.poppedOut);
   const tiledIds = orderTiles(
@@ -683,17 +710,134 @@ const LEFT_ZONES = new Set([
   "bottom-left",
 ]);
 
+function snapFocused(
+  manager: WindowManager,
+  entry: WindowEntry,
+  side: "left" | "right",
+) {
+  if (side === "left") {
+    if (entry.snap && RIGHT_ZONES.has(entry.snap)) manager.float(entry.id);
+    else manager.snap(entry.id, "left-half");
+  } else {
+    if (entry.snap && LEFT_ZONES.has(entry.snap)) manager.float(entry.id);
+    else manager.snap(entry.id, "right-half");
+  }
+}
+
+function restoreOrMinimiseFocused(manager: WindowManager, entry: WindowEntry) {
+  if (entry.layout === "maximised") manager.unmaximise(entry.id);
+  else if (entry.layout === "floating" && entry.snap) manager.float(entry.id);
+  else manager.minimise(entry.id);
+}
+
 /**
  * Ctrl+Alt+arrows move the focused window (R11.5):
  *   ←/→  snap to the left/right half; from the opposite side, release to free floating
  *   ↑    maximise
  *   ↓    restore a maximised window, release a snapped one, otherwise minimise
  * Surfaces that own the keyboard (remote desktop, terminal) opt out with
- * data-keyboard-capture.
+ * data-keyboard-capture. Inside a KeymapProvider these register as commands so they
+ * follow user rebindings and appear in shortcut help; outside, the window listener
+ * respects `defaultPrevented` and `keymapClaims`.
  */
-function useWindowShortcuts(manager: WindowManager) {
+function useWindowShortcuts(
+  manager: WindowManager,
+  shortcuts: boolean | Partial<WorkspaceShortcutIds>,
+) {
+  const keymap = useContext(KeymapContext);
+  const messages = useMessages(windowsMessages);
+  const enabled = shortcuts !== false;
+  const ids = typeof shortcuts === "object" ? shortcuts : undefined;
+  const snapLeftId = ids?.snapLeft ?? WORKSPACE_SHORTCUT_IDS.snapLeft;
+  const snapRightId = ids?.snapRight ?? WORKSPACE_SHORTCUT_IDS.snapRight;
+  const maximiseId = ids?.maximise ?? WORKSPACE_SHORTCUT_IDS.maximise;
+  const restoreId =
+    ids?.restoreOrMinimise ?? WORKSPACE_SHORTCUT_IDS.restoreOrMinimise;
+
   useEffect(() => {
+    if (!enabled || !keymap) return;
+    const focused = () => {
+      const id = manager.getState().focusedId;
+      const entry = id ? manager.get(id) : undefined;
+      return entry && !entry.poppedOut ? entry : undefined;
+    };
+    const canRun = () => Boolean(focused());
+    const sideFor = (fallback: "left" | "right", event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return fallback;
+      const target =
+        event.target instanceof Element ? event.target : document.documentElement;
+      return readingKey(event.key, target) === "ArrowLeft" ? "left" : "right";
+    };
+    const commands: ShortcutCommand[] = [
+      {
+        id: snapLeftId,
+        label: messages.snapLeftHalf,
+        group: messages.windows,
+        keys: "ctrl+alt+arrowleft",
+        textEntry: "inputs",
+        when: canRun,
+        run: (event) => {
+          const entry = focused();
+          if (entry) snapFocused(manager, entry, sideFor("left", event));
+        },
+      },
+      {
+        id: snapRightId,
+        label: messages.snapRightHalf,
+        group: messages.windows,
+        keys: "ctrl+alt+arrowright",
+        textEntry: "inputs",
+        when: canRun,
+        run: (event) => {
+          const entry = focused();
+          if (entry) snapFocused(manager, entry, sideFor("right", event));
+        },
+      },
+      {
+        id: maximiseId,
+        label: messages.maximiseWindow,
+        group: messages.windows,
+        keys: "ctrl+alt+arrowup",
+        textEntry: "inputs",
+        when: canRun,
+        run: () => {
+          const entry = focused();
+          if (entry) manager.maximise(entry.id);
+        },
+      },
+      {
+        id: restoreId,
+        label: messages.restore,
+        group: messages.windows,
+        keys: "ctrl+alt+arrowdown",
+        textEntry: "inputs",
+        when: canRun,
+        run: () => {
+          const entry = focused();
+          if (entry) restoreOrMinimiseFocused(manager, entry);
+        },
+      },
+    ];
+    return keymap.register(commands);
+  }, [
+    enabled,
+    keymap,
+    manager,
+    snapLeftId,
+    snapRightId,
+    maximiseId,
+    restoreId,
+    messages.windows,
+    messages.snapLeftHalf,
+    messages.snapRightHalf,
+    messages.maximiseWindow,
+    messages.restore,
+  ]);
+
+  useEffect(() => {
+    if (!enabled || keymap) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || keymapClaims(event)) return;
       if (!event.ctrlKey || !event.altKey || event.metaKey || event.shiftKey)
         return;
       if (
@@ -708,29 +852,24 @@ function useWindowShortcuts(manager: WindowManager) {
       const entry = id ? manager.get(id) : undefined;
       if (!entry || entry.poppedOut) return;
       event.preventDefault();
-      const target = event.target instanceof Element ? event.target : document.documentElement;
+      const target =
+        event.target instanceof Element ? event.target : document.documentElement;
       switch (readingKey(event.key, target)) {
         case "ArrowUp":
           manager.maximise(entry.id);
           break;
         case "ArrowDown":
-          if (entry.layout === "maximised") manager.unmaximise(entry.id);
-          else if (entry.layout === "floating" && entry.snap)
-            manager.float(entry.id);
-          else manager.minimise(entry.id);
+          restoreOrMinimiseFocused(manager, entry);
           break;
         case "ArrowLeft":
-          if (entry.snap && RIGHT_ZONES.has(entry.snap))
-            manager.float(entry.id);
-          else manager.snap(entry.id, "left-half");
+          snapFocused(manager, entry, "left");
           break;
         case "ArrowRight":
-          if (entry.snap && LEFT_ZONES.has(entry.snap)) manager.float(entry.id);
-          else manager.snap(entry.id, "right-half");
+          snapFocused(manager, entry, "right");
           break;
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [manager]);
+  }, [enabled, keymap, manager]);
 }

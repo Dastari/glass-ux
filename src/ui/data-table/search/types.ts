@@ -32,6 +32,17 @@ export interface DataTableSearch<T extends RowData = any> {
   toCondition?: (query: string) => FilterCondition | null
   /** Local matching for a custom `toCondition`: the rows the server would return. */
   matches?: (row: T, query: string) => boolean
+  /**
+   * Keyboard shortcut that focuses the search field from inside the table (default `"/"`).
+   * Pass `false` to disable the built-in shortcut and hide its keycap.
+   */
+  shortcut?: string | false
+  /**
+   * Command id in an enclosing `KeymapProvider`. The keycap and `aria-keyshortcuts` follow
+   * its current binding; when registered in the provider, the provider runs it instead of
+   * the table's own key listener.
+   */
+  keymapId?: string
 }
 
 /** Longest query kept (the URL and the server both see it). */

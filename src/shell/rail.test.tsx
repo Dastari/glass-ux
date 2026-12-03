@@ -237,6 +237,21 @@ describe("Rail overflow", () => {
     render(<Nav onGo={() => {}} />)
     expect(screen.queryByRole("button", { name: "More" })).toBeNull()
   })
+
+  it("does not re-measure layout on unrelated parent re-renders (#56)", () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(160)
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ height: 40 } as DOMRect)
+    const { rerender } = render(<Nav onGo={() => {}} active="One" />)
+    rect.mockClear()
+    // Re-rendering with the same rail structure must not trigger synchronous layout reads.
+    rerender(<Nav onGo={() => {}} active="One" />)
+    rerender(<Nav onGo={() => {}} active="One" />)
+    expect(rect).not.toHaveBeenCalled()
+    // Changing the active item does re-measure so it stays visible.
+    rerender(<Nav onGo={() => {}} active="Five" />)
+    expect(rect).toHaveBeenCalled()
+    expect(entryOf("Five")).not.toHaveAttribute("data-overflowed")
+  })
 })
 
 describe("Rail labels", () => {

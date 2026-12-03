@@ -24,6 +24,8 @@ import {
 import { IconClose, IconSearch } from "../../../icons/generated/icons.js";
 import { Button } from "../../button/index.js";
 import { SearchField } from "../../input/index.js";
+import { useAriaShortcut } from "../../kbd/index.js";
+import { useCommandKeys } from "../../keymap/context.js";
 import { TruncatedText } from "../../truncated-text/index.js";
 import {
   MAX_SEARCH_LENGTH,
@@ -46,17 +48,29 @@ export interface ToolbarSearchBinding {
   label: string;
   placeholder: string;
   handle?: RefObject<SearchHandle | null>;
+  /** Keyboard shortcut that focuses the search field (default `"/"`), or `false` to disable it. */
+  shortcut?: string | false;
+  /** Command id in an enclosing `KeymapProvider` whose binding overrides `shortcut`. */
+  keymapId?: string;
 }
 
 interface SearchBoxProps {
   binding: ToolbarSearchBinding;
+  shortcut?: string;
+  ariaKeyshortcuts?: string;
   inputRef?: Ref<HTMLInputElement>;
   /** Esc in an empty field (a narrow toolbar closes the field). */
   onEscapeEmpty?: () => void;
 }
 
 /** The debounced field: local text while typing, the committed query once typing pauses. */
-function SearchBox({ binding, inputRef, onEscapeEmpty }: SearchBoxProps) {
+function SearchBox({
+  binding,
+  shortcut,
+  ariaKeyshortcuts,
+  inputRef,
+  onEscapeEmpty,
+}: SearchBoxProps) {
   const { value, label, placeholder } = binding;
   const [text, setText] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -115,8 +129,8 @@ function SearchBox({ binding, inputRef, onEscapeEmpty }: SearchBoxProps) {
       }}
       placeholder={placeholder}
       aria-label={label}
-      shortcut="/"
-      aria-keyshortcuts="/"
+      shortcut={shortcut}
+      aria-keyshortcuts={ariaKeyshortcuts}
       enterKeyHint="search"
       maxLength={MAX_SEARCH_LENGTH}
     />
@@ -126,11 +140,13 @@ function SearchBox({ binding, inputRef, onEscapeEmpty }: SearchBoxProps) {
 /** The active query on a narrow toolbar: opens the field; ✕ clears it. */
 function SearchChip({
   query,
+  ariaKeyshortcuts,
   onOpen,
   onClear,
   triggerRef,
 }: {
   query: string;
+  ariaKeyshortcuts?: string;
   onOpen: () => void;
   onClear: () => void;
   triggerRef: Ref<HTMLButtonElement>;
@@ -144,7 +160,7 @@ function SearchChip({
         type="button"
         className="fa-dt-filter-chip-body fa-pressable"
         aria-label={m.editSearch(query)}
-        aria-keyshortcuts="/"
+        aria-keyshortcuts={ariaKeyshortcuts}
         onClick={onOpen}
       >
         <IconSearch />
@@ -188,6 +204,10 @@ export function ToolbarSearch({
   const focusInput = useRef(false);
   const open = narrow && expanded;
   const active = binding.value !== "";
+  const fallbackShortcut =
+    binding.shortcut === false ? undefined : (binding.shortcut ?? "/");
+  const shortcut = useCommandKeys(binding.keymapId, fallbackShortcut);
+  const ariaKeyshortcuts = useAriaShortcut(shortcut);
 
   useImperativeHandle(
     binding.handle,
@@ -236,7 +256,12 @@ export function ToolbarSearch({
   if (!narrow) {
     return (
       <div ref={ref} className="fa-dt-search" data-mode="field">
-        <SearchBox binding={binding} inputRef={inputRef} />
+        <SearchBox
+          binding={binding}
+          shortcut={shortcut}
+          ariaKeyshortcuts={ariaKeyshortcuts}
+          inputRef={inputRef}
+        />
       </div>
     );
   }
@@ -251,6 +276,7 @@ export function ToolbarSearch({
       {active ? (
         <SearchChip
           query={binding.value}
+          ariaKeyshortcuts={ariaKeyshortcuts}
           triggerRef={triggerRef}
           onOpen={expand}
           onClear={() => {
@@ -267,8 +293,8 @@ export function ToolbarSearch({
           icon={<IconSearch />}
           aria-label={binding.label}
           aria-expanded={open}
-          aria-keyshortcuts="/"
-          shortcut="/"
+          aria-keyshortcuts={ariaKeyshortcuts}
+          shortcut={shortcut}
           onClick={expand}
         />
       )}
@@ -284,6 +310,8 @@ export function ToolbarSearch({
         >
           <SearchBox
             binding={binding}
+            shortcut={shortcut}
+            ariaKeyshortcuts={ariaKeyshortcuts}
             inputRef={inputRef}
             onEscapeEmpty={() => collapse(true)}
           />

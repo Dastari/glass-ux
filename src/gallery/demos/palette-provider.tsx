@@ -4,7 +4,10 @@ import {
   PaletteProvider,
   useCommandPalette,
   usePaletteCommands,
+  usePaletteQuery,
+  type PaletteCommand,
 } from "../../ui/command-palette/index.js";
+import { useEffect, useMemo, useState } from "react";
 import { SectionPage, Specimen } from "../kit.js";
 import { toast } from "../../ui/toast/index.js";
 import { Button } from "../../ui/button/index.js";
@@ -28,6 +31,73 @@ function DemoPaletteCommands() {
   return <Button onClick={palette.open}>Open command palette</Button>;
 }
 
+/** A fictional directory the "server" searches by name, phone number or role. */
+const DIRECTORY = [
+  { id: "p1", name: "Mira Rowan", phone: "0412 555 019", role: "Registrar" },
+  { id: "p2", name: "Ellis Park", phone: "0412 555 734", role: "Exhibition designer" },
+  { id: "p3", name: "Noor Quinn", phone: "0398 555 210", role: "Conservator" },
+  { id: "p4", name: "Tobin Hale", phone: "0398 555 488", role: "Lighting technician" },
+];
+
+function searchDirectory(term: string) {
+  const digits = term.replace(/\s/g, "");
+  const lower = term.toLowerCase();
+  return new Promise<typeof DIRECTORY>((resolve) =>
+    setTimeout(
+      () =>
+        resolve(
+          DIRECTORY.filter(
+            (person) =>
+              person.name.toLowerCase().includes(lower) ||
+              person.role.toLowerCase().includes(lower) ||
+              (digits.length > 2 && person.phone.replace(/\s/g, "").includes(digits)),
+          ),
+        ),
+      300,
+    ),
+  );
+}
+
+function DirectorySearch() {
+  const { query, open } = usePaletteQuery();
+  const term = query.trim();
+  const [found, setFound] = useState<typeof DIRECTORY>([]);
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    if (!open || term.length < 2) {
+      setFound([]);
+      setSearching(false);
+      return;
+    }
+    let current = true;
+    setSearching(true);
+    const timer = setTimeout(() => {
+      void searchDirectory(term).then((people) => {
+        if (!current) return;
+        setFound(people);
+        setSearching(false);
+      });
+    }, 200);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [open, term]);
+  const commands = useMemo<PaletteCommand[]>(
+    () =>
+      found.map((person) => ({
+        id: `person:${person.id}`,
+        label: person.name,
+        detail: person.role,
+        group: "People",
+        run: () => toast.info(`Opened ${person.name}`),
+      })),
+    [found],
+  );
+  usePaletteCommands(commands, { loading: searching, matched: true });
+  return null;
+}
+
 export default function PaletteProviderExample() {
   return (
     <SectionPage>
@@ -39,6 +109,19 @@ export default function PaletteProviderExample() {
         <PaletteProvider>
           <DemoPaletteCommands />
         </PaletteProvider>
+      </Specimen>
+      <Specimen
+        title="Records from a server"
+        description="usePaletteQuery gives the typed query; the host searches after a pause and registers what the server found with matched, so a person the server found by phone number shows although nothing on the row matches. Try 0398 or 555 7."
+        layout="stack"
+        specimenKey="component-examples:PaletteProviderExample:1"
+      >
+        <div data-testid="palette-server">
+          <PaletteProvider>
+            <DirectorySearch />
+            <DemoPaletteCommands />
+          </PaletteProvider>
+        </div>
       </Specimen>
     </SectionPage>
   );

@@ -53,6 +53,14 @@ export interface PaletteCommand {
   tone?: "default" | "danger"
   /** Shown instead of the detail; the command cannot run. */
   disabledReason?: string | null
+  /**
+   * Already matched to the query elsewhere, such as a record the server found by a field the
+   * palette cannot see (a phone number, a description). The palette shows it whatever the query,
+   * in the order registered, highlighting the label only where it also matches; its group ranks
+   * with the best local match and then by group order. `usePaletteCommands(commands, { matched:
+   * true })` marks every command of a source.
+   */
+  matched?: boolean
   /** Operation invoked by the component. */
   run: () => unknown
 }
@@ -90,6 +98,8 @@ class PaletteStore {
   private listeners = new Set<() => void>()
   private snapshot: PaletteCommand[] = []
   private loading = false
+  private query = ""
+  private isOpen = false
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -97,6 +107,20 @@ class PaletteStore {
   }
   getSnapshot = () => this.snapshot
   getLoading = () => this.loading
+  getQuery = () => this.query
+  getOpen = () => this.isOpen
+  /** The palette opened or closed: either way it starts from an empty query. */
+  setOpen(open: boolean) {
+    if (open === this.isOpen && this.query === "") return
+    this.isOpen = open
+    this.query = ""
+    this.notify()
+  }
+  setQuery(query: string) {
+    if (query === this.query) return
+    this.query = query
+    this.notify()
+  }
   set(source: string, commands: readonly PaletteCommand[], loading = false) {
     this.sources.set(source, commands)
     if (loading) this.loadingSources.add(source)
@@ -114,6 +138,9 @@ class PaletteStore {
     for (const commands of this.sources.values()) for (const command of commands) byId.set(command.id, command)
     this.snapshot = [...byId.values()]
     this.loading = this.loadingSources.size > 0
+    this.notify()
+  }
+  private notify() {
     for (const listener of this.listeners) listener()
   }
 }
@@ -141,7 +168,9 @@ export interface PaletteProviderProps {
  * single-character shortcut can be switched off for the application with `configureShortcuts`).
  * The palette shortcut also works while a focusable disabled button has focus, without
  * activating that button.
- * Mount once near the root; nested providers defer to the outer one.
+ * Mount once near the root; nested providers defer to the outer one. A host that searches
+ * records on a server reads the query with `usePaletteQuery` and registers what it found with
+ * `usePaletteCommands(commands, { matched: true })` (docs/components/command-palette.md).
  */
 export function PaletteProvider({ children, groupOrder = DEFAULT_ORDER }: PaletteProviderProps) {
   const parent = useContext(PaletteContext)
@@ -172,6 +201,8 @@ function PaletteHost({ children, groupOrder }: Required<PaletteProviderProps>) {
     () => ({ store, open: () => setOpen(true), close: () => setOpen(false), toggle: () => setOpen((current) => !current) }),
     [store]
   )
+  // usePaletteQuery reads these; the panel remounts on each opening with an empty query.
+  useEffect(() => store.setOpen(open), [store, open])
 
   useEffect(() => {
     if (!owns) return
@@ -230,23 +261,63 @@ export function useCommandPalette() {
 }
 
 /**
+ * What is typed in the palette's search field, and whether the palette is open. The query is
+ * the text as typed, and empty whenever the palette opens or closes, so a host can start,
+ * reset or suspend a server search. Outside a PaletteProvider it is always empty and closed.
+ * Only components that call it re-render as the query changes.
+ *
+ * @example
+ * // Records the server matches, registered as the person types.
+ * function PeopleSearch() {
+ *   const { query, open } = usePaletteQuery()
+ *   const term = useDebouncedValue(query.trim(), 200)
+ *   const { data, isFetching } = useQuery({
+ *     queryKey: ["people", term],
+ *     queryFn: () => searchPeople(term),
+ *     enabled: open && term.length > 1,
+ *   })
+ *   const commands = useMemo(
+ *     () => (data ?? []).map((person) => ({
+ *       id: `person:${person.id}`, label: person.name, detail: person.phone, group: "People",
+ *       run: () => navigate(`/people/${person.id}`),
+ *     })),
+ *     [data]
+ *   )
+ *   // The server found them, by phone number too: keep them whatever the label says.
+ *   usePaletteCommands(commands, { loading: isFetching, matched: true })
+ *   return null
+ * }
+ */
+export function usePaletteQuery(): { query: string; open: boolean } {
+  const store = useContext(PaletteContext)?.store
+  const query = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.getQuery ?? noQuery, noQuery)
+  const open = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.getOpen ?? closed, closed)
+  return { query, open }
+}
+
+/**
  * Contribute commands while the calling component is mounted (a page, a selected row, an
  * open window). Memoise `commands`; they are replaced whenever the array changes. Pass
  * `loading` while a source is still fetching: the palette shows skeleton rows meanwhile.
+ * Pass `matched` for results already matched to the query elsewhere (see
+ * `PaletteCommand.matched`), such as a server search driven by `usePaletteQuery`.
  */
-export function usePaletteCommands(commands: readonly PaletteCommand[], options: { loading?: boolean } = {}) {
+export function usePaletteCommands(commands: readonly PaletteCommand[], options: { loading?: boolean; matched?: boolean } = {}) {
   const context = useContext(PaletteContext)
   const source = useId()
   const loading = options.loading ?? false
+  const matched = options.matched ?? false
   useEffect(() => {
     if (!context) return
-    context.store.set(source, commands, loading)
+    context.store.set(source, matched ? commands.map((command) => ({ ...command, matched: true })) : commands, loading)
     return () => context.store.delete(source)
-  }, [context, source, commands, loading])
+  }, [context, source, commands, loading, matched])
 }
 
 const EMPTY: PaletteCommand[] = []
 const noSubscribe = () => () => {}
+const noQuery = () => ""
+const closed = () => false
 
 /** Everything registered right now (for an in-page panel that mirrors the palette). */
 export function useRegisteredCommands(): { commands: readonly PaletteCommand[]; loading: boolean } {
@@ -324,10 +395,22 @@ function rankGroups(commands: readonly PaletteCommand[], query: string, recent: 
       push(command.group, { key: command.id, group: command.group, command, indices: [], score: 0 })
     }
   } else {
+    const matched: Entry[] = []
+    let best = 0
     for (const command of commands) {
       const match = fuzzyMatchFields(trimmed, command.label, [...(command.keywords ?? []), command.detail ?? "", command.group], locale)
-      if (match) push(command.group, { key: command.id, group: command.group, command, indices: match.indices, score: match.score })
+      if (command.matched) {
+        const entry = { key: command.id, group: command.group, command, indices: match?.indices ?? [], score: 0 }
+        matched.push(entry)
+        push(command.group, entry)
+      } else if (match) {
+        best = Math.max(best, match.score)
+        push(command.group, { key: command.id, group: command.group, command, indices: match.indices, score: match.score })
+      }
     }
+    // Matched elsewhere: as good as the best local match, so group order decides, and equal
+    // among themselves, so they keep the order they were registered in.
+    for (const entry of matched) entry.score = best
   }
 
   const rank = (group: string) => {
@@ -372,6 +455,8 @@ export interface CommandPanelProps {
   groupOrder?: readonly string[]
   /** Starting query (gallery specimens). */
   defaultQuery?: string
+  /** Called with the text as typed whenever the search field changes. */
+  onQueryChange?: (query: string) => void
   className?: string
 }
 
@@ -379,7 +464,7 @@ export interface CommandPanelProps {
  * The palette's contents: search field, grouped results and keyboard hints. Rendered in
  * the modal palette, and on its own in the gallery.
  */
-export function CommandPanel({ commands, onRun, loading = false, groupOrder = DEFAULT_ORDER, defaultQuery = "", className }: CommandPanelProps) {
+export function CommandPanel({ commands, onRun, loading = false, groupOrder = DEFAULT_ORDER, defaultQuery = "", onQueryChange, className }: CommandPanelProps) {
   const messages = useMessages(commandPaletteMessages)
   const characterKeys = useCharacterShortcuts()
   const locale = useLocale()
@@ -404,7 +489,10 @@ export function CommandPanel({ commands, onRun, loading = false, groupOrder = DE
         items={groups}
         filteredItems={groups}
         value={query}
-        onValueChange={(next) => setQuery(next)}
+        onValueChange={(next) => {
+          setQuery(next)
+          onQueryChange?.(next)
+        }}
         itemToStringValue={(entry: Entry) => entry.command.label}
         autoHighlight="always"
         keepHighlight
@@ -524,6 +612,7 @@ function CommandPalette({ store, open, onOpenChange, groupOrder }: CommandPalett
   const commands = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const loading = useSyncExternalStore(store.subscribe, store.getLoading, store.getLoading)
   const pending = useRef<PaletteCommand | null>(null)
+  const setQuery = useCallback((query: string) => store.setQuery(query), [store])
 
   const run = useCallback(
     (command: PaletteCommand) => {
@@ -549,7 +638,7 @@ function CommandPalette({ store, open, onOpenChange, groupOrder }: CommandPalett
     >
       <DialogSurface mode="dialog" kind="palette" size="md" aria-label={messages.commandPalette}>
         <BaseDialog.Title className="sr-only">{messages.commandPalette}</BaseDialog.Title>
-        <CommandPanel key={open ? "open" : "closed"} commands={commands} loading={loading} onRun={run} groupOrder={groupOrder} />
+        <CommandPanel key={open ? "open" : "closed"} commands={commands} loading={loading} onRun={run} groupOrder={groupOrder} onQueryChange={setQuery} />
         {/* Lets touch screen readers leave the modal; after the panel so the field takes focus. */}
         <BaseDialog.Close className="sr-only">{messages.closeCommandPalette}</BaseDialog.Close>
       </DialogSurface>

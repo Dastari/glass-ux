@@ -58,6 +58,7 @@ const form = useAppForm({ ...formBehaviour, defaultValues, validators: { onDynam
 | [Rating](rating.md)                       | `RatingField`                                | `number \| null`, 0 to `max`          | `ratingSchema`                            |
 | [Image](image-cropper.md)                 | `ImageField`                                 | URL, `ImageChange` or `null`          | `imageSchema`                             |
 | [Copy button](copy-button.md)             | —                                            | —                                     | —                                         |
+| [Command palette](command-palette.md)     | —                                            | —                                     | —                                         |
 | [Swatch picker](swatch-picker.md)         | — (bare control in a `SettingRow`)           | option value                          | —                                         |
 | [Slider](slider.md)                      | — (bare control inside a `Field`)           | number or number array                | —                                         |
 

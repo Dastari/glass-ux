@@ -3,6 +3,11 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.17 → 0.19.18
+
+No code edits are needed. A host that read the palette's query from `input` events bubbling out of
+`PaletteProvider` can use `usePaletteQuery()` instead and drop its wrapper elements.
+
 ## 0.19.16 → 0.19.17
 
 No code edits are needed in applications. Review:

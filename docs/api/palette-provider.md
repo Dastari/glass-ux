@@ -5,7 +5,9 @@ Hosts the command palette: a registry of commands contributed by whatever is mou
 single-character shortcut can be switched off for the application with `configureShortcuts`).
 The palette shortcut also works while a focusable disabled button has focus, without
 activating that button.
-Mount once near the root; nested providers defer to the outer one.
+Mount once near the root; nested providers defer to the outer one. A host that searches
+records on a server reads the query with `usePaletteQuery` and registers what it found with
+`usePaletteCommands(commands, { matched: true })` (docs/components/command-palette.md).
 
 `import { PaletteProvider } from "glass-ux/command-palette"`
 

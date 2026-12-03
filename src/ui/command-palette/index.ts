@@ -5,6 +5,7 @@ export {
   PaletteProvider,
   useCommandPalette,
   usePaletteCommands,
+  usePaletteQuery,
   useRegisteredCommands,
   type CommandPanelProps,
   type PaletteCommand,

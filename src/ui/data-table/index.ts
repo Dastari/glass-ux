@@ -63,6 +63,8 @@ export {
   maxRotatedLabelRem,
   normaliseHeaderAngle,
   resolveHeaderAngle,
+  rotatedSkewDeg,
+  rotatedSkewTan,
   type DataTableHeaderRotate,
   type DataTableHeaderRotateContext,
   type DataTableHeaderRotateRule,

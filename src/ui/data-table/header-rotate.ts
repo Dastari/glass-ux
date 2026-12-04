@@ -180,6 +180,25 @@ export function maxRotatedLabelRem(
 }
 
 /**
+ * Skew angle (in degrees) for a rotated column's parallelogram hover/focus lane so it runs
+ * parallel to the rotated label text (`-45°` → `-45°`, `-60°` → `-30°`, `-90°` → `0°`,
+ * `+45°` → `+45°`). Clamped to `[-65°, 65°]` for very shallow angles.
+ */
+export function rotatedSkewDeg(angleDeg: number): number {
+  const abs = Math.min(90, Math.max(0, Math.abs(angleDeg)));
+  const mag = Math.min(65, Math.max(0, 90 - abs));
+  if (mag === 0) return 0;
+  const signed = angleDeg < 0 ? -mag : mag;
+  return Math.round(signed * 100) / 100;
+}
+
+/** Tangent of {@link rotatedSkewDeg}, used in CSS to position top-end tools along the slant. */
+export function rotatedSkewTan(angleDeg: number): number {
+  const rad = (rotatedSkewDeg(angleDeg) * Math.PI) / 180;
+  return Math.round(Math.tan(rad) * 10000) / 10000;
+}
+
+/**
  * Vertical shift factor `(1 - cos(|θ|)) / 2` applied to `translateY` (as a percentage of the
  * label's line height) so the lowest rotated corner sits flush with the bottom padding at
  * every angle from 1° to 90°.
@@ -231,7 +250,7 @@ export function computeRotatedHeaderMetrics(
     maxHeightPx,
     padTopPx,
     padBottomPx,
-    edgeSlackPx = 6,
+    edgeSlackPx = 24,
   } = options;
   let heightPx = baseHeightPx;
   let overhangStartPx = 0;
@@ -256,13 +275,14 @@ export function computeRotatedHeaderMetrics(
 
     // Horizontal reach from the column's horizontal center toward the tilted side.
     const reachPx = lengthPx * cos + item.lineHeightPx * 0.5 * sin;
+    const slackPx = edgeSlackPx * cos;
     if (item.angleDeg < 0) {
       const pastLastCol =
-        reachPx - item.columnWidthPx / 2 - item.offsetEndPx + edgeSlackPx;
+        reachPx - item.columnWidthPx / 2 - item.offsetEndPx + slackPx;
       if (pastLastCol > overhangEndPx) overhangEndPx = pastLastCol;
     } else if (item.angleDeg > 0) {
       const pastStart =
-        reachPx - item.columnWidthPx / 2 - item.offsetStartPx + edgeSlackPx;
+        reachPx - item.columnWidthPx / 2 - item.offsetStartPx + slackPx;
       if (pastStart > overhangStartPx) overhangStartPx = pastStart;
     }
   }

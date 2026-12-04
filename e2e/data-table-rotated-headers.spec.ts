@@ -55,9 +55,11 @@ test.describe("DataTable rotated headers (#60)", () => {
     const firstRowBox = (await firstRow.boundingBox())!;
     expect(firstRowBox.y).toBeGreaterThanOrEqual(headBox.y + headBox.height - 1);
 
-    // Clicking a sortable rotated column sorts it cleanly and keeps aria-sort accurate.
+    // Clicking a sortable rotated column along its angled lane sorts it cleanly and keeps aria-sort accurate.
     const whiteCard = dt.locator('.fa-dt-th[data-col="skill_whiteCard"]');
-    await whiteCard.locator(".fa-dt-th-button").click();
+    const whiteCardBtn = whiteCard.locator(".fa-dt-th-button");
+    const whiteCardBox = (await whiteCardBtn.boundingBox())!;
+    await whiteCardBtn.click({ position: { x: whiteCardBox.width / 2, y: whiteCardBox.height - 14 } });
     await expect(whiteCard).toHaveAttribute("aria-sort", /ascending|descending/);
 
     // Switching angles dynamically updates header geometry, and 0° restores standard height.

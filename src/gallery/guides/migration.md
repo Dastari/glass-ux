@@ -3,6 +3,16 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.22 → 0.19.23
+
+No code edits are needed. Review:
+
+- Rotated `DataTable` headers now use an angled parallelogram hover/hit lane and group their drag
+  grip and menu trigger into a compact `.fa-dt-th-tools` pill shown only on the hovered or focused
+  column; browser tests clicking a rotated header button should target the angled lane (e.g. near
+  the column's base) rather than the un-skewed bounding-box centre.
+- `DataColumnSpec` adds optional `resizable?: boolean` and `reorderable?: boolean` (default `true`).
+
 ## 0.19.21 → 0.19.22
 
 No code edits are needed. Review:

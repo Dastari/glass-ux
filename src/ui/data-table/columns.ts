@@ -81,6 +81,10 @@ export interface DataColumnSpec<T extends RowData, V = unknown> {
   flash?: boolean;
   /** Allow hiding from the column menu (default true, except pinned columns). */
   hideable?: boolean;
+  /** Allow resizing this column from the header edge and column menu (default true). */
+  resizable?: boolean;
+  /** Allow reordering this column by dragging its grip or from the column menu (default true). */
+  reorderable?: boolean;
   /**
    * A filter with no column: it appears in the Filters menu and matches rows, and is never drawn,
    * listed in the column menu, shown on a card or exported. Give it a `filter`. Default false.
@@ -168,6 +172,8 @@ export function resolveColumnMeta(
     grow: spec.grow ?? true,
     flash: spec.flash ?? true,
     hideable: spec.filterOnly ? false : (spec.hideable ?? !pin),
+    resizable: spec.resizable ?? true,
+    reorderable: spec.reorderable ?? true,
     filterOnly: Boolean(spec.filterOnly),
     skeleton: spec.skeleton ?? (spec.cardRole === "media" ? "media" : align === "end" ? "number" : "text"),
     plain: !spec.cell,

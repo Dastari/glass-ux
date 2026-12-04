@@ -464,6 +464,10 @@
     > :is(.fa-dt-th-button, .fa-dt-column-grip) {
     block-size: var(--_head-base);
   }
+  .fa-dt[data-rotated-headers] .fa-dt-th:not([data-rotated]) > .fa-dt-resize {
+    inset-block-start: auto;
+    block-size: var(--_head-base);
+  }
   .fa-dt[data-rotated-headers] .fa-dt-th:not([data-rotated]) > .fa-dt-th-menu {
     inset-block-start: auto;
     inset-block-end: calc(var(--_head-base) / 2);
@@ -482,20 +486,53 @@
   .fa-dt-th[data-rotated] {
     align-items: stretch;
     overflow: visible;
+    pointer-events: none;
   }
+  /* Diagonal hit-test & highlight lane: both the cell and button pass pointer events through so
+     only the skewed ::before parallelogram (plus tools pill and bottom resize handle) captures
+     hovers and clicks along the angled text. Adjacent parallelograms are parallel and disjoint,
+     so hovering along any rotated label stays on that exact column all the way up to its pill. */
   .fa-dt-th[data-rotated] > .fa-dt-th-button {
     position: relative;
     padding: 0;
     overflow: visible;
+    pointer-events: none;
+  }
+  .fa-dt-th[data-rotated] > .fa-dt-th-button::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-half);
+    inset-inline: var(--space-half);
+    z-index: 0;
+    border-radius: var(--radius-item);
+    background-color: var(--fill-hover);
+    opacity: 0;
+    pointer-events: auto;
+    transform-origin: 50% 100%; /* logical:allow rotated highlight anchors at column base */
+    transform: skewX(calc(var(--_th-skew, -45deg) * var(--_th-dir, 1)));
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .fa-dt-th[data-rotated] > button.fa-dt-th-button:focus-visible {
+    outline: none;
+  }
+  .fa-dt-th[data-rotated] > button.fa-dt-th-button:focus-visible::before {
+    opacity: 1;
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   /* Keep rotated labels unmasked on hover/focus so narrow headers stay fully legible. */
   .fa-dt-th[data-rotated]:is(:hover, :focus-within, :has([data-popup-open]))
     .fa-dt-th-button {
     -webkit-mask-image: none;
     mask-image: none;
+    color: var(--fg);
   }
-  .fa-dt-th[data-rotated]:is(:hover, :focus-within) > .fa-dt-th-button {
-    background-color: var(--fill-hover);
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within, :has([data-popup-open]))
+    > .fa-dt-th-button::before {
+    opacity: 1;
+  }
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within, :has([data-popup-open]))
+    .fa-dt-th-icon {
     color: var(--fg);
   }
   .fa-dt-th-rot {
@@ -532,19 +569,66 @@
     :is(.fa-dt-sort-glyph, .fa-dt-filter-glyph, .fa-dt-sort-index) {
     transform: rotate(calc(var(--_th-angle, -45deg) * var(--_th-dir, 1) * -1));
   }
-  /* Narrow rotated columns float grip & menu at the top edge on hover/focus so the label stays centered. */
-  .fa-dt-th[data-rotated] > .fa-dt-column-grip {
+  /* Compact floating action pill ([grip + menu]) revealed ONLY on the hovered/focused rotated
+     column, positioned cleanly at the top-end of its angled parallelogram lane. */
+  .fa-dt-th[data-rotated] > .fa-dt-th-tools {
+    --_th-top-shift: calc(
+      var(--_th-skew-tan, -1) * -1 * (var(--_head-h) - var(--control-h-xs))
+    );
     position: absolute;
     inset-block-start: var(--space-1);
-    inset-inline-start: var(--space-1);
-    z-index: 1;
-  }
-  .fa-dt-th[data-rotated] > .fa-dt-th-menu {
-    inset-block-start: var(--space-1);
     inset-inline-start: 50%;
-    inset-inline-end: auto;
-    z-index: 1;
-    translate: calc(-50% * var(--_th-dir, 1)) 0;
+    z-index: var(--z-sticky);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-half);
+    padding: var(--space-half);
+    border: var(--border-width) solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background:
+      linear-gradient(var(--glass-fill-control), var(--glass-fill-control)),
+      var(--canvas-solid);
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    pointer-events: none;
+    translate: calc((-50% + var(--_th-top-shift)) * var(--_th-dir, 1)) 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within, :has([data-popup-open]))
+    > .fa-dt-th-tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .fa-dt-th[data-rotated] .fa-dt-th-tools .fa-dt-column-grip {
+    position: static;
+    justify-content: center;
+    inline-size: var(--control-h-xs);
+    block-size: var(--control-h-xs);
+    border-radius: var(--radius-item);
+    opacity: 1;
+  }
+  .fa-dt-th[data-rotated] .fa-dt-th-tools .fa-dt-column-grip:hover {
+    background-color: var(--fill-hover);
+    color: var(--fg);
+  }
+  .fa-dt-th[data-rotated] .fa-dt-th-tools .fa-dt-th-menu {
+    position: static;
+    translate: none;
+    opacity: 1;
+  }
+  /* Keep rotated resize handles short at the bottom foot where the vertical body column border
+     meets the header, and reveal only for the active column (never slicing across neighbours). */
+  .fa-dt-th[data-rotated] > .fa-dt-resize {
+    inset-block-start: auto;
+    block-size: var(--control-h-sm);
+    pointer-events: auto;
+  }
+  .fa-dt-head-row:hover .fa-dt-th[data-rotated] > .fa-dt-resize::after {
+    opacity: 0;
+  }
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within) > .fa-dt-resize::after,
+  .fa-dt-th[data-rotated] > .fa-dt-resize:is(:hover, :focus-visible)::after {
+    opacity: 1;
   }
 
   /* Resize handle: a wide hit area on the column edge with a hairline that wakes on hover. */

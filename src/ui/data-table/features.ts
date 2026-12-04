@@ -76,6 +76,10 @@ export interface DataColumnMeta {
   flash: boolean;
   /** Can be hidden from the column menu. */
   hideable: boolean;
+  /** Can be resized from the header edge or column menu (default true). */
+  resizable: boolean;
+  /** Can be reordered by dragging or from the column menu (default true). */
+  reorderable: boolean;
   /** A filter with no column: never drawn, listed, shown on a card or exported. */
   filterOnly: boolean;
   skeleton: CellSkeleton;

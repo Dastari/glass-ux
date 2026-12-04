@@ -50,6 +50,8 @@ import {
   DEFAULT_HEADER_ROTATE_MAX_HEIGHT,
   maxRotatedLabelRem,
   rotatedBaselineShiftPercent,
+  rotatedSkewDeg,
+  rotatedSkewTan,
 } from "./header-rotate.js";
 import type { PageSelection } from "./selection.js";
 import type { ColumnInfo } from "./row.js";
@@ -171,6 +173,8 @@ function HeaderCell({
     describedBy: words?.describedBy,
   });
   const { meta } = column;
+  const canReorder = meta.reorderable !== false;
+  const canResize = meta.resizable !== false;
   const sortable = controller.getColumn(column.id)?.getCanSort() ?? false;
   const clickableAction = !sortable && Boolean(meta.onHeaderClick);
   const hasHeaderButton = sortable || clickableAction;
@@ -264,6 +268,8 @@ function HeaderCell({
         "--_th-angle": `${rotateAngle}deg`,
         "--_th-shift": `${rotatedBaselineShiftPercent(rotateAngle)}%`,
         "--_th-max-len": `${maxRotatedLabelRem(rotateAngle, headerMaxHeightRem)}rem`,
+        "--_th-skew": `${rotatedSkewDeg(rotateAngle)}deg`,
+        "--_th-skew-tan": rotatedSkewTan(rotateAngle),
       } as CSSProperties)
     : column.style;
   // On sortable/clickable columns the menu button stays out of the tab order: Alt+↓, Shift+F10 or the
@@ -271,9 +277,36 @@ function HeaderCell({
   // tab stops (action, resize), not three.
   const openMenu = (cell: HTMLElement) =>
     cell.querySelector<HTMLElement>(".fa-dt-th-menu")?.click();
+  const gripNode = canReorder ? (
+    <span
+      ref={drag.handleRef}
+      {...drag.handleProps}
+      className="fa-dt-column-grip"
+      aria-roledescription={m.draggable}
+      aria-label={m.reorderColumn(meta.label)}
+    >
+      <IconGrip />
+    </span>
+  ) : null;
+  const menuNode = (
+    <Menu.Trigger
+      handle={columnMenu}
+      payload={column.id}
+      render={
+        <Button
+          variant="ghost"
+          size={rotated ? "xs" : "sm"}
+          className="fa-dt-th-menu"
+          icon={<IconChevronDown />}
+          aria-label={m.columnOptions(meta.label)}
+          tabIndex={hasHeaderButton ? -1 : undefined}
+        />
+      }
+    />
+  );
   return (
     <div
-      ref={drag.ref}
+      ref={canReorder ? drag.ref : undefined}
       role="columnheader"
       aria-colindex={colIndex}
       // Named by the canonical plain-text label when custom content is rendered, else by the label span.
@@ -312,15 +345,7 @@ function HeaderCell({
       style={cellStyle}
     >
       {expander}
-      <span
-        ref={drag.handleRef}
-        {...drag.handleProps}
-        className="fa-dt-column-grip"
-        aria-roledescription={m.draggable}
-        aria-label={m.reorderColumn(meta.label)}
-      >
-        <IconGrip />
-      </span>
+      {rotated ? null : gripNode}
       {tooltipText ? (
         <Tooltip content={tooltipText} side="top">
           {headerTrigger}
@@ -328,33 +353,29 @@ function HeaderCell({
       ) : (
         headerTrigger
       )}
-      <Menu.Trigger
-        handle={columnMenu}
-        payload={column.id}
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            className="fa-dt-th-menu"
-            icon={<IconChevronDown />}
-            aria-label={m.columnOptions(meta.label)}
-            tabIndex={hasHeaderButton ? -1 : undefined}
-          />
-        }
-      />
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={m.resizeColumn(meta.label)}
-        aria-valuemin={Math.round(meta.minWidth * 16)}
-        aria-valuemax={Math.round(meta.maxWidth * 16)}
-        aria-valuenow={Math.round(meta.width * 16)}
-        tabIndex={0}
-        className="fa-dt-resize"
-        onPointerDown={(event) => controller.startResize(column.id, event)}
-        onKeyDown={(event) => controller.keyResize(column.id, event)}
-        onDoubleClick={() => controller.autosize(column.id)}
-      />
+      {rotated ? (
+        <div className="fa-dt-th-tools">
+          {gripNode}
+          {menuNode}
+        </div>
+      ) : (
+        menuNode
+      )}
+      {canResize ? (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={m.resizeColumn(meta.label)}
+          aria-valuemin={Math.round(meta.minWidth * 16)}
+          aria-valuemax={Math.round(meta.maxWidth * 16)}
+          aria-valuenow={Math.round(meta.width * 16)}
+          tabIndex={0}
+          className="fa-dt-resize"
+          onPointerDown={(event) => controller.startResize(column.id, event)}
+          onKeyDown={(event) => controller.keyResize(column.id, event)}
+          onDoubleClick={() => controller.autosize(column.id)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -707,24 +728,26 @@ export function ColumnMenu({
                 ) : null}
               </Menu.Group>
             ) : null}
-            <Menu.Group>
-              <Menu.Item onClick={() => controller.moveColumn(payload, "left")}>
-                {m.moveLeft}
-              </Menu.Item>
-              <Menu.Item
-                onClick={() => controller.moveColumn(payload, "right")}
-              >
-                {m.moveRight}
-              </Menu.Item>
-              <Menu.Item
-                onClick={() => controller.moveColumn(payload, "start")}
-              >
-                {m.moveStart}
-              </Menu.Item>
-              <Menu.Item onClick={() => controller.moveColumn(payload, "end")}>
-                {m.moveEnd}
-              </Menu.Item>
-            </Menu.Group>
+            {meta?.reorderable !== false ? (
+              <Menu.Group>
+                <Menu.Item onClick={() => controller.moveColumn(payload, "left")}>
+                  {m.moveLeft}
+                </Menu.Item>
+                <Menu.Item
+                  onClick={() => controller.moveColumn(payload, "right")}
+                >
+                  {m.moveRight}
+                </Menu.Item>
+                <Menu.Item
+                  onClick={() => controller.moveColumn(payload, "start")}
+                >
+                  {m.moveStart}
+                </Menu.Item>
+                <Menu.Item onClick={() => controller.moveColumn(payload, "end")}>
+                  {m.moveEnd}
+                </Menu.Item>
+              </Menu.Group>
+            ) : null}
             <Menu.Group>
               <Menu.Item
                 icon={<IconPin />}
@@ -732,13 +755,15 @@ export function ColumnMenu({
               >
                 {isPinned ? m.unpinColumn : m.pinColumn}
               </Menu.Item>
-              <Menu.Item
-                icon={<IconFitWidth />}
-                onClick={() => controller.autosize(payload)}
-              >
-                {m.fitContent}
-              </Menu.Item>
-              {sized.has(payload) ? (
+              {meta?.resizable !== false ? (
+                <Menu.Item
+                  icon={<IconFitWidth />}
+                  onClick={() => controller.autosize(payload)}
+                >
+                  {m.fitContent}
+                </Menu.Item>
+              ) : null}
+              {meta?.resizable !== false && sized.has(payload) ? (
                 <Menu.Item
                   icon={<IconUndo />}
                   onClick={() => controller.resetWidth(payload)}

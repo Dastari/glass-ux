@@ -27,6 +27,7 @@ import { defineActions } from "glass-ux/actions";
 import { Badge } from "glass-ux/badge";
 import { Button, ButtonGroup } from "glass-ux/button";
 import { Segmented, type SegmentedOption } from "glass-ux/segmented";
+import { Switch } from "glass-ux/switch";
 import { Skeleton } from "glass-ux/skeleton";
 import { FileDrop, formatBytes } from "glass-ux/file-drop";
 import { SCENE_IMAGES } from "glass-ux/gallery/fixtures/scenes";
@@ -1354,6 +1355,7 @@ const MATRIX_SEARCH: DataTableSearch<MatrixPerson> = {
 function RotatedMatrixDemo() {
   const [angleValue, setAngleValue] = useState("-45");
   const [rotateMode, setRotateMode] = useState<"rule" | "column">("rule");
+  const [lockColumns, setLockColumns] = useState(false);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [state, setState] = useState<DataTableState>({
@@ -1392,6 +1394,8 @@ function RotatedMatrixDemo() {
             maxWidth: 4.5,
             align: "center",
             grow: false,
+            resizable: !lockColumns,
+            reorderable: !lockColumns,
             priority: index < 10 ? 2 : index < 14 ? 3 : 4,
             sortable: index === 0,
             ...(skill.cardBacked
@@ -1429,7 +1433,7 @@ function RotatedMatrixDemo() {
           }),
         ),
       ]),
-    [rotateMode, angle],
+    [rotateMode, angle, lockColumns],
   );
   const headerRotate: DataTableHeaderRotate | undefined =
     rotateMode === "rule" && angle !== 0 ? { angle, maxWidth: 4, maxHeight: 9.5 } : undefined;
@@ -1505,6 +1509,7 @@ function RotatedMatrixDemo() {
               value={rotateMode}
               onValueChange={setRotateMode}
             />
+            <Switch checked={lockColumns} onCheckedChange={setLockColumns} label="Lock columns" />
           </>
         }
       />

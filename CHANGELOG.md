@@ -4,6 +4,27 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.23
+
+### Added
+
+- `DataColumnSpec.resizable` and `DataColumnSpec.reorderable` (both default `true`): disable
+  column resizing or column reordering per column, omitting the resize separator or drag grip and
+  their matching items in the column menu.
+- `rotatedSkewDeg` and `rotatedSkewTan` helpers exported from `glass-ux/data-table`.
+
+### Changed
+
+- Refined rotated `DataTable` column header hover, focus, drag and resize ergonomics:
+  - Hover and keyboard focus now highlight only the active column's angled parallelogram lane
+    (`skewX` matched to the header rotation angle, mirrored in RTL) with matching diagonal hit
+    testing, rather than a vertical rectangle overlapping neighbouring labels.
+  - Replaced the row-wide drag grips and colliding top controls with a single compact floating
+    pill (`[grip, menu]`) shown only on the hovered or focused rotated column, anchored cleanly at
+    the top-end of its diagonal lane.
+  - Shortened resize handles on rotated columns and their horizontal siblings to the baseline row
+    so resize hairlines no longer slice through adjacent angled text.
+
 ## 0.19.22
 
 ### Added

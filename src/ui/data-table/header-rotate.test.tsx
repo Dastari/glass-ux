@@ -10,6 +10,8 @@ import {
   maxRotatedLabelRem,
   normaliseHeaderAngle,
   resolveHeaderAngle,
+  rotatedSkewDeg,
+  rotatedSkewTan,
   type DataTableHeaderRotateContext,
 } from "./header-rotate.js"
 import { resolveColumnMeta } from "./columns.js"
@@ -235,8 +237,49 @@ describe("DataTable rotated headers rendering (#60)", () => {
     expect(team).not.toHaveAttribute("data-rotated")
     expect(firstAid).toHaveAttribute("data-rotated", "start")
     expect(firstAid.style.getPropertyValue("--_th-angle")).toBe("-50deg")
+    expect(firstAid.style.getPropertyValue("--_th-skew")).toBe("-40deg")
+    expect(firstAid.querySelector(".fa-dt-th-tools")).not.toBeNull()
     expect(forklift).not.toHaveAttribute("data-rotated")
     expect(heights).toHaveAttribute("data-rotated", "end")
     expect(heights.style.getPropertyValue("--_th-angle")).toBe("45deg")
+    expect(heights.style.getPropertyValue("--_th-skew")).toBe("45deg")
+  })
+
+  it("computes parallelogram skew angles and respects per-column resizable and reorderable flags", () => {
+    expect(rotatedSkewDeg(-45)).toBe(-45)
+    expect(rotatedSkewDeg(-60)).toBe(-30)
+    expect(rotatedSkewDeg(-90)).toBe(0)
+    expect(rotatedSkewDeg(45)).toBe(45)
+    expect(rotatedSkewTan(-45)).toBe(-1)
+    expect(rotatedSkewTan(-90)).toBe(0)
+
+    const columns = col.columns([
+      col.accessor("name", { header: "Person", pin: true, width: 14 }),
+      col.accessor("firstAid", {
+        header: "First aid",
+        priority: 1,
+        width: 3,
+        resizable: false,
+        reorderable: false,
+      }),
+    ])
+
+    render(
+      <TooltipProvider>
+        <DataTable
+          id="test-rotated-locked"
+          label="Skills"
+          rows={rows}
+          columns={columns}
+          getRowId={(r) => r.id}
+          headerRotate={{ angle: -45, maxWidth: 4 }}
+        />
+      </TooltipProvider>,
+    )
+
+    const firstAid = screen.getByRole("columnheader", { name: "First aid" })
+    expect(firstAid.querySelector(".fa-dt-column-grip")).toBeNull()
+    expect(firstAid.querySelector(".fa-dt-resize")).toBeNull()
+    expect(firstAid.querySelector(".fa-dt-th-tools .fa-dt-th-menu")).not.toBeNull()
   })
 })

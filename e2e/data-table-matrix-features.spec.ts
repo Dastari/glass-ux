@@ -120,8 +120,9 @@ test("header icons and clickable non-sortable headers work cleanly without neste
   });
   expect(nestedCount).toBe(0);
 
-  // Clicking the non-sortable header triggers the host callback (shown in table status).
-  await actionBtn.click();
+  // Clicking the non-sortable header along its angled lane triggers the host callback (shown in table status).
+  const actionBox = (await actionBtn.boundingBox())!;
+  await actionBtn.click({ position: { x: actionBox.width / 2, y: actionBox.height - 14 } });
   await expect(dt).toContainText("Selected skill: First aid");
 
   // Full axe accessibility audit across the combined matrix.

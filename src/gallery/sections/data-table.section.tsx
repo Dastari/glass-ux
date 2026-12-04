@@ -34,6 +34,7 @@ import { defineActions } from "../../ui/actions/index.js";
 import { Badge } from "../../ui/badge/index.js";
 import { Button, ButtonGroup } from "../../ui/button/index.js";
 import { Segmented, type SegmentedOption } from "../../ui/segmented/index.js";
+import { Switch } from "../../ui/switch/index.js";
 import { Skeleton } from "../../ui/skeleton/index.js";
 import { FileDrop, formatBytes } from "../../ui/file-drop/index.js";
 import { SCENE_IMAGES } from "../fixtures/scenes.js";
@@ -1388,6 +1389,7 @@ const MATRIX_SEARCH: DataTableSearch<MatrixPerson> = {
 function RotatedMatrixDemo() {
   const [angleValue, setAngleValue] = useState("-45");
   const [rotateMode, setRotateMode] = useState<"rule" | "column">("rule");
+  const [lockColumns, setLockColumns] = useState(false);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [state, setState] = useState<DataTableState>({
@@ -1428,6 +1430,8 @@ function RotatedMatrixDemo() {
             maxWidth: 4.5,
             align: "center",
             grow: false,
+            resizable: !lockColumns,
+            reorderable: !lockColumns,
             priority: index < 10 ? 2 : index < 14 ? 3 : 4,
             sortable: index === 0,
             ...(skill.cardBacked
@@ -1465,7 +1469,7 @@ function RotatedMatrixDemo() {
           }),
         ),
       ]),
-    [rotateMode, angle],
+    [rotateMode, angle, lockColumns],
   );
 
   const headerRotate: DataTableHeaderRotate | undefined =
@@ -1550,6 +1554,11 @@ function RotatedMatrixDemo() {
               options={ROTATE_MODE_OPTIONS}
               value={rotateMode}
               onValueChange={setRotateMode}
+            />
+            <Switch
+              checked={lockColumns}
+              onCheckedChange={setLockColumns}
+              label="Lock columns"
             />
           </>
         }

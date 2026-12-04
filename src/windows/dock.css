@@ -1,9 +1,9 @@
 /*
- * Dock — open windows at the foot of the workspace (R14.4), and the rows of the phone
- * window switcher (a Dialog, so a bottom sheet on phones).
+ * Dock — open windows on an edge of the workspace or floating over it (R14.4), and the
+ * rows of the phone window switcher (a Dialog, so a bottom sheet on phones).
  * Items are icon squares (the window kind's icon, its status dot on the corner): lit glass
- * (fa-lit) with a hover fill, the focused window pressed with an accent bar under it (on
- * ::before; ::after is the light), minimised ones dimmed. The name is
+ * (fa-lit) with a hover fill, the focused window pressed with an accent bar on its outer
+ * edge (on ::before; ::after is the light), minimised ones dimmed. The name is
  * in the tooltip and the accessible name. With scopes, windows group by organisation: each
  * group leads with the organisation's avatar, and groups are separated by space, never a line
  * (R5.8).
@@ -11,24 +11,121 @@
  * Component tokens
  *   --_pad        inset around the items (outer radius = item radius + inset)
  *   --_item       an item's square (the control height)
+ *   --_track      exact outer thickness on docked edges, kept even when empty (reserveSpace)
  */
 @layer components {
   .fa-wm-dock {
     --_pad: var(--space-1-5);
+    --_item: var(--control-h-md);
+    --_track: calc(var(--_item) + var(--_pad) * 2);
+    --_inset: var(--space-3);
+    --_px: 1px;
     display: flex;
     flex: none;
     align-items: center;
     align-self: center;
     gap: var(--space-1);
     min-width: 0;
+    min-height: var(--_track);
     max-width: 100%;
     padding: var(--_pad);
     border-radius: calc(var(--radius-item) + var(--_pad));
   }
+
+  /* Vertical dock (left / right edges). */
+  .fa-wm-dock[data-orientation="vertical"] {
+    flex-direction: column;
+    min-width: var(--_track);
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  /* Empty reserved dock: holds the exact track thickness so opening or closing the first
+     window never shifts the primary workspace. */
+  .fa-wm-dock[data-empty] {
+    justify-content: center;
+    min-width: calc(var(--_item) * 2 + var(--_pad) * 2);
+  }
+  .fa-wm-dock[data-orientation="vertical"][data-empty] {
+    min-width: var(--_track);
+    min-height: calc(var(--_item) * 2 + var(--_pad) * 2);
+  }
+  .fa-wm-dock[data-position="floating"][data-empty] {
+    min-width: var(--_track);
+  }
+
+  /* Floating dock: positioned over the workspace stage, clamped inside its bounds. */
+  .fa-wm-dock[data-position="floating"] {
+    position: absolute;
+    left: 50%; /* logical:allow floating dock uses physical stage coordinates */
+    bottom: var(--_inset);
+    z-index: var(--_z-dock, 9990);
+    max-width: calc(100cqw - var(--_inset) * 2);
+    box-shadow: var(--shadow-3);
+    translate: -50% 0;
+  }
+  .fa-wm-dock[data-position="floating"][data-placed] {
+    bottom: auto;
+    left: clamp( /* logical:allow floating dock uses physical stage coordinates */
+      var(--_inset),
+      calc(var(--_dx) * var(--_px)),
+      max(var(--_inset), calc(100cqw - var(--_dw, 0px) - var(--_inset)))
+    );
+    top: clamp(
+      var(--_inset),
+      calc(var(--_dy) * var(--_px)),
+      max(var(--_inset), calc(100cqh - var(--_dh, 0px) - var(--_inset)))
+    );
+    translate: none;
+  }
+  .fa-wm-dock[data-dragging] {
+    z-index: var(--_z-drag, 9999);
+    will-change: translate;
+  }
+  .fa-wm-dock[data-dragging] .fa-wm-dock-handle {
+    cursor: grabbing;
+  }
+
+  /* Move handle: drag to reposition/dock, click or Enter to open dock position menu, arrows to nudge. */
+  .fa-wm-dock-handle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--control-h-xs);
+    height: var(--_item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-item);
+    background-color: transparent;
+    color: var(--fg-muted);
+    cursor: grab;
+    touch-action: none;
+  }
+  .fa-wm-dock-handle > svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+  .fa-wm-dock-handle:hover {
+    background-color: var(--fill-hover);
+    color: var(--fg);
+  }
+  .fa-wm-dock-handle:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-handle {
+    width: var(--_item);
+    height: var(--control-h-xs);
+  }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-handle > svg {
+    transform: rotate(90deg);
+  }
+
   .fa-wm-dock-list {
     display: flex;
     gap: var(--space-3);
     min-width: 0;
+    min-height: 0;
     /* Room for the items' rim light (fa-lit draws it a hairline outside each item), taken
        back with the margin so nothing moves; otherwise the list overflows itself by 1px. */
     margin: calc(var(--border-width) * -1);
@@ -38,11 +135,21 @@
     scrollbar-width: none;
     list-style: none;
   }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-list {
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+  }
   .fa-wm-dock-group {
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--space-1-5);
+  }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-group {
+    flex-direction: column;
   }
   .fa-wm-dock-group-list {
     display: flex;
@@ -51,6 +158,9 @@
     padding: 0;
     list-style: none;
   }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-group-list {
+    flex-direction: column;
+  }
   /* The organisation's avatar before its windows. */
   .fa-wm-dock-scope {
     --tile-icon-box: var(--control-h-xs); /* a library tile as the scope's icon */
@@ -58,12 +168,15 @@
     flex: none;
     padding-inline: var(--space-1) var(--space-half);
   }
+  .fa-wm-dock[data-orientation="vertical"] .fa-wm-dock-scope {
+    padding-inline: 0;
+    padding-block: var(--space-1) var(--space-half);
+  }
   .fa-wm-dock-entry {
     display: flex;
     flex: none;
   }
   .fa-wm-dock-item {
-    --_item: var(--control-h-md);
     position: relative;
     display: inline-grid;
     place-items: center;
@@ -79,7 +192,7 @@
     background-color: var(--fill-hover);
     color: var(--fg);
   }
-  /* The focused window: pressed, in ink, with the accent bar under it. */
+  /* The focused window: pressed, in ink, with the accent bar on the dock's outer edge. */
   .fa-wm-dock-item[data-active] {
     background-color: var(--fill-press);
     color: var(--fg);
@@ -92,6 +205,24 @@
     border-radius: var(--radius-full);
     background-color: var(--accent);
     content: "";
+  }
+  .fa-wm-dock[data-position="top"] .fa-wm-dock-item[data-active]::before {
+    inset-block-start: var(--space-half);
+    inset-block-end: auto;
+  }
+  .fa-wm-dock[data-position="left"] .fa-wm-dock-item[data-active]::before {
+    left: var(--space-half); /* logical:allow dock position is a physical workspace edge */
+    right: auto; /* logical:allow dock position is a physical workspace edge */
+    inset-block: 30%;
+    width: var(--space-half);
+    height: auto;
+  }
+  .fa-wm-dock[data-position="right"] .fa-wm-dock-item[data-active]::before {
+    right: var(--space-half); /* logical:allow dock position is a physical workspace edge */
+    left: auto; /* logical:allow dock position is a physical workspace edge */
+    inset-block: 30%;
+    width: var(--space-half);
+    height: auto;
   }
   .fa-wm-dock-icon {
     position: relative;

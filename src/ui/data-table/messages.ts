@@ -56,6 +56,7 @@ const defaults = {
   columnsDensity: "Columns and density",
   sortColumnsDensity: "Sort, columns and density",
   columns: "Columns",
+  summary: "Summary",
   inDetails: "In row details",
   density: "Density",
   comfortable: "Comfortable",

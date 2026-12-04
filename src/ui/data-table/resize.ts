@@ -124,8 +124,11 @@ export function keyboardResize(event: KeyboardEvent, root: HTMLElement, column: 
  */
 export function measureContentWidth(root: HTMLElement, column: ResizeColumn) {
   const key = columnKey(column.id)
-  const cells = [...root.querySelectorAll<HTMLElement>(`[data-col="${key}"]`)]
-  if (!cells.length) return null
+  const all = [...root.querySelectorAll<HTMLElement>(`[data-col="${key}"]`)]
+  if (!all.length) return null
+  // A rotated header extends diagonally above the column, so fit to body cells when present.
+  const bodyCells = all.filter((cell) => !(cell.classList.contains("fa-dt-th") && cell.hasAttribute("data-rotated")))
+  const cells = bodyCells.length ? bodyCells : all
   for (const cell of cells) cell.setAttribute("data-measure", "")
   let widest = 0
   for (const cell of cells) widest = Math.max(widest, cell.getBoundingClientRect().width)

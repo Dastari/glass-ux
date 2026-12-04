@@ -1,15 +1,17 @@
 import "./messages.js"
-export { Dock, WindowSwitcher, groupWindowsByScope, type WindowGroup } from "./dock.js"
+export { Dock, WindowSwitcher, groupWindowsByScope, type DockProps, type WindowGroup } from "./dock.js"
 export {
   SNAP_LAYOUTS,
   SNAP_ZONES,
   SNAP_ZONE_LABELS,
   assignTiles,
+  dockEdgeTarget,
   orderTiles,
   edgeSnapTarget,
   fracToRect,
   fracVars,
   maxTileColumns,
+  type DockEdge,
   type EdgeTarget,
   type FracRect,
   type SnapZone,
@@ -54,7 +56,10 @@ export {
 export { createWindowManager, windowStorageKey, type WindowManager, type WindowManagerOptions } from "./store.js"
 export {
   PRIMARY_WINDOW_ID,
+  isDockPosition,
   type CloseGuard,
+  type DockCoordinates,
+  type DockPosition,
   type OpenWindowInput,
   type Rect,
   type WindowDescriptor,

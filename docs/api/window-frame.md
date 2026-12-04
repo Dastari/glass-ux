@@ -169,4 +169,6 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | onReturn | `(() => void) \| undefined` | See type | no | — | Popped-out windows offer "Return to workspace" in place of pop-out. |
 | onToggleFullscreen | `(() => void) \| undefined` | See type | no | — | Called when the person presses Full screen or Exit full screen. The button is shown only when this is supplied and not `compact`. |
 | onToggleMaximise | `(() => void) \| undefined` | See type | no | — | Called when the person presses Maximise or Restore (per `maximised`). The button is shown only when this is supplied and not `compact`. |
+| onToggleTile | `(() => void) \| undefined` | See type | no | — | Called when the person toggles between tiling beside the page and floating freely. Shown only when supplied and not `compact`. |
+| tiled | `boolean \| undefined` | false, true | no | false | Whether the window is tiled into a column beside the primary view. |
 | title | `string` | See type | yes | — | The heading or title content. |

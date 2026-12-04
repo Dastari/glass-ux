@@ -27,6 +27,24 @@ export interface WindowDescriptor {
  */
 export type WindowLayout = "tiled" | "floating" | "maximised"
 
+/** Where the workspace dock sits: attached to an edge or floating freely over the stage. */
+export type DockPosition = "bottom" | "top" | "left" | "right" | "floating"
+
+const DOCK_POSITIONS: ReadonlySet<string> = new Set(["bottom", "top", "left", "right", "floating"])
+
+/** Type guard for persisted or external dock positions. */
+export function isDockPosition(value: unknown): value is DockPosition {
+  return typeof value === "string" && DOCK_POSITIONS.has(value)
+}
+
+/** Position of a floating dock inside the workspace stage (CSS pixels from top-left). */
+export interface DockCoordinates {
+  /** Horizontal offset from the stage's left edge in CSS pixels. */
+  x: number
+  /** Vertical offset from the stage's top edge in CSS pixels. */
+  y: number
+}
+
 /** A rectangle in workspace pixels (origin = the workspace's top-left corner). */
 export interface Rect {
   /** Horizontal coordinate or accessor. */

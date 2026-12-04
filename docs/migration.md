@@ -3,6 +3,22 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.21 → 0.19.22
+
+No code edits are needed. Review:
+
+- `Workspace` adds optional `dockPosition` / `defaultDockPosition` / `onDockPositionChange`
+  (`"bottom" | "top" | "left" | "right" | "floating"`), `dockReserveSpace`, and `maxColumns`, and
+  adds `window.tile` (`Ctrl+Alt+T`), `window.next` (`Ctrl+Alt+]`) and `window.previous`
+  (`Ctrl+Alt+[`) to `WORKSPACE_SHORTCUT_IDS`. Existing `Workspace` usage keeps a bottom dock that
+  hides when empty; unmanaged docks now include a move handle and context menu for repositioning.
+- `ManagedWindow` now includes a Tile / Float control button in `WindowFrame.Controls` (after Full
+  screen, before Minimise) and a `Snap` submenu in the title-bar context menu; dock items without a
+  custom `renderDockItem` wrapper gain a built-in window context menu.
+- `DataTable` adds opt-in `headerRotate`, `columnGroups`, `hiddenColumns` /
+  `onHiddenColumnsChange`, `footerRows`, and column `group`, `footer`, `headerIcon`,
+  `headerDescription`, `renderHeader` and `onHeaderClick` options.
+
 ## 0.19.20 → 0.19.21
 
 No code edits are needed. Review:

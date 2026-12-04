@@ -14,9 +14,14 @@ Mount the workspace inside a bounded shell. Tiled, floating and maximised layout
 same entries. Tiled windows sit in columns beside the routed primary view; on a page that is
 entirely windows (a dashboard), `reservePrimary={false}` lets them fill the stage and shows the
 primary view only once none is tiled. `tileOrder` lists window ids in their preferred order
-from the start of the stage, so a window closed and reopened returns to its place. Window frames expose status, activity, progress and standard controls;
-applications render their task, editor or conversation inside those frames. A close guard
-can ask the user to resolve unsaved work before the entry closes.
+from the start of the stage, so a window closed and reopened returns to its place. Floating or
+snapped windows can return to a tiled column from the title-bar tile button, the title-bar or
+dock context menu, the snap bar, or `Ctrl+Alt+T`. The workspace dock can sit on any edge
+(`bottom`, `top`, `left`, `right`) or float over the stage with a draggable move handle, and
+`dockReserveSpace` keeps its edge track reserved even when no windows are open. Window frames
+expose status, activity, progress and standard controls; applications render their task, editor
+or conversation inside those frames. A close guard can ask the user to resolve unsaved work
+before the entry closes.
 
 Every managed window offers Pop out and Full screen in its app bar; a window kind turns
 either off with `popout: false` or `fullscreen: false`. Full screen puts the window's frame

@@ -10,6 +10,10 @@ import {
 } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import type {
+  DataTableFooterContext,
+  DataTableHeaderContext,
+} from "./column-groups.js";
+import type {
   CardRole,
   CellSkeleton,
   ColumnAlign,
@@ -17,6 +21,7 @@ import type {
   DataTableFeatures,
 } from "./features.js";
 import { isNoFilter, type ColumnFilterSetting } from "./filters/types.js";
+import type { HeaderRotateSetting } from "./header-rotate.js";
 
 import type { DataTableColumnEdit } from "./edit-types.js";
 
@@ -88,6 +93,43 @@ export interface DataColumnSpec<T extends RowData, V = unknown> {
    * `{ none: "reason" }` when it truly cannot be narrowed. See docs/data-filters.md.
    */
   filter?: ColumnFilterSetting;
+  /**
+   * Rotate this column's header text by an angle in degrees (`[-90, 90]`), e.g. `-45`, `-60`,
+   * `-90`, or `45`. Pass `true` for the default `-45°` (or the table rule's angle), or `false`/`0`
+   * to keep this column horizontal even when the table sets `headerRotate`. Mirrors in RTL.
+   */
+  headerRotate?: HeaderRotateSetting;
+  /**
+   * Column group identifier (#61). Consecutive visible columns with the same group render
+   * under a spanning header cell in the table's sticky group band, get subtle dividers between
+   * adjacent groups, and appear together under a group toggle in the Columns menu.
+   */
+  group?: string;
+  /**
+   * Compact decorative icon rendered beside the header label (#63). Works in both horizontal
+   * and rotated headers; hidden from assistive technology so `header` remains the accessible name.
+   */
+  headerIcon?: ReactNode;
+  /**
+   * Optional tooltip description shown alongside the plain-text `header` on hover or focus (#63).
+   */
+  headerDescription?: string;
+  /**
+   * Custom header content renderer (#63). Plain string `header` stays required as the accessible
+   * name, column menu label, card label and export header. Avoid nesting interactive controls
+   * inside sortable columns; use `onHeaderClick` or a non-sortable column instead.
+   */
+  renderHeader?: (context: DataTableHeaderContext) => ReactNode;
+  /**
+   * Called when the person activates a non-sortable column header (click, Enter or Space), e.g.
+   * to open a detail sheet for a matrix column (#63). Ignored when `sortable` is true.
+   */
+  onHeaderClick?: (context: DataTableHeaderContext) => void;
+  /**
+   * Host-supplied summary / footer cell rendered in the sticky bottom summary row (#62).
+   * Pass host-computed totals so server-paged tables reflect the full filtered dataset.
+   */
+  footer?: ReactNode | ((context: DataTableFooterContext) => ReactNode);
 }
 
 export type DataTableColumn<T extends RowData> = ColumnDef<
@@ -131,6 +173,17 @@ export function resolveColumnMeta(
     plain: !spec.cell,
     filter: spec.filter && !isNoFilter(spec.filter) ? spec.filter : null,
     ...(isNoFilter(spec.filter) ? { noFilter: spec.filter.none } : {}),
+    ...(spec.headerRotate !== undefined
+      ? { headerRotate: spec.headerRotate }
+      : {}),
+    ...(spec.group !== undefined ? { group: spec.group } : {}),
+    ...(spec.headerIcon !== undefined ? { headerIcon: spec.headerIcon } : {}),
+    ...(spec.headerDescription !== undefined
+      ? { headerDescription: spec.headerDescription }
+      : {}),
+    ...(spec.renderHeader ? { renderHeader: spec.renderHeader } : {}),
+    ...(spec.onHeaderClick ? { onHeaderClick: spec.onHeaderClick } : {}),
+    ...(spec.footer !== undefined ? { footer: spec.footer } : {}),
   };
 }
 

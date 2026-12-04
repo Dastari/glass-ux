@@ -4,6 +4,56 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.22
+
+### Added
+
+- `DataTable` rotated column headers for compact matrix tables (#60):
+  - `DataTableProps.headerRotate` accepts `true` (`-45°`), a degree number in `[-90, 90]`, a rule
+    object (`{ angle, maxWidth, excludePinned, maxHeight, when }`), or a per-column predicate;
+    `DataColumnSpec.headerRotate` overrides per column.
+  - Dynamically measures rotated labels with live `remPx()` and reserves exact header height and
+    leading/trailing overhang so rotated headers never clip or overlap body rows, anchors
+    horizontal siblings to the baseline, mirrors cleanly in RTL, keeps sort/filter glyphs upright,
+    and falls back to horizontal labels in phone card view.
+- `DataTable` column groups and controlled column visibility (#61):
+  - `DataColumnSpec.group` and `DataTableProps.columnGroups` (`DataTableColumnGroup`) render a
+    sticky spanning category header band above column headers (`aria-colspan`, `aria-colindex`),
+    draw vertical group dividers across header, body rows and summary rows, and group columns
+    under one-click group toggles (with `aria-checked="mixed"` indeterminate state) in the Columns
+    menu.
+  - Added controlled `DataTableProps.hiddenColumns` and `onHiddenColumnsChange` so hosts can sync
+    column or group visibility with quick filters or URL state.
+- `DataTable` sticky summary / footer rows (#62):
+  - Added `DataColumnSpec.footer` and `DataTableProps.footerRows` (`DataTableFooterRow`) to render
+    one or more host-supplied summary rows pinned at the bottom of the grid (inside `role="grid"`
+    with semantic `role="rowheader"` leading labels), horizontally synced with the body scroller
+    and aligned with pinned, resized and reordered columns.
+- `DataTable` custom header icons, content and click actions (#63):
+  - Added `DataColumnSpec.headerIcon`, `headerDescription`, `renderHeader` and `onHeaderClick`
+    while keeping plain string `header` as the canonical accessible name, column menu label, card
+    label and export header, with zero nested interactive elements.
+- Window Manager dock placement, reserved dock space, re-tiling controls and improvements:
+  - `Workspace` and `Dock` support docking on any edge (`"bottom"`, `"top"`, `"left"`, `"right"`)
+    or `"floating"` over the stage with a draggable, keyboard-movable grip handle (`DockPosition`,
+    `DockCoordinates`, `dockPosition`, `defaultDockPosition`, `onDockPositionChange`, edge-snap
+    drop previews, and persistence beside `storageKey`), plus `dockReserveSpace` to keep the dock
+    track reserved when no windows are open so the primary workspace never shifts.
+  - Added a Tile / Float button in `WindowFrame.Controls` (`tiled`, `onToggleTile`), a Tile/Float
+    item and full `Snap` submenu in the window AppBar context menu, a built-in Dock item context
+    menu (preserving custom `renderDockItem` wrappers), `WorkspaceProps.maxColumns`, and new
+    `WORKSPACE_SHORTCUT_IDS` (`window.tile` on `Ctrl+Alt+T`, `window.next` on `Ctrl+Alt+]`,
+    `window.previous` on `Ctrl+Alt+[`).
+  - Updated all eleven shipped language packs in `src/i18n/` with native translations for all new
+    Window Manager and DataTable messages.
+
+### Fixed
+
+- Window Manager keyboard Move/Resize cancel (`Escape`) now restores a tiled, snapped or maximised
+  window to its previous layout instead of leaving it detached in floating mode.
+- Window Manager drag clamping now clamps window dimensions against the current stage bounds before
+  clamping coordinates so shrinking the viewport never locks a window in place.
+
 ## 0.19.21
 
 ### Fixed

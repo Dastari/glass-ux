@@ -52,7 +52,7 @@ import {
 } from "../../lib/actions/actions.js";
 import { cx } from "../../lib/cx.js";
 import { useElementSize } from "../../lib/use-element-size.js";
-import { observeElementSize } from "../../lib/resize-observer.js";
+import { observeElementSize, observeElementSizes } from "../../lib/resize-observer.js";
 import { useScrollEdges } from "../../lib/use-scroll-edges.js";
 import { Button } from "../button/index.js";
 import { isChord, matchesShortcut, usePlatform } from "../kbd/index.js";
@@ -140,6 +140,17 @@ import {
   SortGroups,
   type HeaderController,
 } from "./header.js";
+import {
+  resolveSummaryRows,
+  type SettingsColumnItem,
+} from "./column-groups.js";
+import { DataTableSummary } from "./summary.js";
+import {
+  computeRotatedHeaderMetrics,
+  headerRotateMaxHeightRem,
+  resolveHeaderAngle,
+  type RotatedHeaderMeasurement,
+} from "./header-rotate.js";
 import {
   columnKey,
   columnVars,
@@ -684,16 +695,29 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     [preferences.pinned, definitions, metaById],
   );
   const pinnedSet = useMemo(() => new Set(pinnedIds), [pinnedIds]);
+  const rawHidden = props.hiddenColumns ?? preferences.hidden;
   const userHidden = useMemo(
     () =>
       new Set(
-        preferences.hidden.filter(
+        rawHidden.filter(
           (columnId) =>
             metaById.has(columnId) &&
             metaById.get(columnId)?.meta.hideable !== false,
         ),
       ),
-    [preferences.hidden, metaById],
+    [rawHidden, metaById],
+  );
+  const hiddenRef = useRef<readonly string[]>(rawHidden);
+  hiddenRef.current = rawHidden;
+  const commitHidden = useCallback(
+    (updater: (current: readonly string[]) => string[]) => {
+      const next = updater(hiddenRef.current);
+      latest.current.props.onHiddenColumnsChange?.(next);
+      if (latest.current.props.hiddenColumns === undefined) {
+        updatePreferences((current) => ({ ...current, hidden: next }));
+      }
+    },
+    [updatePreferences],
   );
   const sized = useMemo(
     () =>
@@ -709,6 +733,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
   const size = useElementSize(rootRef);
   const [metrics, setMetrics] = useState<Metrics>({
@@ -872,6 +897,52 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     DETAIL,
   );
 
+  const headerMaxHeightRem = headerRotateMaxHeightRem(props.headerRotate);
+  const headerAngles = useMemo(() => {
+    const map = new Map<string, number>();
+    const widthById = new Map(
+      layoutColumns.map((column) => [column.id, column.width]),
+    );
+    visibleColumns.forEach((column, index) => {
+      const angle = resolveHeaderAngle(
+        {
+          id: column.id,
+          label: column.meta.label,
+          index,
+          meta: column.meta,
+          pinned: column.pinned,
+          width: widthById.get(column.id) ?? column.meta.width,
+        },
+        props.headerRotate,
+      );
+      if (angle !== null) map.set(column.id, angle);
+    });
+    return map;
+  }, [visibleColumns, layoutColumns, props.headerRotate]);
+  const hasRotatedHeaders = mode === "table" && headerAngles.size > 0;
+  const hasColumnGroups =
+    mode === "table" && visibleColumns.some((column) => Boolean(column.meta.group));
+  const summaryRows = useMemo(
+    () =>
+      mode === "table"
+        ? resolveSummaryRows(visibleColumns, props.footerRows)
+        : [],
+    [mode, visibleColumns, props.footerRows],
+  );
+  const headerRowCount = hasColumnGroups ? 2 : 1;
+  const headerAnglesKey = useMemo(
+    () =>
+      visibleColumns
+        .map((column) => {
+          const angle = headerAngles.get(column.id);
+          return angle !== undefined
+            ? `${column.id}:${angle}:${column.meta.label}`
+            : column.id;
+        })
+        .join("\u0000"),
+    [visibleColumns, headerAngles],
+  );
+
   const rootVars = useMemo(() => {
     const vars: Record<string, string> = columnVars(
       layoutColumns,
@@ -884,10 +955,17 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       (columnId) => `var(${cssVar.min(columnKey(columnId))})`,
     );
     vars["--fa-dt-min-w"] =
-      `calc(${[...(selectable || reorderable ? ["var(--fa-dt-lead-w)"] : []), ...mins, "var(--fa-dt-trail-w)"].join(" + ")})`;
+      `calc(${[...(selectable || reorderable ? ["var(--fa-dt-lead-w)"] : []), ...(hasRotatedHeaders ? ["var(--_head-overhang-start, 0px)"] : []), ...mins, hasRotatedHeaders ? "max(var(--fa-dt-trail-w), var(--_head-overhang-end, 0px))" : "var(--fa-dt-trail-w)"].join(" + ")})`;
     vars["--fa-dt-detail-h"] = `${detailRem}rem`;
     return vars as CSSProperties;
-  }, [layoutColumns, layout.visible, selectable, reorderable, detailRem]);
+  }, [
+    layoutColumns,
+    layout.visible,
+    selectable,
+    reorderable,
+    detailRem,
+    hasRotatedHeaders,
+  ]);
 
   /* ── Live rows (R9.4) ─────────────────────────────────────────────────────────── */
   // A new sort, filter or page is a new result that starts at the top. Collapsing a group or
@@ -2135,17 +2213,19 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           };
         }),
       hide: (columnId) =>
-        updatePreferences((current) => ({
-          ...current,
-          hidden: [...new Set([...current.hidden, columnId])],
-        })),
+        commitHidden((current) => [...new Set([...current, columnId])]),
       setUserHidden: (columnId, hide) =>
-        updatePreferences((current) => ({
-          ...current,
-          hidden: hide
-            ? [...new Set([...current.hidden, columnId])]
-            : current.hidden.filter((hiddenId) => hiddenId !== columnId),
-        })),
+        commitHidden((current) =>
+          hide
+            ? [...new Set([...current, columnId])]
+            : current.filter((hiddenId) => hiddenId !== columnId),
+        ),
+      setColumnsHidden: (columnIds, hide) =>
+        commitHidden((current) => {
+          const target = new Set(columnIds);
+          if (hide) return [...new Set([...current, ...columnIds])];
+          return current.filter((hiddenId) => !target.has(hiddenId));
+        }),
       autosize: (columnId) => {
         const root = rootRef.current;
         const entry = latest.current.metaById.get(columnId);
@@ -2165,17 +2245,19 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         }),
       resetColumns: () => {
         const current = latest.current.props;
+        const defaultHidden = [...(current.defaultHiddenColumns ?? [])];
         current.onColumnOrderChange?.(
           normaliseColumnOrder(
             current.columns.map((column) => columnIdOf(column)),
             current.defaultColumnOrder,
           ),
         );
-        updatePreferences((current) => ({
-          ...current,
+        current.onHiddenColumnsChange?.(defaultHidden);
+        updatePreferences((prefs) => ({
+          ...prefs,
           widths: {},
           order: null,
-          hidden: [...(latest.current.props.defaultHiddenColumns ?? [])],
+          hidden: defaultHidden,
           pinned: null,
         }));
       },
@@ -2239,7 +2321,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         if (width !== null) commitWidth(columnId, width);
       },
     }),
-    [setSorting, setSelection, updatePreferences, definitions, commitWidth],
+    [setSorting, setSelection, updatePreferences, commitHidden, definitions, commitWidth],
   );
 
   /* ── Menus' content ───────────────────────────────────────────────────────────── */
@@ -2643,10 +2725,18 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   /* ── Scroll: sync the header, show edges, keep the reader in place ────────────── */
   const edges = useScrollEdges(scrollRef);
   useHeaderWheel(headRef, scrollRef, mode === "table");
+  useHeaderWheel(summaryRef, scrollRef, mode === "table" && summaryRows.length > 0);
   const onScroll = () => {
-    if (headRef.current && scrollRef.current)
-      headRef.current.scrollLeft = scrollRef.current.scrollLeft;
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    if (headRef.current) headRef.current.scrollLeft = scroller.scrollLeft;
+    if (summaryRef.current) summaryRef.current.scrollLeft = scroller.scrollLeft;
   };
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    if (summaryRef.current) summaryRef.current.scrollLeft = scroller.scrollLeft;
+  }, [summaryRows.length, visibleColumns]);
   const lastQuery = useRef(queryKey);
   useLayoutEffect(() => {
     if (lastQuery.current === queryKey) return;
@@ -2678,7 +2768,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       : pagination.pageSize,
   );
   const firstRowIndex =
-    (cursor || grouping ? 0 : pagination.pageIndex * pagination.pageSize) + 2;
+    (cursor || grouping ? 0 : pagination.pageIndex * pagination.pageSize) +
+    headerRowCount +
+    1;
   // An open row adds lines the server's count knows nothing about.
   const totalRows =
     grouping || expandable
@@ -3035,7 +3127,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     );
   }
 
-  const settingsColumns = useMemo(
+  const settingsColumns = useMemo<SettingsColumnItem[]>(
     () =>
       orderColumns(
         drawnDefinitions,
@@ -3046,6 +3138,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         id: entry.id,
         label: entry.meta.label,
         hideable: entry.meta.hideable,
+        ...(entry.meta.group ? { group: entry.meta.group } : {}),
       })),
     [drawnDefinitions, pinnedIds],
   );
@@ -3091,6 +3184,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           ) : undefined
         }
         columns={mode === "cards" && renderCard ? NO_COLUMNS : settingsColumns}
+        columnGroups={props.columnGroups}
         userHidden={userHidden}
         autoHidden={autoHiddenSet}
         density={effectiveDensity}
@@ -3105,6 +3199,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       mode,
       Boolean(renderCard),
       settingsColumns,
+      props.columnGroups,
       userHidden,
       autoHiddenSet,
       effectiveDensity,
@@ -3283,6 +3378,112 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     if (request && focusEditable(request)) pendingEditFocus.current = null;
   });
 
+  // Measure rotated column headers to allocate exact vertical height and trailing/leading overhang.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (!hasRotatedHeaders) {
+      root.style.removeProperty("--_head-h");
+      root.style.removeProperty("--_head-overhang-start");
+      root.style.removeProperty("--_head-overhang-end");
+      return;
+    }
+    const measure = () => {
+      const head = headRef.current;
+      if (!head) return;
+      const cells = [
+        ...head.querySelectorAll<HTMLElement>(".fa-dt-th[data-col]"),
+      ];
+      if (!cells.length) return;
+      const rem = remPx();
+      const widths = cells.map((cell) => cell.offsetWidth);
+      const totalDataW = widths.reduce((sum, w) => sum + w, 0);
+      let leadW = 0;
+      for (const lead of head.querySelectorAll<HTMLElement>(
+        ".fa-dt-th.fa-dt-grip, .fa-dt-th.fa-dt-select",
+      )) {
+        leadW += lead.offsetWidth;
+      }
+      const items: RotatedHeaderMeasurement[] = [];
+      let before = 0;
+      cells.forEach((cell, index) => {
+        const w = widths[index] ?? 0;
+        const rot = cell.querySelector<HTMLElement>(".fa-dt-th-rot");
+        const colKey = cell.dataset.col;
+        const col = visibleColumns.find((entry) => entry.key === colKey);
+        const angle = col ? headerAngles.get(col.id) : undefined;
+        if (rot && angle !== undefined) {
+          const labelEl = rot.querySelector<HTMLElement>(".fa-dt-th-label");
+          // Expose the full column name on hover when a long rotated label truncates at maxHeight.
+          if (labelEl) {
+            const truncated = labelEl.scrollWidth > labelEl.clientWidth + 1;
+            if (truncated && col) labelEl.title = col.meta.label;
+            else labelEl.removeAttribute("title");
+          }
+          items.push({
+            angleDeg: angle,
+            labelWidthPx: rot.scrollWidth,
+            lineHeightPx: rot.offsetHeight || rem * 1.125,
+            columnWidthPx: w,
+            offsetStartPx: leadW + before,
+            offsetEndPx: Math.max(0, totalDataW - before - w),
+          });
+        }
+        before += w;
+      });
+      if (!items.length) return;
+      const baseHeightPx =
+        head
+          .querySelector<HTMLElement>(
+            ".fa-dt-th:not([data-rotated]) > .fa-dt-th-button",
+          )
+          ?.offsetHeight || rem * 2.5;
+      const geo = computeRotatedHeaderMetrics(items, {
+        baseHeightPx,
+        maxHeightPx: headerMaxHeightRem * rem,
+        padTopPx: rem * 0.5,
+        padBottomPx: rem * 0.5,
+      });
+      root.style.setProperty("--_head-h", `${geo.heightPx}px`);
+      root.style.setProperty(
+        "--_head-overhang-start",
+        `${geo.overhangStartPx}px`,
+      );
+      root.style.setProperty("--_head-overhang-end", `${geo.overhangEndPx}px`);
+    };
+    measure();
+    const head = headRef.current;
+    const observer = head ? observeElementSizes(measure) : null;
+    if (head && observer) {
+      for (const rot of head.querySelectorAll<HTMLElement>(".fa-dt-th-rot")) {
+        observer.observe(rot);
+      }
+      const flat = head.querySelector<HTMLElement>(
+        ".fa-dt-th:not([data-rotated]) > .fa-dt-th-button",
+      );
+      if (flat) observer.observe(flat);
+    }
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
+  }, [
+    hasRotatedHeaders,
+    headerAnglesKey,
+    headerAngles,
+    visibleColumns,
+    headerMaxHeightRem,
+    metrics.rem,
+    widthRem,
+    effectiveDensity,
+    sorting,
+    filtered,
+  ]);
+
   return (
     // Cells, the footer and filter summaries inside read the table's locale.
     <LocaleProvider locale={locale}>
@@ -3311,6 +3512,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               data-refetching={refetching ? "" : undefined}
               data-measured={measured ? "" : undefined}
               data-tier={statusOnly ? "status" : undefined}
+              data-rotated-headers={hasRotatedHeaders ? "" : undefined}
+              data-column-groups={hasColumnGroups ? "" : undefined}
+              data-summary={summaryRows.length > 0 ? "" : undefined}
               style={rootVars}
             >
               <span ref={probeRef} className="fa-dt-probe" aria-hidden />
@@ -3361,7 +3565,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                       ? -1
                       : totalRows === undefined
                         ? -1
-                        : totalRows + 1
+                        : totalRows + headerRowCount + summaryRows.length
                   }
                   aria-colcount={colCount}
                   aria-multiselectable={selectable || undefined}
@@ -3397,6 +3601,10 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                         reorderable={reorderable}
                         expanderColumn={expanderColumn}
                         expandControl={expandAllControl}
+                        headerAngles={hasRotatedHeaders ? headerAngles : undefined}
+                        headerMaxHeightRem={headerMaxHeightRem}
+                        columnGroups={props.columnGroups}
+                        hasColumnGroups={hasColumnGroups}
                       />
                     </div>
                   ) : null}
@@ -3412,6 +3620,16 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                       {body}
                     </div>
                   </div>
+                  {mode === "table" && summaryRows.length > 0 ? (
+                    <DataTableSummary
+                      summaryRef={summaryRef}
+                      columns={visibleColumns}
+                      rows={summaryRows}
+                      reorderable={reorderable}
+                      selectable={selectable}
+                      startRowIndex={firstRowIndex + pageRows.length}
+                    />
+                  ) : null}
                 </div>
                 <div className="fa-dt-progress" aria-hidden />
                 {liveRows.pending > 0 ? (

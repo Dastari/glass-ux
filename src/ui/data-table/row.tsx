@@ -16,6 +16,7 @@ import {
 import { IconChevronDown, IconChevronUp } from "../../icons/generated/icons.js";
 import { Button } from "../button/index.js";
 import { TabStopContext } from "../../lib/tab-stop.js";
+import { computeGroupStartIds } from "./column-groups.js";
 import { SelectCheckbox } from "./checkbox.js";
 import { metaOf } from "./columns.js";
 import { TextCell } from "./cells/text.js";
@@ -35,6 +36,10 @@ export interface ColumnInfo {
   pinned: boolean;
   /** The last pinned column: draws the scroll-edge line while scrolled sideways. */
   edge: boolean;
+  /** Begins a new visual column group and draws a subtle start divider (#61). */
+  groupStart?: boolean;
+  /** Resolved header rotation angle in degrees in `[-90, 90]` (non-zero), or undefined when horizontal. */
+  rotate?: number;
   style: CSSProperties;
 }
 
@@ -317,6 +322,7 @@ function DataRowView<T extends RowData>({
             data-wrap={column.meta.truncate === "wrap" ? "" : undefined}
             data-pinned={column.pinned ? "" : undefined}
             data-edge={column.edge ? "" : undefined}
+            data-group-start={column.groupStart ? "" : undefined}
             data-expander={column.id === expanderColumn ? "" : undefined}
             data-media={column.meta.mediaRatio ? "" : undefined}
             style={column.meta.mediaRatio ? { ...column.style, "--_media-ratio": column.meta.mediaRatio } as CSSProperties : column.style}
@@ -429,7 +435,7 @@ export function columnInfos(
   pinned: ReadonlySet<string>,
 ): ColumnInfo[] {
   const lastPinned = ids.findLast((id) => pinned.has(id));
-  return ids.flatMap((id) => {
+  const list: ColumnInfo[] = ids.flatMap((id) => {
     const info = metas.get(id);
     if (!info) return [];
     const isPinned = pinned.has(id);
@@ -444,4 +450,11 @@ export function columnInfos(
       },
     ];
   });
+  const groupStarts = computeGroupStartIds(list);
+  if (groupStarts.size > 0) {
+    for (const item of list) {
+      if (groupStarts.has(item.id)) item.groupStart = true;
+    }
+  }
+  return list;
 }

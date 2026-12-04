@@ -54,7 +54,13 @@ import {
   useWindows,
 } from "./react.js";
 import type { WindowManager } from "./store.js";
-import { PRIMARY_WINDOW_ID, type WindowEntry } from "./types.js";
+import {
+  PRIMARY_WINDOW_ID,
+  isDockPosition,
+  type DockCoordinates,
+  type DockPosition,
+  type WindowEntry,
+} from "./types.js";
 import { WindowFrame } from "./window-frame.js";
 import { remPx } from "../lib/rem.js";
 
@@ -70,6 +76,9 @@ export const WORKSPACE_SHORTCUT_IDS = {
   snapRight: "window.snapRight",
   maximise: "window.maximise",
   restoreOrMinimise: "window.restoreOrMinimise",
+  tile: "window.tile",
+  nextWindow: "window.next",
+  previousWindow: "window.previous",
 } as const;
 
 /** Command ids for `Workspace`'s keyboard window actions, used when customising `shortcuts`. */
@@ -78,6 +87,9 @@ export type WorkspaceShortcutIds = {
   readonly snapRight: string;
   readonly maximise: string;
   readonly restoreOrMinimise: string;
+  readonly tile: string;
+  readonly nextWindow: string;
+  readonly previousWindow: string;
 };
 
 export interface WorkspaceProps {
@@ -87,6 +99,23 @@ export interface WorkspaceProps {
   primaryLabel: string;
   /** Show the dock of open windows (default true). */
   dock?: boolean;
+  /** Controlled dock placement (`"bottom"`, `"top"`, `"left"`, `"right"`, or `"floating"`). */
+  dockPosition?: DockPosition;
+  /** Initial dock placement when uncontrolled (default `"bottom"`). */
+  defaultDockPosition?: DockPosition;
+  /** Called when the person repositions the dock (via drag handle or dock menu). */
+  onDockPositionChange?: (position: DockPosition) => void;
+  /**
+   * Keep the dock track space reserved even while no windows are open (default `false`), so
+   * opening the first window or closing the last never shifts the primary workspace.
+   */
+  dockReserveSpace?: boolean;
+  /**
+   * Maximum tiled columns (including the primary view when `reservePrimary` is true). When
+   * omitted, the viewport and stage width choose 1, 2 or 3 columns; pass `3` to allow three
+   * columns whenever the stage is wide enough.
+   */
+  maxColumns?: 1 | 2 | 3;
   /**
    * Keep a column for the primary view beside tiled windows (default true). When false, tiled
    * windows fill the stage and the primary view shows only while none is tiled: for a page
@@ -200,6 +229,43 @@ function columnVars(
   };
 }
 
+interface DockPrefs {
+  position?: DockPosition;
+  floatingPosition?: DockCoordinates;
+}
+
+function readDockPrefs(key: string): DockPrefs | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const record = parsed as Record<string, unknown>;
+    const position = isDockPosition(record.position) ? record.position : undefined;
+    const fp = record.floatingPosition as Record<string, unknown> | undefined;
+    const floatingPosition =
+      fp &&
+      typeof fp === "object" &&
+      typeof fp.x === "number" &&
+      Number.isFinite(fp.x) &&
+      typeof fp.y === "number" &&
+      Number.isFinite(fp.y)
+        ? { x: fp.x, y: fp.y }
+        : undefined;
+    return { position, floatingPosition };
+  } catch {
+    return null;
+  }
+}
+
+function writeDockPrefs(key: string, prefs: DockPrefs) {
+  try {
+    localStorage.setItem(key, JSON.stringify(prefs));
+  } catch {
+    // Storage full or unavailable.
+  }
+}
+
 /**
  * The windowed workspace: the routed `primary` view plus every open window from the
  * enclosing `WindowManagerProvider`, tiled, floating or maximised, with the dock. On phones
@@ -210,6 +276,11 @@ export function Workspace({
   primary,
   primaryLabel,
   dock = true,
+  dockPosition: controlledDockPosition,
+  defaultDockPosition = "bottom",
+  onDockPositionChange,
+  dockReserveSpace = false,
+  maxColumns: maxColumnsProp,
   reservePrimary = true,
   tileOrder,
   scopes,
@@ -238,6 +309,69 @@ export function Workspace({
   const drag = useMemo(() => createDragStore(), []);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [uncontrolledDockPosition, setUncontrolledDockPosition] =
+    useState<DockPosition>(defaultDockPosition);
+  const [floatingDockPosition, setFloatingDockPosition] =
+    useState<DockCoordinates | null>(null);
+
+  const dockStorageKey = manager.options.storageKey
+    ? `${manager.options.storageKey}:dock`
+    : null;
+  const dockReadOnly = Boolean(manager.options.readOnly);
+
+  useEffect(() => {
+    if (!dockStorageKey) return;
+    const saved = readDockPrefs(dockStorageKey);
+    if (!saved) return;
+    if (saved.position && controlledDockPosition === undefined) {
+      setUncontrolledDockPosition(saved.position);
+    }
+    if (saved.floatingPosition) {
+      setFloatingDockPosition(saved.floatingPosition);
+    }
+  }, [dockStorageKey, controlledDockPosition]);
+
+  const activeDockPosition: DockPosition = sheet
+    ? "bottom"
+    : (controlledDockPosition ?? uncontrolledDockPosition);
+  const canRepositionDock =
+    !sheet &&
+    (controlledDockPosition === undefined || Boolean(onDockPositionChange));
+
+  const handleDockPositionChange = useCallback(
+    (next: DockPosition) => {
+      if (controlledDockPosition === undefined) {
+        setUncontrolledDockPosition(next);
+      }
+      if (dockStorageKey && !dockReadOnly) {
+        writeDockPrefs(dockStorageKey, {
+          position: next,
+          floatingPosition: floatingDockPosition ?? undefined,
+        });
+      }
+      onDockPositionChange?.(next);
+    },
+    [
+      controlledDockPosition,
+      dockStorageKey,
+      dockReadOnly,
+      floatingDockPosition,
+      onDockPositionChange,
+    ],
+  );
+
+  const handleFloatingDockPositionChange = useCallback(
+    (next: DockCoordinates) => {
+      setFloatingDockPosition(next);
+      if (dockStorageKey && !dockReadOnly) {
+        writeDockPrefs(dockStorageKey, {
+          position: activeDockPosition,
+          floatingPosition: next,
+        });
+      }
+    },
+    [dockStorageKey, dockReadOnly, activeDockPosition],
+  );
 
   useEffect(
     () => manager.setWorkspaceSize(size.width, size.height),
@@ -265,6 +399,7 @@ export function Workspace({
           size.width,
           MIN_COLUMN_REM * metrics.rem,
           metrics.gap,
+          maxColumnsProp,
         );
   // Phones keep the primary view and its sheet navigation as they are.
   const reserve = reservePrimary || sheet;
@@ -330,12 +465,25 @@ export function Workspace({
   const primaryVars =
     columns >= 2 && reserve ? columnVars(0, columns, 0, 1) : fracVars(FULL);
 
+  const dockElement = dock ? (
+    <Dock
+      onOpenSwitcher={sheet ? () => setSwitcherOpen(true) : undefined}
+      position={activeDockPosition}
+      onPositionChange={canRepositionDock ? handleDockPositionChange : undefined}
+      reserveSpace={!sheet && dockReserveSpace}
+      floatingPosition={floatingDockPosition}
+      onFloatingPositionChange={handleFloatingDockPositionChange}
+      stageRef={stageRef}
+    />
+  ) : null;
+
   return (
     <WindowScopeProvider value={scopes}>
       <WorkspaceLinkContext.Provider value={link}>
         <div
           className={cx("fa-wm-workspace", className)}
           data-sheet={sheet ? "" : undefined}
+          data-dock-position={dock ? activeDockPosition : undefined}
         >
           <div
             ref={attachStage}
@@ -393,12 +541,9 @@ export function Workspace({
             ))}
 
             {sheet ? null : <SnapOverlay drag={drag} />}
+            {activeDockPosition === "floating" ? dockElement : null}
           </div>
-          {dock ? (
-            <Dock
-              onOpenSwitcher={sheet ? () => setSwitcherOpen(true) : undefined}
-            />
-          ) : null}
+          {activeDockPosition !== "floating" ? dockElement : null}
           {sheet ? (
             <WindowSwitcher
               open={switcherOpen}
@@ -753,6 +898,10 @@ function useWindowShortcuts(
   const maximiseId = ids?.maximise ?? WORKSPACE_SHORTCUT_IDS.maximise;
   const restoreId =
     ids?.restoreOrMinimise ?? WORKSPACE_SHORTCUT_IDS.restoreOrMinimise;
+  const tileId = ids?.tile ?? WORKSPACE_SHORTCUT_IDS.tile;
+  const nextWindowId = ids?.nextWindow ?? WORKSPACE_SHORTCUT_IDS.nextWindow;
+  const previousWindowId =
+    ids?.previousWindow ?? WORKSPACE_SHORTCUT_IDS.previousWindow;
 
   useEffect(() => {
     if (!enabled || !keymap) return;
@@ -762,6 +911,8 @@ function useWindowShortcuts(
       return entry && !entry.poppedOut ? entry : undefined;
     };
     const canRun = () => Boolean(focused());
+    const hasVisibleWindows = () =>
+      manager.getState().windows.some((entry) => !entry.minimised && !entry.poppedOut);
     const sideFor = (fallback: "left" | "right", event: KeyboardEvent) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return fallback;
       const target =
@@ -817,6 +968,38 @@ function useWindowShortcuts(
           if (entry) restoreOrMinimiseFocused(manager, entry);
         },
       },
+      {
+        id: tileId,
+        label: messages.tileBesideThePage,
+        group: messages.windows,
+        keys: "ctrl+alt+t",
+        textEntry: "inputs",
+        when: canRun,
+        run: () => {
+          const entry = focused();
+          if (!entry) return;
+          if (entry.layout === "tiled") manager.float(entry.id);
+          else manager.tile(entry.id);
+        },
+      },
+      {
+        id: nextWindowId,
+        label: messages.nextWindow,
+        group: messages.windows,
+        keys: "ctrl+alt+]",
+        textEntry: "inputs",
+        when: hasVisibleWindows,
+        run: () => manager.cycleFocus(1),
+      },
+      {
+        id: previousWindowId,
+        label: messages.previousWindow,
+        group: messages.windows,
+        keys: "ctrl+alt+[",
+        textEntry: "inputs",
+        when: hasVisibleWindows,
+        run: () => manager.cycleFocus(-1),
+      },
     ];
     return keymap.register(commands);
   }, [
@@ -827,11 +1010,17 @@ function useWindowShortcuts(
     snapRightId,
     maximiseId,
     restoreId,
+    tileId,
+    nextWindowId,
+    previousWindowId,
     messages.windows,
     messages.snapLeftHalf,
     messages.snapRightHalf,
     messages.maximiseWindow,
     messages.restore,
+    messages.tileBesideThePage,
+    messages.nextWindow,
+    messages.previousWindow,
   ]);
 
   useEffect(() => {
@@ -841,17 +1030,33 @@ function useWindowShortcuts(
       if (!event.ctrlKey || !event.altKey || event.metaKey || event.shiftKey)
         return;
       if (
-        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
+        (event.target as Element | null)?.closest?.("[data-keyboard-capture]")
       )
         return;
+      const lower = event.key.toLowerCase();
+      if (lower === "]" || lower === "[") {
+        const hasVisible = manager
+          .getState()
+          .windows.some((entry) => !entry.minimised && !entry.poppedOut);
+        if (!hasVisible) return;
+        event.preventDefault();
+        manager.cycleFocus(lower === "]" ? 1 : -1);
+        return;
+      }
       if (
-        (event.target as Element | null)?.closest?.("[data-keyboard-capture]")
+        lower !== "t" &&
+        !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
       )
         return;
       const id = manager.getState().focusedId;
       const entry = id ? manager.get(id) : undefined;
       if (!entry || entry.poppedOut) return;
       event.preventDefault();
+      if (lower === "t") {
+        if (entry.layout === "tiled") manager.float(entry.id);
+        else manager.tile(entry.id);
+        return;
+      }
       const target =
         event.target instanceof Element ? event.target : document.documentElement;
       switch (readingKey(event.key, target)) {

@@ -45,6 +45,8 @@
     --_hairline: color-mix(in oklab, var(--line) 70%, transparent);
     /* Opaque base for cells that stick over scrolled content (pinned columns). */
     --_sticky-base: var(--surface-2);
+    /* Reading-direction sign for rotated headers (1 in LTR, -1 in RTL). */
+    --_th-dir: 1;
 
     position: relative;
     display: flex;
@@ -225,12 +227,158 @@
     outline: var(--focus-ring-width) solid var(--accent-ring);
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
+  .fa-dt[data-column-groups] {
+    --_group-head-h: var(--control-h-sm);
+  }
+  .fa-dt[data-column-groups][data-density="compact"] {
+    --_group-head-h: var(--control-h-xs);
+  }
+  .fa-dt[data-column-groups] .fa-dt-frame::before {
+    inset-block-start: calc(var(--_head-h) + var(--_group-head-h) + var(--space-1));
+  }
+  .fa-dt[data-column-groups] .fa-dt-progress {
+    inset-block-start: calc(var(--_head-h) + var(--_group-head-h) - var(--border-width-strong));
+  }
+
+  /* Column group header band (#61). */
+  .fa-dt-group-head-row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    inline-size: 100%;
+    min-inline-size: var(--fa-dt-min-w);
+    block-size: var(--_group-head-h, var(--control-h-sm));
+    box-shadow: inset 0 calc(var(--border-width) * -1) 0 var(--line);
+  }
+  .fa-dt-group-th {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--_cell-px);
+    color: var(--fg-muted);
+    font-size: var(--type-overline-size);
+    line-height: var(--type-overline-line);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--type-overline-tracking);
+    text-transform: uppercase;
+  }
+  .fa-dt-group-th-empty {
+    padding-inline: 0;
+  }
+  .fa-dt-group-th-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+  /* Subtle vertical divider between adjacent column groups across header, body and summary (#61). */
+  .fa-dt-th[data-group-start],
+  .fa-dt-cell[data-group-start] {
+    border-inline-start: var(--border-width) solid var(--line);
+  }
+  .fa-dt-group-th[data-group-start] {
+    border-inline-start: var(--border-width) solid var(--line-strong);
+  }
+
+  /* Header icon & custom header action (#63). */
   .fa-dt-th-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .fa-dt-th-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-muted);
+  }
+  .fa-dt-th-icon > svg {
+    inline-size: var(--icon-xs);
+    block-size: var(--icon-xs);
+  }
+  .fa-dt-th-button[data-header-action] {
+    cursor: pointer;
+  }
+  .fa-dt-th-button[data-header-action]:hover .fa-dt-th-icon {
+    color: var(--fg);
+  }
+
+  /* Grouped column toggles in the Columns menu (#61). */
+  .fa-dt-menu-group-block {
+    display: flex;
+    flex-direction: column;
+  }
+  .fa-dt-menu-group-toggle {
+    font-weight: var(--weight-medium);
+  }
+  .fa-dt-menu-group-toggle[data-indeterminate] .fa-menu-check > svg {
+    display: none;
+  }
+  .fa-dt-menu-group-toggle[data-indeterminate] .fa-menu-indicator::after {
+    display: block;
+    inline-size: var(--space-2-5);
+    block-size: var(--border-width-strong);
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    content: "";
+  }
+  .fa-dt-menu-group-item {
+    padding-inline-start: var(--space-6);
+  }
+
+  /* Sticky summary / footer rows (#62). */
+  .fa-dt-summary {
+    flex: none;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    margin-block-start: var(--space-1);
+    border-radius: var(--radius-control);
+  }
+  .fa-dt[data-height="auto"] .fa-dt-summary {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--z-sticky);
+  }
+  .fa-dt[data-scrolled-bottom] .fa-dt-summary {
+    box-shadow: inset 0 var(--border-width) 0 var(--line);
+  }
+  .fa-dt-summary-row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    inline-size: 100%;
+    min-inline-size: var(--fa-dt-min-w);
+    min-block-size: var(--_row-h);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  .fa-dt-summary-row + .fa-dt-summary-row {
+    box-shadow: inset 0 var(--border-width) 0 var(--line);
+  }
+  .fa-dt-summary-cell[role="rowheader"] {
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+  }
+  .fa-dt[data-scrolled-left]
+    .fa-dt-summary
+    :is(.fa-dt-cell[data-pinned], .fa-dt-select, .fa-dt-grip) {
+    background:
+      linear-gradient(var(--glass-fill-inset), var(--glass-fill-inset)),
+      var(--_sticky-base);
+  }
+  .fa-dt[data-scrolled-left] .fa-dt-summary .fa-dt-cell[data-edge] {
+    box-shadow: var(--border-width) 0 0 var(--line-strong);
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-group-head-row,
+  .fa-dt[data-rotated-headers] .fa-dt-summary-row {
+    padding-inline-start: var(--_head-overhang-start, 0px);
+  }
+
   /* The glyph takes room only when the column is sorted; hover shows the menu instead. */
   .fa-dt-sort-glyph {
     display: none;
@@ -293,6 +441,110 @@
       transparent var(--control-h-sm),
       black calc(var(--control-h-sm) + var(--space-4))
     );
+  }
+
+  /* ── Rotated column headers (#60) ──────────────────────────────────────────── */
+  .fa-dt:dir(rtl),
+  [dir="rtl"] .fa-dt {
+    --_th-dir: -1;
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-trail {
+    inline-size: max(var(--fa-dt-trail-w), var(--_head-overhang-end, 0px));
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-head-row,
+  .fa-dt[data-rotated-headers] .fa-dt-row {
+    padding-inline-start: var(--_head-overhang-start, 0px);
+  }
+  /* Horizontal siblings, checkboxes and trailing tools sit on the rotated headers' baseline. */
+  .fa-dt[data-rotated-headers] .fa-dt-th:not([data-rotated]) {
+    align-items: flex-end;
+  }
+  .fa-dt[data-rotated-headers]
+    .fa-dt-th:not([data-rotated])
+    > :is(.fa-dt-th-button, .fa-dt-column-grip) {
+    block-size: var(--_head-base);
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-th:not([data-rotated]) > .fa-dt-th-menu {
+    inset-block-start: auto;
+    inset-block-end: calc(var(--_head-base) / 2);
+    translate: 0 50%;
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-th.fa-dt-trail {
+    align-items: flex-end;
+    padding-block-end: calc((var(--_head-base) - var(--control-h-sm)) / 2);
+  }
+  .fa-dt[data-rotated-headers] .fa-dt-th.fa-dt-select,
+  .fa-dt[data-rotated-headers] .fa-dt-th.fa-dt-grip {
+    align-items: flex-end;
+    padding-block-end: calc((var(--_head-base) - var(--check-size)) / 2);
+  }
+
+  .fa-dt-th[data-rotated] {
+    align-items: stretch;
+    overflow: visible;
+  }
+  .fa-dt-th[data-rotated] > .fa-dt-th-button {
+    position: relative;
+    padding: 0;
+    overflow: visible;
+  }
+  /* Keep rotated labels unmasked on hover/focus so narrow headers stay fully legible. */
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within, :has([data-popup-open]))
+    .fa-dt-th-button {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .fa-dt-th[data-rotated]:is(:hover, :focus-within) > .fa-dt-th-button {
+    background-color: var(--fill-hover);
+    color: var(--fg);
+  }
+  .fa-dt-th-rot {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-inline-size: var(--_th-max-len);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(var(--_th-shift, 0%))
+      rotate(calc(var(--_th-angle, -45deg) * var(--_th-dir, 1)));
+  }
+  .fa-dt-th[data-rotated="start"] .fa-dt-th-rot {
+    inset-inline-start: 50%;
+    transform-origin: 0% 50%;
+  }
+  .fa-dt-th[data-rotated="end"] .fa-dt-th-rot {
+    inset-inline-end: 50%;
+    transform-origin: 100% 50%;
+  }
+  .fa-dt:dir(rtl) .fa-dt-th[data-rotated="start"] .fa-dt-th-rot,
+  [dir="rtl"] .fa-dt .fa-dt-th[data-rotated="start"] .fa-dt-th-rot {
+    transform-origin: 100% 50%;
+  }
+  .fa-dt:dir(rtl) .fa-dt-th[data-rotated="end"] .fa-dt-th-rot,
+  [dir="rtl"] .fa-dt .fa-dt-th[data-rotated="end"] .fa-dt-th-rot {
+    transform-origin: 0% 50%;
+  }
+  /* Keep sort and filter indicators upright regardless of header slant. */
+  .fa-dt-th[data-rotated]
+    :is(.fa-dt-sort-glyph, .fa-dt-filter-glyph, .fa-dt-sort-index) {
+    transform: rotate(calc(var(--_th-angle, -45deg) * var(--_th-dir, 1) * -1));
+  }
+  /* Narrow rotated columns float grip & menu at the top edge on hover/focus so the label stays centered. */
+  .fa-dt-th[data-rotated] > .fa-dt-column-grip {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-start: var(--space-1);
+    z-index: 1;
+  }
+  .fa-dt-th[data-rotated] > .fa-dt-th-menu {
+    inset-block-start: var(--space-1);
+    inset-inline-start: 50%;
+    inset-inline-end: auto;
+    z-index: 1;
+    translate: calc(-50% * var(--_th-dir, 1)) 0;
   }
 
   /* Resize handle: a wide hit area on the column edge with a hairline that wakes on hover. */

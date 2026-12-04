@@ -15,8 +15,10 @@ import { windowsMessages } from "./messages.js"
 import { useRef, type ComponentProps, type ReactNode, type Ref } from "react";
 import {
   IconClose,
+  IconColumns,
   IconFullscreen,
   IconFullscreenExit,
+  IconLayers,
   IconMaximise,
   IconMinimise,
   IconPopIn,
@@ -257,6 +259,10 @@ export interface WindowControlsProps {
   title: string;
   /** Whether the window fills its available workspace. */
   maximised?: boolean;
+  /** Whether the window is tiled into a column beside the primary view. */
+  tiled?: boolean;
+  /** Called when the person toggles between tiling beside the page and floating freely. Shown only when supplied and not `compact`. */
+  onToggleTile?: () => void;
   /** Called when the person presses Pop out. The button is shown only when this is supplied and not `compact`. */
   onPopOut?: () => void;
   /** Whether the window is in full screen: the control reads "Exit full screen". */
@@ -281,6 +287,8 @@ export interface WindowControlsProps {
 function Controls({
   title,
   maximised = false,
+  tiled = false,
+  onToggleTile,
   onPopOut,
   fullscreen = false,
   onToggleFullscreen,
@@ -329,6 +337,14 @@ function Controls({
             fullscreen ? <IconFullscreenExit /> : <IconFullscreen />,
             onToggleFullscreen,
             "fullscreen",
+          )
+        : null}
+      {onToggleTile && !compact
+        ? control(
+            tiled ? messages.floatWindow : messages.tileBesideThePage,
+            tiled ? <IconLayers /> : <IconColumns />,
+            onToggleTile,
+            "tile",
           )
         : null}
       {onMinimise

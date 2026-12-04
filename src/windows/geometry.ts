@@ -127,10 +127,43 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 /** The most columns (primary included) the workspace may tile into. */
-export function maxTileColumns(viewportWidth: number, workspaceWidth: number, minColumn: number, gap: number) {
-  const byViewport = viewportWidth >= 2560 ? 3 : viewportWidth >= 1024 ? 2 : 1
+export function maxTileColumns(
+  viewportWidth: number,
+  workspaceWidth: number,
+  minColumn: number,
+  gap: number,
+  maxColumns?: 1 | 2 | 3
+) {
+  const byLimit = maxColumns ?? (viewportWidth >= 2560 ? 3 : viewportWidth >= 1024 ? 2 : 1)
   const byWorkspace = Math.max(1, Math.floor((workspaceWidth + gap) / (minColumn + gap)))
-  return Math.min(byViewport, byWorkspace)
+  return Math.min(byLimit, byWorkspace)
+}
+
+/** Edge target when dragging the dock near a stage boundary. */
+export type DockEdge = "bottom" | "top" | "left" | "right"
+
+/**
+ * Determine whether a pointer coordinate (in stage pixels) is close enough to an edge to dock
+ * the workspace dock there. Returns `null` when inside the stage (keep floating).
+ */
+export function dockEdgeTarget(
+  pointerX: number,
+  pointerY: number,
+  width: number,
+  height: number,
+  threshold: number
+): DockEdge | null {
+  if (width <= 0 || height <= 0) return null
+  const distLeft = pointerX
+  const distRight = width - pointerX
+  const distTop = pointerY
+  const distBottom = height - pointerY
+  const min = Math.min(distLeft, distRight, distTop, distBottom)
+  if (min > threshold) return null
+  if (min === distTop) return "top"
+  if (min === distBottom) return "bottom"
+  if (min === distLeft) return "left"
+  return "right"
 }
 
 export interface TileSlot {

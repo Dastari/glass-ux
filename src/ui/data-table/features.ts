@@ -10,8 +10,14 @@ import {
   rowSortingFeature,
   tableFeatures,
 } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+import type {
+  DataTableFooterContext,
+  DataTableHeaderContext,
+} from "./column-groups.js";
 import type { DataTableColumnEdit } from "./edit-types.js";
 import type { FilterSpec } from "./filters/types.js";
+import type { HeaderRotateSetting } from "./header-rotate.js";
 
 /**
  * How a column behaves in the card list below the table's minimum width. `media` draws the
@@ -79,6 +85,20 @@ export interface DataColumnMeta {
   filter: FilterSpec | null;
   /** Why the column has no filter (`filter: { none: "…" }`). */
   noFilter?: string;
+  /** Per-column header rotation (`true` = -45°, `false`/0 = horizontal, or degrees in `[-90, 90]`). */
+  headerRotate?: HeaderRotateSetting;
+  /** Column group id for grouped header bands, vertical dividers and group toggles in the Columns menu (#61). */
+  group?: string;
+  /** Compact decorative icon rendered beside the column header label (#63). */
+  headerIcon?: ReactNode;
+  /** Extra tooltip text explaining the column header (#63). */
+  headerDescription?: string;
+  /** Custom column header label renderer; plain `header` stays the canonical accessible name (#63). */
+  renderHeader?: (context: DataTableHeaderContext) => ReactNode;
+  /** Click/activation callback for non-sortable column headers (#63). */
+  onHeaderClick?: (context: DataTableHeaderContext) => void;
+  /** Host-supplied single-row summary cell for this column (#62). */
+  footer?: ReactNode | ((context: DataTableFooterContext) => ReactNode);
 }
 
 /**

@@ -10,6 +10,7 @@ import {
 import { DemoScope } from "glass-ux/gallery/demo-scope";
 import { ContainerLab, SectionPage, Specimen } from "glass-ux/gallery/kit";
 import {
+  IconCheck,
   IconFileDocument,
   IconGrid,
   IconList,
@@ -17,6 +18,7 @@ import {
   IconOrganisation,
   IconRefresh,
   IconServer,
+  IconShield,
   IconSoftware,
   IconTrash,
   IconWindows,
@@ -41,8 +43,11 @@ import {
   shownFor,
   useTableUrlState,
   type DataTableCard,
+  type DataTableColumnGroup,
   type DataTableDensity,
+  type DataTableFooterRow,
   type DataTableGroup,
+  type DataTableHeaderRotate,
   type DataTableRowMove,
   type DataTableSearch,
   type DataTableState,
@@ -1091,6 +1096,422 @@ const softwareColumns = softwareCol.columns([
   }),
 ]);
 
+interface MatrixPerson {
+  id: string;
+  name: string;
+  team: "operations" | "engineering" | "field" | "finance";
+  teamLabel: string;
+  skills: Readonly<Record<string, boolean>>;
+}
+
+const MATRIX_COLUMN_GROUPS: readonly DataTableColumnGroup[] = [
+  { id: "safety", label: "Safety & Licences" },
+  { id: "operations", label: "Finance & Operations" },
+  { id: "delivery", label: "Site & Delivery" },
+];
+const MATRIX_SKILLS = [
+  { id: "whiteCard", label: "White card", group: "safety", cardBacked: true },
+  { id: "firstAid", label: "First aid", group: "safety", cardBacked: true },
+  { id: "workingAtHeights", label: "Working at heights", group: "safety", cardBacked: true },
+  { id: "forklift", label: "Forklift license", group: "safety", cardBacked: true },
+  { id: "ewp", label: "EWP license", group: "safety", cardBacked: true },
+  { id: "cpr", label: "CPR (Annual)", group: "safety", cardBacked: true },
+  { id: "confinedSpace", label: "Confined space", group: "safety", cardBacked: false },
+  { id: "cadDrafting", label: "CAD drafting", group: "operations", cardBacked: false },
+  { id: "costEstimating", label: "Cost estimating", group: "operations", cardBacked: false },
+  { id: "internalAudit", label: "Internal audit", group: "operations", cardBacked: false },
+  { id: "invoicing", label: "Invoicing", group: "operations", cardBacked: false },
+  { id: "payroll", label: "Payroll", group: "operations", cardBacked: false },
+  { id: "purchasing", label: "Purchasing", group: "operations", cardBacked: false },
+  { id: "materialLogistics", label: "Material logistics", group: "operations", cardBacked: false },
+  { id: "commercialBuild", label: "Commercial build", group: "delivery", cardBacked: false },
+  { id: "residentialBuild", label: "Residential build", group: "delivery", cardBacked: false },
+  { id: "sitePermits", label: "Site permits", group: "delivery", cardBacked: false },
+  { id: "safetyInduction", label: "Safety induction", group: "delivery", cardBacked: false },
+] as const;
+const MATRIX_GROUPS: readonly DataTableGroup[] = [
+  { id: "operations", label: "Operations", count: 4 },
+  { id: "engineering", label: "Engineering", count: 3 },
+  { id: "field", label: "Field Service", count: 3 },
+  { id: "finance", label: "Finance", count: 2 },
+];
+const MATRIX_PEOPLE: readonly MatrixPerson[] = [
+  {
+    id: "m1",
+    name: "Avery Chen",
+    team: "operations",
+    teamLabel: "Operations",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      workingAtHeights: true,
+      forklift: true,
+      ewp: true,
+      cpr: true,
+      costEstimating: true,
+      internalAudit: true,
+      purchasing: true,
+      commercialBuild: true,
+      residentialBuild: true,
+      sitePermits: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m2",
+    name: "Priya Nair",
+    team: "operations",
+    teamLabel: "Operations",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      cpr: true,
+      costEstimating: true,
+      internalAudit: true,
+      invoicing: true,
+      purchasing: true,
+      materialLogistics: true,
+      commercialBuild: true,
+      sitePermits: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m3",
+    name: "Samir Patel",
+    team: "operations",
+    teamLabel: "Operations",
+    skills: {
+      whiteCard: true,
+      forklift: true,
+      ewp: true,
+      costEstimating: true,
+      purchasing: true,
+      materialLogistics: true,
+      residentialBuild: true,
+      sitePermits: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m4",
+    name: "Nora Lindqvist",
+    team: "operations",
+    teamLabel: "Operations",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      cpr: true,
+      internalAudit: true,
+      commercialBuild: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m5",
+    name: "Theo Vance",
+    team: "engineering",
+    teamLabel: "Engineering",
+    skills: {
+      whiteCard: true,
+      workingAtHeights: true,
+      confinedSpace: true,
+      cadDrafting: true,
+      costEstimating: true,
+      commercialBuild: true,
+      residentialBuild: true,
+      sitePermits: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m6",
+    name: "Maya Okafor",
+    team: "engineering",
+    teamLabel: "Engineering",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      cadDrafting: true,
+      costEstimating: true,
+      internalAudit: true,
+      commercialBuild: true,
+      sitePermits: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m7",
+    name: "Liam Brooks",
+    team: "engineering",
+    teamLabel: "Engineering",
+    skills: {
+      whiteCard: true,
+      cadDrafting: true,
+      materialLogistics: true,
+      residentialBuild: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m8",
+    name: "Hannah Cho",
+    team: "field",
+    teamLabel: "Field Service",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      workingAtHeights: true,
+      forklift: true,
+      ewp: true,
+      cpr: true,
+      confinedSpace: true,
+      materialLogistics: true,
+      residentialBuild: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m9",
+    name: "David Morales",
+    team: "field",
+    teamLabel: "Field Service",
+    skills: {
+      whiteCard: true,
+      firstAid: true,
+      workingAtHeights: true,
+      forklift: true,
+      ewp: true,
+      cpr: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m10",
+    name: "Chloe Bennett",
+    team: "field",
+    teamLabel: "Field Service",
+    skills: {
+      whiteCard: true,
+      workingAtHeights: true,
+      forklift: true,
+      confinedSpace: true,
+      materialLogistics: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m11",
+    name: "Owen Gallagher",
+    team: "finance",
+    teamLabel: "Finance",
+    skills: {
+      whiteCard: true,
+      costEstimating: true,
+      internalAudit: true,
+      invoicing: true,
+      payroll: true,
+      purchasing: true,
+      safetyInduction: true,
+    },
+  },
+  {
+    id: "m12",
+    name: "Zara Al-Mansoor",
+    team: "finance",
+    teamLabel: "Finance",
+    skills: {
+      whiteCard: true,
+      internalAudit: true,
+      invoicing: true,
+      payroll: true,
+      purchasing: true,
+      safetyInduction: true,
+    },
+  },
+];
+const matrixCol = createDataTableColumns<MatrixPerson>();
+const ANGLE_OPTIONS: SegmentedOption<string>[] = [
+  { value: "0", label: "0°" },
+  { value: "-35", label: "-35°" },
+  { value: "-45", label: "-45°" },
+  { value: "-60", label: "-60°" },
+  { value: "-90", label: "-90°" },
+  { value: "45", label: "+45°" },
+];
+const ROTATE_MODE_OPTIONS: SegmentedOption<"rule" | "column">[] = [
+  { value: "rule", label: "Rule (width ≤ 4rem)" },
+  { value: "column", label: "Per-column" },
+];
+const MATRIX_SEARCH: DataTableSearch<MatrixPerson> = {
+  fields: [
+    { field: "Name", value: (person) => person.name },
+    { field: "Team", value: (person) => person.teamLabel },
+  ],
+  placeholder: "Search people",
+};
+
+function RotatedMatrixDemo() {
+  const [angleValue, setAngleValue] = useState("-45");
+  const [rotateMode, setRotateMode] = useState<"rule" | "column">("rule");
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [state, setState] = useState<DataTableState>({
+    sorting: [],
+    filters: [],
+    search: "",
+    pagination: { pageIndex: 0, pageSize: 25 },
+    selection: {},
+  });
+  const angle = Number(angleValue);
+  const columns = useMemo(
+    () =>
+      matrixCol.columns([
+        matrixCol.accessor("name", {
+          header: "Name",
+          pin: true,
+          width: 12,
+          minWidth: 9,
+          sortable: true,
+          cardRole: "title",
+        }),
+        matrixCol.accessor("teamLabel", {
+          header: "Team",
+          pin: true,
+          width: 8.5,
+          minWidth: 7,
+          cardRole: "subtitle",
+        }),
+        ...MATRIX_SKILLS.map((skill, index) =>
+          matrixCol.accessor((person) => Boolean(person.skills[skill.id]), {
+            id: `skill_${skill.id}`,
+            header: skill.label,
+            group: skill.group,
+            width: 3,
+            minWidth: 2.75,
+            maxWidth: 4.5,
+            align: "center",
+            grow: false,
+            priority: index < 10 ? 2 : index < 14 ? 3 : 4,
+            sortable: index === 0,
+            ...(skill.cardBacked
+              ? {
+                  headerIcon: <IconShield />,
+                  headerDescription: "Requires a current licence card",
+                }
+              : {}),
+            ...(index > 0
+              ? {
+                  onHeaderClick: (col) => setSelectedSkill(col.header),
+                }
+              : {}),
+            ...(rotateMode === "column"
+              ? {
+                  // Per-column example: keep "Site permits" horizontal to show mixing.
+                  headerRotate: skill.id === "sitePermits" ? false : angle,
+                }
+              : {}),
+            cell: ({ row }) =>
+              row.original.skills[skill.id] ? (
+                <Badge
+                  tone="success"
+                  size="sm"
+                  aria-label={`${skill.label}: certified`}
+                  style={{ paddingInline: "var(--space-1)" }}
+                >
+                  <IconCheck />
+                </Badge>
+              ) : (
+                <span aria-hidden style={{ color: "var(--fg-subtle)" }}>
+                  ·
+                </span>
+              ),
+          }),
+        ),
+      ]),
+    [rotateMode, angle],
+  );
+  const headerRotate: DataTableHeaderRotate | undefined =
+    rotateMode === "rule" && angle !== 0 ? { angle, maxWidth: 4, maxHeight: 9.5 } : undefined;
+  const filteredRows = useMemo(() => {
+    let list = state.search
+      ? searchRows(MATRIX_PEOPLE, state.search, MATRIX_SEARCH, columns)
+      : [...MATRIX_PEOPLE];
+    const sort = state.sorting[0];
+    if (sort) {
+      const dir = sort.desc ? -1 : 1;
+      list = list.toSorted((a, b) => {
+        if (sort.id === "name") return a.name.localeCompare(b.name) * dir;
+        if (sort.id === "skill_whiteCard") {
+          return (Number(Boolean(a.skills.whiteCard)) - Number(Boolean(b.skills.whiteCard))) * dir;
+        }
+        return 0;
+      });
+    }
+    return list;
+  }, [state.search, state.sorting, columns]);
+  const footerRows = useMemo<readonly DataTableFooterRow[]>(() => {
+    const ticked: Record<string, ReactNode> = { name: "Ticked" };
+    const currentCard: Record<string, ReactNode> = { name: "With a current card" };
+    for (const skill of MATRIX_SKILLS) {
+      const count = filteredRows.filter((person) => Boolean(person.skills[skill.id])).length;
+      ticked[`skill_${skill.id}`] = count;
+      if (skill.cardBacked) {
+        currentCard[`skill_${skill.id}`] = Math.max(0, count - 1);
+      }
+    }
+    return [
+      { id: "ticked", label: "Ticked", cells: ticked },
+      { id: "current-card", label: "With a current card", cells: currentCard },
+    ];
+  }, [filteredRows]);
+  return (
+    <div className="gallery-lab-frame dt-demo-grouped" data-testid="dt-rotated-matrix">
+      <DataTable
+        id="gallery-skills-matrix"
+        label="Skills matrix"
+        noun={{ one: "person", other: "people" }}
+        rows={filteredRows}
+        columns={columns}
+        columnGroups={MATRIX_COLUMN_GROUPS}
+        hiddenColumns={hiddenColumns}
+        onHiddenColumnsChange={setHiddenColumns}
+        footerRows={footerRows}
+        getRowId={(person) => person.id}
+        height="fill"
+        selectable={false}
+        search={MATRIX_SEARCH}
+        headerRotate={headerRotate}
+        status={selectedSkill ? `Selected skill: ${selectedSkill}` : undefined}
+        state={state}
+        onStateChange={(next) => setState(next)}
+        grouping={{
+          groups: MATRIX_GROUPS,
+          groupOf: (person) => person.team,
+        }}
+        toolbar={
+          <>
+            <Segmented
+              size="sm"
+              aria-label="Header rotation angle"
+              options={ANGLE_OPTIONS}
+              value={angleValue}
+              onValueChange={setAngleValue}
+            />
+            <Segmented
+              size="sm"
+              aria-label="Rotation mode"
+              options={ROTATE_MODE_OPTIONS}
+              value={rotateMode}
+              onValueChange={setRotateMode}
+            />
+          </>
+        }
+      />
+    </div>
+  );
+}
+
 /** A fully loaded list: searched in the browser with the server's semantics (§8). */
 function SoftwareTable({
   id = "gallery-software",
@@ -1921,6 +2342,15 @@ function DataTableSection() {
         <div data-testid="dt-auto">
           <SoftwareTable />
         </div>
+      </Specimen>
+
+      <Specimen
+        title="Matrix: rotated headers, column groups and summary rows"
+        description="Skills and capability matrices combine rotated column headers, a sticky category header band with one-click group visibility in the Columns menu, host-supplied sticky summary rows, and icon-annotated clickable headers."
+        layout="bare"
+        wide
+      >
+        <RotatedMatrixDemo />
       </Specimen>
 
       <Specimen

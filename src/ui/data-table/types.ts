@@ -14,8 +14,13 @@ import type {
   ActionSurface,
   ResolvedAction,
 } from "../../lib/actions/actions.js";
+import type {
+  DataTableColumnGroup,
+  DataTableFooterRow,
+} from "./column-groups.js";
 import type { DataTableColumn } from "./columns.js";
 import type { DataTableGroupState, DataTableGrouping } from "./grouping.js";
+import type { DataTableHeaderRotate } from "./header-rotate.js";
 import type { DataTableSearch } from "./search/types.js";
 
 /** The table state that belongs to the caller (and normally to the URL). */
@@ -196,6 +201,35 @@ export interface DataTableProps<T extends RowData> {
   rows: readonly T[];
   /** Typed column definitions, including rendering, sorting, priorities and filters. */
   columns: readonly DataTableColumn<T>[];
+  /**
+   * Rotate column header text by a configurable angle across columns, either for all non-pinned
+   * columns (`true` = `-45°`, or a degree number in `[-90, 90]`), via a declarative rule
+   * (`{ angle, maxWidth, excludePinned, maxHeight, when }`), or via a per-column predicate
+   * function. A column's own `headerRotate` setting always overrides this rule. Mirrors in RTL.
+   */
+  headerRotate?: DataTableHeaderRotate;
+  /**
+   * Column group metadata for grouped header bands, vertical group dividers and the Columns
+   * menu (#61). Any column `group` id without an entry here uses its id as the display label.
+   */
+  columnGroups?: readonly DataTableColumnGroup[];
+  /**
+   * Controlled hidden column ids (user-chosen visibility, independent of responsive auto-hiding).
+   * Pair with `onHiddenColumnsChange` to sync column or group visibility with external filters or
+   * URL state (#61).
+   */
+  hiddenColumns?: readonly string[];
+  /**
+   * Called whenever the person hides or shows columns, toggles a column group, or resets columns.
+   * Fires in both controlled and uncontrolled visibility modes.
+   */
+  onHiddenColumnsChange?: (hidden: string[]) => void;
+  /**
+   * Host-supplied sticky summary / footer rows pinned to the bottom of the grid (#62), e.g.
+   * per-column counts across the full filtered dataset. When omitted, a single summary row is
+   * rendered automatically whenever any visible column defines `footer`.
+   */
+  footerRows?: readonly DataTableFooterRow[];
   /**
    * Column ids initially folded into row/card details. Saved user choices take
    * precedence, including an explicitly empty hidden list. Reset columns restores

@@ -14,6 +14,7 @@ import {
   useMemo,
   useCallback,
   useRef,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -34,9 +35,22 @@ import {
 } from "../../icons/generated/icons.js";
 import { Button } from "../button/index.js";
 import { Menu, type MenuPrimitive } from "../menu/index.js";
+import { Tooltip } from "../tooltip/index.js";
 import { SelectCheckbox } from "./checkbox.js";
+import {
+  buildColumnGroupSpans,
+  partitionSettingsColumns,
+  type DataTableColumnGroup,
+  type DataTableHeaderContext,
+  type SettingsColumnItem,
+} from "./column-groups.js";
 import type { DataTableFeatures } from "./features.js";
 import type { FilterController } from "./filters/controller.js";
+import {
+  DEFAULT_HEADER_ROTATE_MAX_HEIGHT,
+  maxRotatedLabelRem,
+  rotatedBaselineShiftPercent,
+} from "./header-rotate.js";
 import type { PageSelection } from "./selection.js";
 import type { ColumnInfo } from "./row.js";
 import type { DataTableDensity } from "./types.js";
@@ -53,6 +67,7 @@ export interface HeaderController {
   togglePin: (columnId: string) => void;
   hide: (columnId: string) => void;
   setUserHidden: (columnId: string, hidden: boolean) => void;
+  setColumnsHidden: (columnIds: readonly string[], hidden: boolean) => void;
   autosize: (columnId: string) => void;
   resetWidth: (columnId: string) => void;
   resetColumns: () => void;
@@ -94,6 +109,14 @@ export interface HeaderProps {
   expanderColumn?: string;
   /** Over them: expand-all, or a space that keeps the header in line with the rows. */
   expandControl?: ReactNode;
+  /** Resolved header rotation angle (degrees, non-zero) by column id. */
+  headerAngles?: ReadonlyMap<string, number>;
+  /** Maximum height (in rem) allocated to rotated headers. */
+  headerMaxHeightRem?: number;
+  /** Column group definitions for the sticky category header band (#61). */
+  columnGroups?: readonly DataTableColumnGroup[];
+  /** Whether to draw the column group band above the column headers. */
+  hasColumnGroups?: boolean;
 }
 
 function SortGlyph({ direction }: { direction: false | "asc" | "desc" }) {
@@ -109,6 +132,7 @@ const ColumnDrag = /* @__PURE__ */ createContext<{ scope: string; describedBy: s
 
 function HeaderCell({
   column,
+  colIndex,
   sortIndex,
   direction,
   multi,
@@ -116,16 +140,23 @@ function HeaderCell({
   columnMenu,
   controller,
   expander,
+  rotateAngle,
+  headerMaxHeightRem,
 }: {
   /** The expander column: what stands over the rows' expanders (a space, or expand-all). */
   expander?: ReactNode;
   column: ColumnInfo;
+  /** 1-based ARIA column index. */
+  colIndex: number;
   sortIndex: number;
   direction: false | "asc" | "desc";
   multi: boolean;
   filtered: boolean;
   columnMenu: MenuPrimitive.Handle<string>;
   controller: HeaderController;
+  /** Non-zero rotation angle in degrees, or undefined when horizontal. */
+  rotateAngle?: number;
+  headerMaxHeightRem: number;
 }) {
   const m = useDataTableMessages();
   const labelId = useId();
@@ -141,15 +172,38 @@ function HeaderCell({
   });
   const { meta } = column;
   const sortable = controller.getColumn(column.id)?.getCanSort() ?? false;
+  const clickableAction = !sortable && Boolean(meta.onHeaderClick);
+  const hasHeaderButton = sortable || clickableAction;
   const ariaSort =
     sortIndex === 0 && direction
       ? direction === "asc"
         ? "ascending"
         : "descending"
       : undefined;
-  const label = (
+  const rotated = rotateAngle !== undefined && rotateAngle !== 0;
+  const headerCtx: DataTableHeaderContext = {
+    id: column.id,
+    header: meta.label,
+    group: meta.group,
+    rotated,
+    angle: rotateAngle ?? 0,
+    sorted: direction,
+    filtered,
+  };
+  const labelContent = (
     <>
-      <span id={labelId} className="fa-dt-th-label" aria-hidden={filtered || undefined}>{meta.label}</span>
+      <span
+        id={labelId}
+        className="fa-dt-th-label"
+        aria-hidden={filtered || undefined}
+      >
+        {meta.headerIcon ? (
+          <span className="fa-dt-th-icon" aria-hidden="true">
+            {meta.headerIcon}
+          </span>
+        ) : null}
+        {meta.renderHeader ? meta.renderHeader(headerCtx) : meta.label}
+      </span>
       {filtered ? (
         <>
           <IconFilter className="fa-dt-filter-glyph" />
@@ -164,17 +218,67 @@ function HeaderCell({
       ) : null}
     </>
   );
-  // On sortable columns the menu button stays out of the tab order: Alt+↓, Shift+F10 or the
-  // context-menu key on the sort button (or a right-click) opens it, so a column costs two
-  // tab stops (sort, resize), not three.
+  const label = rotated ? (
+    <span className="fa-dt-th-rot">{labelContent}</span>
+  ) : (
+    labelContent
+  );
+  const tooltipText = meta.headerDescription
+    ? `${meta.label} — ${meta.headerDescription}`
+    : rotated
+      ? meta.label
+      : undefined;
+  const headerTrigger = sortable ? (
+    <button
+      type="button"
+      className="fa-dt-th-button fa-pressable"
+      aria-label={meta.renderHeader ? meta.label : undefined}
+      onClick={(event) => controller.toggleSort(column.id, event)}
+      aria-keyshortcuts="Alt+ArrowDown"
+      title={tooltipText ? undefined : multi || direction ? undefined : m.multiSortHint}
+    >
+      {label}
+    </button>
+  ) : clickableAction ? (
+    <button
+      type="button"
+      className="fa-dt-th-button fa-pressable"
+      data-header-action=""
+      aria-label={meta.renderHeader ? meta.label : undefined}
+      onClick={() => meta.onHeaderClick?.(headerCtx)}
+      aria-keyshortcuts="Alt+ArrowDown"
+    >
+      {label}
+    </button>
+  ) : (
+    <span
+      className="fa-dt-th-button"
+      data-custom-header={meta.renderHeader ? "" : undefined}
+    >
+      {label}
+    </span>
+  );
+  const cellStyle = rotated
+    ? ({
+        ...column.style,
+        "--_th-angle": `${rotateAngle}deg`,
+        "--_th-shift": `${rotatedBaselineShiftPercent(rotateAngle)}%`,
+        "--_th-max-len": `${maxRotatedLabelRem(rotateAngle, headerMaxHeightRem)}rem`,
+      } as CSSProperties)
+    : column.style;
+  // On sortable/clickable columns the menu button stays out of the tab order: Alt+↓, Shift+F10 or the
+  // context-menu key on the header button (or a right-click) opens it, so a column costs two
+  // tab stops (action, resize), not three.
   const openMenu = (cell: HTMLElement) =>
     cell.querySelector<HTMLElement>(".fa-dt-th-menu")?.click();
   return (
     <div
       ref={drag.ref}
       role="columnheader"
-      // Named by the label alone: the grip, menu button and resize separator have their own names.
-      aria-labelledby={labelId}
+      aria-colindex={colIndex}
+      // Named by the canonical plain-text label when custom content is rendered, else by the label span.
+      aria-label={meta.renderHeader ? meta.label : undefined}
+      aria-labelledby={meta.renderHeader ? undefined : labelId}
       className="fa-dt-th"
       tabIndex={-1}
       onContextMenu={(event) => {
@@ -200,10 +304,12 @@ function HeaderCell({
       data-align={meta.align}
       data-pinned={column.pinned ? "" : undefined}
       data-edge={column.edge ? "" : undefined}
+      data-group-start={column.groupStart ? "" : undefined}
       data-sorted={direction || undefined}
       data-filtered={filtered ? "" : undefined}
       data-expander={expander === undefined ? undefined : ""}
-      style={column.style}
+      data-rotated={rotated ? (rotateAngle < 0 ? "start" : "end") : undefined}
+      style={cellStyle}
     >
       {expander}
       <span
@@ -215,18 +321,12 @@ function HeaderCell({
       >
         <IconGrip />
       </span>
-      {sortable ? (
-        <button
-          type="button"
-          className="fa-dt-th-button fa-pressable"
-          onClick={(event) => controller.toggleSort(column.id, event)}
-          aria-keyshortcuts="Alt+ArrowDown"
-          title={multi || direction ? undefined : m.multiSortHint}
-        >
-          {label}
-        </button>
+      {tooltipText ? (
+        <Tooltip content={tooltipText} side="top">
+          {headerTrigger}
+        </Tooltip>
       ) : (
-        <span className="fa-dt-th-button">{label}</span>
+        headerTrigger
       )}
       <Menu.Trigger
         handle={columnMenu}
@@ -238,7 +338,7 @@ function HeaderCell({
             className="fa-dt-th-menu"
             icon={<IconChevronDown />}
             aria-label={m.columnOptions(meta.label)}
-            tabIndex={sortable ? -1 : undefined}
+            tabIndex={hasHeaderButton ? -1 : undefined}
           />
         }
       />
@@ -275,6 +375,10 @@ function HeaderView({
   reorderable = false,
   expanderColumn,
   expandControl = <span className="fa-dt-expander" data-spacer="" />,
+  headerAngles,
+  headerMaxHeightRem = DEFAULT_HEADER_ROTATE_MAX_HEIGHT,
+  columnGroups,
+  hasColumnGroups = false,
 }: HeaderProps) {
   const m = useDataTableMessages();
   const zoneId = useId();
@@ -355,26 +459,107 @@ function HeaderView({
     [zone.ref],
   );
   const multi = sorting.length > 1;
+  const leadingColOffset = (reorderable ? 1 : 0) + (selectable ? 1 : 0);
+  const groupSpans = useMemo(
+    () =>
+      hasColumnGroups
+        ? buildColumnGroupSpans(columns, columnGroups, leadingColOffset)
+        : [],
+    [hasColumnGroups, columns, columnGroups, leadingColOffset],
+  );
   return (
     <ColumnDrag value={columnWords}>
     <DropZoneScope zoneId={zoneId}>
       <span id={instructionsId} hidden>
         {m.columnDragInstructions}
       </span>
+      {hasColumnGroups ? (
+        <div
+          role="row"
+          className="fa-dt-row fa-dt-group-head-row"
+          aria-rowindex={1}
+        >
+          {reorderable ? (
+            <div className="fa-dt-th fa-dt-grip" aria-hidden />
+          ) : null}
+          {selectable ? (
+            <div className="fa-dt-th fa-dt-select" aria-hidden />
+          ) : null}
+          {groupSpans.map((span) => {
+            if (!span.groupId) {
+              return (
+                <div
+                  key={span.key}
+                  className="fa-dt-th fa-dt-group-th fa-dt-group-th-empty"
+                  aria-hidden
+                  data-pinned={span.pinned ? "" : undefined}
+                  data-edge={span.edge ? "" : undefined}
+                  data-group-start={span.groupStart ? "" : undefined}
+                  style={span.style}
+                />
+              );
+            }
+            const content = (
+              <span className="fa-dt-group-th-label">
+                {span.icon ? (
+                  <span className="fa-dt-th-icon" aria-hidden="true">
+                    {span.icon}
+                  </span>
+                ) : null}
+                <span className="fa-dt-text">{span.label}</span>
+              </span>
+            );
+            return (
+              <div
+                key={span.key}
+                role="columnheader"
+                aria-colspan={span.span}
+                aria-colindex={span.colIndex}
+                className="fa-dt-th fa-dt-group-th"
+                data-group={span.groupId}
+                data-pinned={span.pinned ? "" : undefined}
+                data-edge={span.edge ? "" : undefined}
+                data-group-start={span.groupStart ? "" : undefined}
+                style={span.style}
+              >
+                {span.description ? (
+                  <Tooltip
+                    content={`${span.label} — ${span.description}`}
+                    side="top"
+                  >
+                    {content}
+                  </Tooltip>
+                ) : (
+                  content
+                )}
+              </div>
+            );
+          })}
+          <div className="fa-dt-th fa-dt-trail" aria-hidden />
+        </div>
+      ) : null}
       <div
         ref={setHeaderRef}
         role="row"
         className="fa-dt-row fa-dt-head-row"
-        aria-rowindex={1}
+        aria-rowindex={hasColumnGroups ? 2 : 1}
       >
         {reorderable ? (
-          <div role="columnheader" className="fa-dt-th fa-dt-grip">
+          <div
+            role="columnheader"
+            aria-colindex={1}
+            className="fa-dt-th fa-dt-grip"
+          >
             {/* Named in text, not aria-label: a header needs content (axe empty-table-header). */}
             <span className="fa-dt-sr">{m.rowOrder}</span>
           </div>
         ) : null}
         {selectable ? (
-          <div role="columnheader" className="fa-dt-th fa-dt-select">
+          <div
+            role="columnheader"
+            aria-colindex={reorderable ? 2 : 1}
+            className="fa-dt-th fa-dt-select"
+          >
             <SelectCheckbox
               checked={pageSelection === "all"}
               indeterminate={pageSelection === "some"}
@@ -384,13 +569,14 @@ function HeaderView({
             />
           </div>
         ) : null}
-        {columns.map((column) => {
+        {columns.map((column, index) => {
           const sortIndex = sorting.findIndex((sort) => sort.id === column.id);
           const sort = sortIndex >= 0 ? sorting[sortIndex] : undefined;
           return (
             <HeaderCell
               key={column.id}
               column={column}
+              colIndex={leadingColOffset + index + 1}
               sortIndex={sortIndex}
               direction={sort ? (sort.desc ? "desc" : "asc") : false}
               multi={multi}
@@ -398,11 +584,14 @@ function HeaderView({
               columnMenu={columnMenu}
               controller={controller}
               expander={column.id === expanderColumn ? expandControl : undefined}
+              rotateAngle={headerAngles?.get(column.id)}
+              headerMaxHeightRem={headerMaxHeightRem}
             />
           );
         })}
         <div
           role="columnheader"
+          aria-colindex={leadingColOffset + columns.length + 1}
           className="fa-dt-th fa-dt-trail"
           aria-label={m.rowActions}
         >
@@ -696,6 +885,7 @@ export function CardSortMenu({
 /** The trailing header button: choose columns, density, reset. */
 export function SettingsMenu({
   columns,
+  columnGroups,
   userHidden,
   autoHidden,
   density,
@@ -708,13 +898,38 @@ export function SettingsMenu({
   /** Cards: expand-all, which has no header to live in. */
   expandAll?: { label: string; onToggle: () => void };
   /** Typed column definitions, including rendering, sorting, priorities and filters. */
-  columns: ReadonlyArray<{ id: string; label: string; hideable: boolean }>;
+  columns: ReadonlyArray<SettingsColumnItem>;
+  /** Column group definitions for group-level toggles in the Columns menu (#61). */
+  columnGroups?: readonly DataTableColumnGroup[];
   userHidden: ReadonlySet<string>;
   autoHidden: ReadonlySet<string>;
   density: DataTableDensity;
   controller: HeaderController;
 }) {
   const m = useDataTableMessages();
+  const partitioned = useMemo(
+    () => partitionSettingsColumns(columns, columnGroups),
+    [columns, columnGroups],
+  );
+  const renderColumnItem = (column: SettingsColumnItem, indented: boolean) => (
+    <Menu.CheckboxItem
+      key={column.id}
+      className={indented ? "fa-dt-menu-group-item" : undefined}
+      checked={!userHidden.has(column.id)}
+      disabled={!column.hideable}
+      closeOnClick={false}
+      onCheckedChange={(checked) =>
+        controller.setUserHidden(column.id, !checked)
+      }
+      trail={
+        autoHidden.has(column.id) && !userHidden.has(column.id)
+          ? m.inDetails
+          : undefined
+      }
+    >
+      {column.label}
+    </Menu.CheckboxItem>
+  );
   return (
     <Menu.Root>
       <Menu.Trigger
@@ -736,24 +951,40 @@ export function SettingsMenu({
         {columns.length ? (
           <Menu.Group>
             <Menu.GroupLabel>{m.columns}</Menu.GroupLabel>
-            {columns.map((column) => (
-              <Menu.CheckboxItem
-                key={column.id}
-                checked={!userHidden.has(column.id)}
-                disabled={!column.hideable}
-                closeOnClick={false}
-                onCheckedChange={(checked) =>
-                  controller.setUserHidden(column.id, !checked)
-                }
-                trail={
-                  autoHidden.has(column.id) && !userHidden.has(column.id)
-                    ? m.inDetails
-                    : undefined
-                }
-              >
-                {column.label}
-              </Menu.CheckboxItem>
-            ))}
+            {partitioned.ungrouped.map((column) =>
+              renderColumnItem(column, false),
+            )}
+            {partitioned.grouped.map((group) => {
+              const hideableIds = group.columns
+                .filter((col) => col.hideable)
+                .map((col) => col.id);
+              const visibleCount = group.columns.filter(
+                (col) => !userHidden.has(col.id),
+              ).length;
+              const allVisible = visibleCount === group.columns.length;
+              const someVisible = visibleCount > 0 && !allVisible;
+              return (
+                <div key={group.id} className="fa-dt-menu-group-block">
+                  <Menu.CheckboxItem
+                    className="fa-dt-menu-group-toggle"
+                    checked={allVisible}
+                    aria-checked={someVisible ? "mixed" : allVisible}
+                    data-indeterminate={someVisible ? "" : undefined}
+                    disabled={hideableIds.length === 0}
+                    closeOnClick={false}
+                    trail={`${visibleCount}/${group.columns.length}`}
+                    onCheckedChange={() =>
+                      controller.setColumnsHidden(hideableIds, allVisible)
+                    }
+                  >
+                    {group.label}
+                  </Menu.CheckboxItem>
+                  {group.columns.map((column) =>
+                    renderColumnItem(column, true),
+                  )}
+                </div>
+              );
+            })}
           </Menu.Group>
         ) : null}
         <Menu.Group>

@@ -25,11 +25,27 @@
     min-width: 0;
     min-height: 0;
   }
+  .fa-wm-workspace[data-dock-position="top"] {
+    flex-direction: column-reverse;
+  }
+  .fa-wm-workspace[data-dock-position="right"] {
+    flex-direction: row;
+  }
+  .fa-wm-workspace[data-dock-position="left"] {
+    flex-direction: row-reverse;
+  }
+  [dir="rtl"] .fa-wm-workspace[data-dock-position="left"] {
+    flex-direction: row;
+  }
+  [dir="rtl"] .fa-wm-workspace[data-dock-position="right"] {
+    flex-direction: row-reverse;
+  }
 
   .fa-wm-workspace-stage {
     --_px: 1px;
     --_half-gap: calc(var(--gap-panels) / 2);
     --_z-handle: 5;
+    --_z-dock: 9990;
     --_z-preview: 9998;
     --_z-drag: 9999;
     --_z-bar: 10000;
@@ -40,6 +56,36 @@
     column-gap: var(--gap-panels);
     container: workspace / size;
     isolation: isolate;
+  }
+  /* Edge drop preview while dragging the workspace dock near a stage boundary. */
+  .fa-wm-workspace-stage[data-dock-snap]::after {
+    position: absolute;
+    z-index: var(--_z-preview);
+    border-radius: var(--radius-surface);
+    background-color: var(--accent-soft);
+    box-shadow: inset 0 0 0 var(--border-width-strong) var(--accent-line);
+    pointer-events: none;
+    content: "";
+  }
+  .fa-wm-workspace-stage[data-dock-snap="bottom"]::after {
+    inset-inline: 15%;
+    bottom: var(--space-2);
+    height: var(--control-h-md);
+  }
+  .fa-wm-workspace-stage[data-dock-snap="top"]::after {
+    inset-inline: 15%;
+    top: var(--space-2);
+    height: var(--control-h-md);
+  }
+  .fa-wm-workspace-stage[data-dock-snap="left"]::after {
+    left: var(--space-2); /* logical:allow dock snap targets physical workspace edges */
+    inset-block: 15%;
+    width: var(--control-h-md);
+  }
+  .fa-wm-workspace-stage[data-dock-snap="right"]::after {
+    right: var(--space-2); /* logical:allow dock snap targets physical workspace edges */
+    inset-block: 15%;
+    width: var(--control-h-md);
   }
 
   .fa-wm-window {
@@ -129,6 +175,15 @@
     transform: translateY(var(--space-6)) scale(var(--overlay-enter-scale));
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-exit);
+  }
+  .fa-wm-workspace[data-dock-position="top"] .fa-wm-window[data-minimised] {
+    transform: translateY(calc(var(--space-6) * -1)) scale(var(--overlay-enter-scale));
+  }
+  .fa-wm-workspace[data-dock-position="left"] .fa-wm-window[data-minimised] {
+    transform: translateX(calc(var(--space-6) * -1)) scale(var(--overlay-enter-scale));
+  }
+  .fa-wm-workspace[data-dock-position="right"] .fa-wm-window[data-minimised] {
+    transform: translateX(var(--space-6)) scale(var(--overlay-enter-scale));
   }
 
   /* The routed view inside the primary window. Only it cross-fades between routes. */

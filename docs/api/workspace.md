@@ -14,7 +14,12 @@ manager so new windows are placed inside it.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
+| defaultDockPosition | `DockPosition \| undefined` | "top", "bottom", "left", "right", "floating" | no | "bottom" | Initial dock placement when uncontrolled (default `"bottom"`). |
 | dock | `boolean \| undefined` | false, true | no | true | Show the dock of open windows (default true). |
+| dockPosition | `DockPosition \| undefined` | "top", "bottom", "left", "right", "floating" | no | — | Controlled dock placement (`"bottom"`, `"top"`, `"left"`, `"right"`, or `"floating"`). |
+| dockReserveSpace | `boolean \| undefined` | false, true | no | false | Keep the dock track space reserved even while no windows are open (default `false`), so opening the first window or closing the last never shifts the primary workspace. |
+| maxColumns | `1 \| 2 \| 3 \| undefined` | 1, 2, 3 | no | — | Maximum tiled columns (including the primary view when `reservePrimary` is true). When omitted, the viewport and stage width choose 1, 2 or 3 columns; pass `3` to allow three columns whenever the stage is wide enough. |
+| onDockPositionChange | `((position: DockPosition) => void) \| undefined` | See type | no | — | Called when the person repositions the dock (via drag handle or dock menu). |
 | primary | `ReactNode` | See type | yes | — | The routed view. Render EntityHeader, WindowFrame.Body and WindowFrame.StatusBar. |
 | primaryLabel | `string` | See type | yes | — | Accessible name for the primary window, normally the entity or page title. |
 | reservePrimary | `boolean \| undefined` | false, true | no | true | Keep a column for the primary view beside tiled windows (default true). When false, tiled windows fill the stage and the primary view shows only while none is tiled: for a page that is entirely windows, such as a dashboard. Phone sheets are unchanged. |

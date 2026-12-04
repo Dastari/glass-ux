@@ -202,9 +202,11 @@ function useWindowDrag(entry: WindowEntry, frameRef: RefObject<HTMLElement | nul
       const bar = overBar && snapBar ? snapBarHit(snapBar, pointerX, pointerY) : null
       target =
         bar?.zone ?? edgeSnapTarget(pointerX - stageBox.left, pointerY - stageBox.top, stageBox.width, stageBox.height, EDGE_SNAP)
-      const x = clamp(base.x + pointerX - startX, 0, stageBox.width - base.w)
-      const y = clamp(base.y + pointerY - startY, 0, stageBox.height - base.h)
-      next = { ...base, x, y }
+      const clampedW = Math.min(base.w, stageBox.width)
+      const clampedH = Math.min(base.h, stageBox.height)
+      const x = clamp(base.x + pointerX - startX, 0, Math.max(0, stageBox.width - clampedW))
+      const y = clamp(base.y + pointerY - startY, 0, Math.max(0, stageBox.height - clampedH))
+      next = { x, y, w: clampedW, h: clampedH }
       frame.style.translate = `${x - base.x}px ${y - base.y}px`
       link.drag.setTarget(target, bar?.layout ?? null)
     })
@@ -222,15 +224,20 @@ function useWindowDrag(entry: WindowEntry, frameRef: RefObject<HTMLElement | nul
           const current = relativeRect(frame, stage)
           const free = entry.layout === "floating" && !entry.snap
           if (free) {
-            base = current
+            base = {
+              x: current.x,
+              y: current.y,
+              w: Math.min(current.w, stageBox.width),
+              h: Math.min(current.h, stageBox.height),
+            }
           } else {
             // Detach from a tile, zone or maximised: take the free size, keep the grab point.
             const w = Math.min(entry.rect.w, stageBox.width)
             const h = Math.min(entry.rect.h, stageBox.height)
             const ratio = current.w > 0 ? (startX - stageBox.left - current.x) / current.w : 0.5
             base = {
-              x: clamp(startX - stageBox.left - ratio * w, 0, stageBox.width - w),
-              y: clamp(current.y, 0, stageBox.height - h),
+              x: clamp(startX - stageBox.left - ratio * w, 0, Math.max(0, stageBox.width - w)),
+              y: clamp(current.y, 0, Math.max(0, stageBox.height - h)),
               w,
               h,
             }
@@ -389,6 +396,9 @@ function useKeyboardGesture(
     manager.focus(entry.id)
     const stageBox = stage.getBoundingClientRect()
     const start = relativeRect(frame, stage)
+    const priorLayout = entry.layout
+    const priorSnap = entry.snap
+    const priorRect = entry.rect
     if (entry.layout !== "floating" || entry.snap) flushSync(() => manager.float(entry.id, start))
     let next = start
     const state = gesture === "move" ? "dragging" : "resizing"
@@ -411,7 +421,22 @@ function useKeyboardGesture(
       delete frame.dataset.keyboardGesture
       if (commit === null) return
       if (frame.isConnected) {
-        flushSync(() => manager.float(entry.id, commit ? next : start))
+        flushSync(() => {
+          if (commit) {
+            manager.float(entry.id, next)
+          } else if (priorLayout === "tiled") {
+            manager.float(entry.id, priorRect)
+            manager.tile(entry.id)
+          } else if (priorLayout === "maximised") {
+            manager.float(entry.id, priorRect)
+            manager.maximise(entry.id)
+          } else if (priorSnap) {
+            manager.float(entry.id, priorRect)
+            manager.snap(entry.id, priorSnap)
+          } else {
+            manager.float(entry.id, start)
+          }
+        })
         settleFrame(frame, state, false)
       }
       const noun = gesture === "move" ? messages.move : messages.resize
@@ -523,6 +548,7 @@ export const ManagedWindow = /* @__PURE__ */ memo(function ManagedWindow({ entry
     wasFocused.current = focused
   }, [focused])
 
+  const tiled = entry.layout === "tiled"
   const maximised = entry.layout === "maximised"
   const resizable = !link.sheet && entry.layout === "floating"
   const state = link.sheet ? "sheet" : entry.minimised ? "minimised" : entry.layout
@@ -577,6 +603,8 @@ export const ManagedWindow = /* @__PURE__ */ memo(function ManagedWindow({ entry
                 <WindowFrame.Controls
                   title={title}
                   maximised={maximised}
+                  tiled={tiled}
+                  onToggleTile={() => (tiled ? manager.float(entry.id) : manager.tile(entry.id))}
                   compact={link.sheet}
                   leading={link.sheet ? link.sheetLeading : undefined}
                   onPopOut={manager.canPopOut(entry.id) ? () => popOut(manager, entry, frameRef.current) : undefined}
@@ -593,6 +621,25 @@ export const ManagedWindow = /* @__PURE__ */ memo(function ManagedWindow({ entry
         <ContextMenu.Popup aria-label={messages.windowMenuFor(title)}>
           <ContextMenu.Item onClick={() => beginKeyboardGesture("move")}>{messages.move}</ContextMenu.Item>
           <ContextMenu.Item onClick={() => beginKeyboardGesture("resize")}>{messages.resize}</ContextMenu.Item>
+          <ContextMenu.Separator />
+          <ContextMenu.Item onClick={() => (tiled ? manager.float(entry.id) : manager.tile(entry.id))}>
+            {tiled ? messages.floatWindow : messages.tileBesideThePage}
+          </ContextMenu.Item>
+          <ContextMenu.Submenu label={messages.snap}>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "left-half")}>{messages.snapLeftHalf}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "right-half")}>{messages.snapRightHalf}</ContextMenu.Item>
+            <ContextMenu.Separator />
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "left-third")}>{messages.snapLeftThird}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "centre-third")}>{messages.snapCentreThird}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "right-third")}>{messages.snapRightThird}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "left-two-thirds")}>{messages.snapLeftTwoThirds}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "right-two-thirds")}>{messages.snapRightTwoThirds}</ContextMenu.Item>
+            <ContextMenu.Separator />
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "top-left")}>{messages.snapTopLeftQuarter}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "top-right")}>{messages.snapTopRightQuarter}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "bottom-left")}>{messages.snapBottomLeftQuarter}</ContextMenu.Item>
+            <ContextMenu.Item onClick={() => manager.snap(entry.id, "bottom-right")}>{messages.snapBottomRightQuarter}</ContextMenu.Item>
+          </ContextMenu.Submenu>
           <ContextMenu.Separator />
           <ContextMenu.Item onClick={() => manager.toggleMaximise(entry.id)}>{maximised ? messages.restore : messages.maximise}</ContextMenu.Item>
           <ContextMenu.Item onClick={() => manager.minimise(entry.id)}>{messages.minimise}</ContextMenu.Item>

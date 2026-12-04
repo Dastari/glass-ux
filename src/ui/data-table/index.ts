@@ -1,5 +1,19 @@
 export * from "./cells/index.js";
 export {
+  buildColumnGroupSpans,
+  computeGroupStartIds,
+  partitionSettingsColumns,
+  resolveColumnGroup,
+  resolveSummaryRows,
+  type ColumnGroupSpan,
+  type DataTableColumnGroup,
+  type DataTableFooterContext,
+  type DataTableFooterRow,
+  type DataTableHeaderContext,
+  type SettingsColumnGroup,
+  type SettingsColumnItem,
+} from "./column-groups.js";
+export {
   columnIdOf,
   createDataTableColumns,
   resolveColumnMeta,
@@ -41,6 +55,21 @@ export {
   type DataTableGrouping,
   type GroupedItem,
 } from "./grouping.js";
+export {
+  DEFAULT_HEADER_ROTATE_ANGLE,
+  DEFAULT_HEADER_ROTATE_MAX_HEIGHT,
+  computeRotatedHeaderMetrics,
+  headerRotateMaxHeightRem,
+  maxRotatedLabelRem,
+  normaliseHeaderAngle,
+  resolveHeaderAngle,
+  type DataTableHeaderRotate,
+  type DataTableHeaderRotateContext,
+  type DataTableHeaderRotateRule,
+  type HeaderRotateSetting,
+  type RotatedHeaderGeometry,
+  type RotatedHeaderMeasurement,
+} from "./header-rotate.js";
 export {
   computeColumnLayout,
   type LayoutColumn,

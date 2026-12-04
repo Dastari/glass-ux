@@ -53,6 +53,20 @@ export const windowsMessages = defineMessages("windows", {
   snapBottomLeftQuarter: "Bottom left quarter",
   snapBottomRightQuarter: "Bottom right quarter",
   unavailableWindow: "Unavailable window",
+  floatWindow: "Float",
+  snap: "Snap",
+  focus: "Focus",
+  nextWindow: "Next window",
+  previousWindow: "Previous window",
+  moveDock: "Move dock",
+  moveDockInstructions: "Moving dock. Arrow keys move it, Enter places it, Escape cancels.",
+  dockPosition: "Dock position",
+  dockBottom: "Bottom",
+  dockTop: "Top",
+  dockLeft: "Left",
+  dockRight: "Right",
+  dockFloating: "Floating",
+  noOpenWindows: "No open windows",
 })
 
 declare module "../lib/i18n/catalog.js" {

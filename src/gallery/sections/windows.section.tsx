@@ -24,6 +24,7 @@ import { Menu } from "../../ui/menu/index.js"
 import { Toaster, toast } from "../../ui/toast/index.js"
 import { Panel, PanelBody } from "../../ui/surface/index.js"
 import { Segmented } from "../../ui/segmented/index.js"
+import { Switch } from "../../ui/switch/index.js"
 import {
   Dock,
   SNAP_LAYOUTS,
@@ -39,6 +40,7 @@ import {
   registerWindowKind,
   useWindow,
   useWindowVisibility,
+  type DockPosition,
   type WindowContentProps,
   type WindowStatusTone,
 } from "../../windows/index.js"
@@ -376,46 +378,77 @@ const ANATOMY: Array<[string, string]> = [
 
 /* ── Live workspace ──────────────────────────────────────────────────────── */
 
+const DOCK_POSITIONS: Array<{ value: DockPosition; label: string }> = [
+  { value: "bottom", label: "Bottom" },
+  { value: "top", label: "Top" },
+  { value: "left", label: "Left" },
+  { value: "right", label: "Right" },
+  { value: "floating", label: "Floating" },
+]
+
 function MiniWorkspace() {
   // Its own manager: not saved, not synced, no pop-out.
   const [manager] = useState(() => createWindowManager({ storageKey: null, channelName: null, defaultLayout: () => "floating" }))
+  const [dockPosition, setDockPosition] = useState<DockPosition>("bottom")
+  const [dockReserveSpace, setDockReserveSpace] = useState(false)
   const open = (kind: string) => manager.open({ kind, params: { endpoint: "NST-C106" } })
   return (
     <WindowManagerProvider manager={manager}>
       <Toaster />
-      <div className="gallery-wm-mini">
-        <Workspace
-          primaryLabel="NST-C106"
-          primary={
-            <>
-              <EntityHeader
-                icon={<IconEndpoint />}
-                title="NST-C106"
-                subtitle="HP EliteOne 1000 G2 27-in 4K UHD AiO"
-                actions={
-                  <>
-                    <Button icon={<IconTerminal />} onClick={() => open("gallery.terminal")}>
-                      Terminal
-                    </Button>
-                    <Button icon={<IconTaskManager />} onClick={() => open("gallery.processes")}>
-                      Task manager
-                    </Button>
-                    <Button variant="primary" icon={<IconRemoteControl />} onClick={() => open("gallery.screen")}>
-                      Connect
-                    </Button>
-                  </>
-                }
-              />
-              <WindowFrame.Body>
-                <Panel>
-                  <PanelBody>
-                    <p className="fa-hint">Open windows from the header. Drag a title bar to an edge, a corner or the snap bar.</p>
-                  </PanelBody>
-                </Panel>
-              </WindowFrame.Body>
-            </>
-          }
-        />
+      <div data-testid="mini-workspace">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <Segmented
+            size="sm"
+            aria-label="Dock position"
+            value={dockPosition}
+            onValueChange={(value) => setDockPosition(value as DockPosition)}
+            options={DOCK_POSITIONS}
+          />
+          <Switch
+            checked={dockReserveSpace}
+            onCheckedChange={setDockReserveSpace}
+            label="Reserve dock space"
+          />
+        </div>
+        <div className="gallery-wm-mini">
+          <Workspace
+            dockPosition={dockPosition}
+            onDockPositionChange={setDockPosition}
+            dockReserveSpace={dockReserveSpace}
+            primaryLabel="NST-C106"
+            primary={
+              <>
+                <EntityHeader
+                  icon={<IconEndpoint />}
+                  title="NST-C106"
+                  subtitle="HP EliteOne 1000 G2 27-in 4K UHD AiO"
+                  actions={
+                    <>
+                      <Button icon={<IconTerminal />} onClick={() => open("gallery.terminal")}>
+                        Terminal
+                      </Button>
+                      <Button icon={<IconTaskManager />} onClick={() => open("gallery.processes")}>
+                        Task manager
+                      </Button>
+                      <Button variant="primary" icon={<IconRemoteControl />} onClick={() => open("gallery.screen")}>
+                        Connect
+                      </Button>
+                    </>
+                  }
+                />
+                <WindowFrame.Body>
+                  <Panel>
+                    <PanelBody>
+                      <p className="fa-hint">
+                        Open windows from the header. Drag a title bar to an edge, a corner or the snap bar, use the tile control or title-bar menu to re-dock a floating window, or move the dock with its handle.
+                      </p>
+                    </PanelBody>
+                  </Panel>
+                </WindowFrame.Body>
+              </>
+            }
+          />
+        </div>
       </div>
     </WindowManagerProvider>
   )
@@ -562,6 +595,8 @@ const SHORTCUTS: Array<[ReactNode, string]> = [
   [<Keys key="r" keys={["ctrl+alt+right"]} />, "Snap to the right half. From a left-hand zone, float again."],
   [<Keys key="u" keys={["ctrl+alt+up"]} />, "Maximise."],
   [<Keys key="d" keys={["ctrl+alt+down"]} />, "Restore a maximised window, release a snapped one, then minimise."],
+  [<Keys key="t" keys={["ctrl+alt+t"]} />, "Tile beside the page, or float a tiled window."],
+  [<Keys key="c" keys={["ctrl+alt+[", "ctrl+alt+]"]} />, "Cycle focus across the primary view and open windows."],
   ["Double-click the title bar", "Maximise or restore."],
   ["Middle-click a dock entry", "Close the window."],
   [<Keys key="s" keys={["left", "right"]} />, "On a split handle: resize the columns. Shift takes larger steps."],

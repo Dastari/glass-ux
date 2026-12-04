@@ -10,6 +10,8 @@ export {
   type VerticalTabMarker,
   type VerticalTabNavProps,
   type VerticalTabsLayout,
+  type VerticalTabsPanelLayout,
+  type VerticalTabsPanelProps,
   type VerticalTabsRootProps,
 } from "./vertical-tabs.js"
 export { RouteVerticalTabs, type RouteVerticalTabItem, type RouteVerticalTabsProps } from "./tab-link.js"

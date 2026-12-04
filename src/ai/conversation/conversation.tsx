@@ -7,12 +7,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
 } from "react"
 import { flushSync } from "react-dom"
 import { IconArrowDown } from "../../icons/generated/icons.js"
@@ -38,15 +40,22 @@ const LONG_TRANSCRIPT = 20
 
 const reducedMotion = () => typeof document !== "undefined" && prefersReducedMotion()
 
-interface LogApi {
+/** Imperative controls exposed by `ConversationLog` via `useConversationLog()` and `actionsRef`. */
+export interface ConversationLogHandle {
   scrollToBottom: (smooth?: boolean) => void
   scrollToTurn: (index: number) => void
+  /**
+   * Snapshot the current scroll offset before prepending older messages or mutating content
+   * above the viewport; call the returned callback after the DOM updates to keep the reader's
+   * visible line anchored in place (a no-op while pinned to the bottom).
+   */
+  preserveScrollAnchor: () => () => void
   pinned: boolean
 }
 
-const LogContext = /* @__PURE__ */ createContext<LogApi | null>(null)
+const LogContext = /* @__PURE__ */ createContext<ConversationLogHandle | null>(null)
 
-/** Scroll the conversation from anywhere inside it (composer send, turn navigator). */
+/** Scroll the conversation or preserve its scroll anchor from anywhere inside it (composer send, turn navigator, history loader). */
 export function useConversationLog() {
   return useContext(LogContext)
 }
@@ -78,6 +87,14 @@ export interface ConversationLogProps extends Omit<ComponentProps<"div">, "child
   landingFooter?: ReactNode
   /** Accessible name. */
   label?: string
+  /** Receives the log's imperative controls (`scrollToBottom`, `scrollToTurn`, `preserveScrollAnchor`, `pinned`). */
+  actionsRef?: RefObject<ConversationLogHandle | null>
+  /**
+   * Change this value whenever older content is prepended above the viewport (for example,
+   * the id of the earliest loaded message): the log keeps the reader's scroll position anchored
+   * to what they were reading instead of jumping.
+   */
+  scrollAnchorKey?: unknown
 }
 
 /**
@@ -113,6 +130,8 @@ export function ConversationLog({
   landing,
   landingFooter,
   label: labelProp,
+  actionsRef,
+  scrollAnchorKey,
   className,
   ...rest
 }: ConversationLogProps) {
@@ -146,6 +165,23 @@ export function ConversationLog({
     element.scrollTo({ top: element.scrollHeight, behavior: smooth && !reducedMotion() ? "smooth" : "auto" })
   }, [])
 
+  const preserveScrollAnchor = useCallback(() => {
+    const element = scrollRef.current
+    if (!element) return () => {}
+    const wasPinned = pinnedRef.current
+    const prevTop = element.scrollTop
+    const prevHeight = element.scrollHeight
+    return () => {
+      const current = scrollRef.current
+      if (!current || wasPinned) return
+      const delta = current.scrollHeight - prevHeight
+      if (delta !== 0) {
+        current.scrollTop = prevTop + delta
+        lastTop.current = current.scrollTop
+      }
+    }
+  }, [])
+
   const scrollToTurn = useCallback((index: number) => {
     const element = scrollRef.current?.querySelector<HTMLElement>(`[data-turn="${index}"]`)
     const root = rootRef.current
@@ -164,6 +200,36 @@ export function ConversationLog({
       })
     )
   }, [])
+
+  useImperativeHandle(
+    actionsRef,
+    () => ({
+      scrollToBottom,
+      scrollToTurn,
+      preserveScrollAnchor,
+      pinned,
+    }),
+    [scrollToBottom, scrollToTurn, preserveScrollAnchor, pinned],
+  )
+
+  // Declarative scroll-anchor preservation when older turns are prepended (scrollAnchorKey changes).
+  const prevAnchorKey = useRef(scrollAnchorKey)
+  const prevAnchorScrollHeight = useRef<number | null>(null)
+  const prevAnchorScrollTop = useRef(0)
+  useLayoutEffect(() => {
+    const element = scrollRef.current
+    if (!element) return
+    if (prevAnchorKey.current !== scrollAnchorKey && prevAnchorScrollHeight.current !== null && !pinnedRef.current) {
+      const delta = element.scrollHeight - prevAnchorScrollHeight.current
+      if (delta !== 0) {
+        element.scrollTop = prevAnchorScrollTop.current + delta
+        lastTop.current = element.scrollTop
+      }
+    }
+    prevAnchorKey.current = scrollAnchorKey
+    prevAnchorScrollHeight.current = element.scrollHeight
+    prevAnchorScrollTop.current = element.scrollTop
+  })
 
   // The floating part's height pads the end of the log, so the last message scrolls clear of
   // the composer; the scrollbar's width keeps the composer on the same column as the text.
@@ -303,7 +369,7 @@ export function ConversationLog({
   const pill = !pinned && !landingMode
 
   return (
-    <LogContext value={{ scrollToBottom, scrollToTurn, pinned }}>
+    <LogContext value={{ scrollToBottom, scrollToTurn, preserveScrollAnchor, pinned }}>
       <AiSurfaceProvider surface={surface}>
         <AskDockProvider narrow={narrow}>
           <div

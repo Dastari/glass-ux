@@ -122,6 +122,8 @@ export interface RelationshipCanvasProps<T = unknown> {
   emptyIcon?: ReactNode
   /** Receives the canvas's commands (zoom, fit, auto layout) for a host toolbar. */
   actionsRef?: RefObject<RelationshipCanvasActions | null>
+  /** Extra right-edge inset (in CSS pixels) applied to the floating controls stack, so it stays clear of a host drawer or side inspector. */
+  controlsInset?: number
   className?: string
 }
 
@@ -251,6 +253,7 @@ export function RelationshipCanvas<T = unknown>({
   emptyText,
   emptyIcon,
   actionsRef,
+  controlsInset,
   className,
 }: RelationshipCanvasProps<T>) {
   const messages = useMessages(relationshipCanvasMessages)
@@ -746,7 +749,7 @@ export function RelationshipCanvas<T = unknown>({
             const active = related.has(edge.id)
             const text = edge.cardinality === "many" ? messages.many(edge.label ?? "") : edge.label
             return (
-              <g key={edge.id} className="fa-relationship-edge" data-edge-id={edge.id} data-active={active ? "" : undefined}>
+              <g key={edge.id} className="fa-relationship-edge" data-edge-id={edge.id} data-edge-style={edge.style} data-active={active ? "" : undefined}>
                 <path d={path} markerEnd={`url(#${markerId}${active ? "-active" : ""})`} />
                 {text ? (
                   <text x={labelX} y={labelY} textAnchor="middle">
@@ -774,7 +777,13 @@ export function RelationshipCanvas<T = unknown>({
     ) : null
 
   return (
-    <div ref={rootRef} className={cx("fa-relationship", className)} data-framed={framed ? "" : undefined} data-ready={ready ? "" : undefined}>
+    <div
+      ref={rootRef}
+      className={cx("fa-relationship", className)}
+      style={controlsInset ? ({ "--fa-relationship-controls-inset": `${Math.round(controlsInset)}px` } as CSSProperties) : undefined}
+      data-framed={framed ? "" : undefined}
+      data-ready={ready ? "" : undefined}
+    >
       <span ref={probeRef} className="fa-relationship-probe" aria-hidden />
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the pointer surface: the listbox inside carries every key */}
       <div

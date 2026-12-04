@@ -8,6 +8,12 @@ import { useDialogGuard } from "./use-dialog-guard.js"
 export interface SettingsSection extends VerticalTabItem {
   /** The section's content. No heading that repeats the tab label (R2.1). */
   content: ReactNode
+  /**
+   * How this section's pane lays out its content: `"form"` (default, single-column form width),
+   * `"wide"` (full pane width, scrolls vertically), or `"fill"` (full pane width and height so
+   * an embedded `DataTable` or split view scrolls inside its own body).
+   */
+  layout?: "form" | "wide" | "fill"
 }
 
 export interface SettingsDialogProps {
@@ -126,7 +132,12 @@ export function SettingsSections({ sections, section, defaultSection, onSectionC
         aria-label={label}
       >
         {sections.map((item) => (
-          <VerticalTabs.Panel key={item.value} value={item.value} keepMounted={keepMounted}>
+          <VerticalTabs.Panel
+            key={item.value}
+            value={item.value}
+            layout={item.layout && item.layout !== "form" ? item.layout : "default"}
+            keepMounted={keepMounted}
+          >
             {item.content}
           </VerticalTabs.Panel>
         ))}

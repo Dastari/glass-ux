@@ -67,6 +67,10 @@ export const schedulerMessages = defineMessages("scheduler", {
   refused: (title: string, reason: string | null) => (reason ? `${title} cannot go there: ${reason}` : `${title} cannot go there`),
   /** A row and a time together: "Andrew French, Tuesday 2 June". */
   atResource: (resource: string, when: string) => `${resource}, ${when}`,
+  /** Button to add an event on a calendar day or all-day cell. */
+  addOnDay: (day: string) => `Add on ${day}`,
+  /** Button to add an event on an occupied timeline cell. */
+  addForResource: ({ resource, day }: { resource: string; day: string }) => `Add for ${resource} on ${day}`,
 })
 
 declare module "../../lib/i18n/catalog.js" {

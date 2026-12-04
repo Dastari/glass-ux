@@ -16,6 +16,7 @@ as the dialog closes. `onEdit` hands the image to a host's own editor.
 | alt | `string \| undefined` | See type | no | — | The picture's text alternative. Default "Chosen image". |
 | aria-label | `string \| undefined` | See type | no | — | Accessible name when no Field label names the control. |
 | aspect | `ImageCropAspect \| undefined` | See type | no | "free" | Width ÷ height the crop keeps, or `"free"`. Default `"free"`. |
+| aspectRatio | `number \| `${number}/${number}` \| undefined` | See type | no | — | Preview thumbnail aspect ratio (width ÷ height as a number, e.g. `2`, or a ratio string such as `"2/1"` or `"16/9"`), for wide banners and logos when `aspect` is `"free"` or differs from the thumbnail shape. Defaults to `aspect` when numeric, otherwise `1`. |
 | aspects | `readonly ImageCropAspectOption[] \| undefined` | See type | no | — | Shapes to choose between in the dialog. |
 | className | `string \| undefined` | See type | no | — | Layout only. |
 | defaultValue | `ImageFieldValue \| undefined` | See type | no | null | The starting image when uncontrolled. |

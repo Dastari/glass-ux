@@ -14,8 +14,18 @@
   }
   /* The track gives way only when it would be shorter than its reading ("100%" needs
      about 2.5rem); a column at its minimum width keeps the bar. */
+  @container (width < 4.5rem) {
+    .fa-meter-cell[data-collapse="sm"] .fa-meter-track {
+      display: none;
+    }
+  }
   @container (width < 5.5rem) {
-    .fa-meter-cell .fa-meter-track {
+    .fa-meter-cell:is(:not([data-collapse]), [data-collapse="md"]) .fa-meter-track {
+      display: none;
+    }
+  }
+  @container (width < 7.5rem) {
+    .fa-meter-cell[data-collapse="lg"] .fa-meter-track {
       display: none;
     }
   }

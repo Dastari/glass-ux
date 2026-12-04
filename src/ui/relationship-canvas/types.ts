@@ -45,6 +45,9 @@ export interface RelationshipEndpoint {
   row?: string
 }
 
+/** Semantic edge visual style: `"observed"` (solid), `"stale"` (dashed muted), `"expired"` (dotted dim), `"containment"` (soft structural). */
+export type RelationshipEdgeStyle = "observed" | "stale" | "expired" | "containment"
+
 /** A directed link from one row (or header) to another, on another card or the same one. */
 export interface RelationshipEdge {
   /** Unique on the canvas. */
@@ -56,6 +59,8 @@ export interface RelationshipEdge {
   label?: string
   /** `many` marks a to-many link in its label. Default `one`. */
   cardinality?: "one" | "many"
+  /** Optional visual edge style for observed, stale, expired or containment edges. */
+  style?: RelationshipEdgeStyle
 }
 
 /** The card geometry, in CSS pixels; the canvas reads it from its tokens. */

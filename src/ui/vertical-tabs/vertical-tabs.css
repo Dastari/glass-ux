@@ -104,9 +104,25 @@
     padding: var(--focus-reach);
     margin: calc(var(--focus-reach) * -1);
   }
+  .fa-vtabs-content:has(> .fa-vtabs-panel[data-panel-layout="fill"]:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
   .fa-vtabs-panel {
     min-width: 0;
     outline: none;
+  }
+  .fa-vtabs-panel[data-panel-layout="wide"] {
+    width: 100%;
+  }
+  .fa-vtabs-panel[data-panel-layout="fill"]:not([hidden]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
   }
   .fa-vtabs-panel:focus-visible {
     outline: var(--focus-ring-width) solid var(--accent-ring);

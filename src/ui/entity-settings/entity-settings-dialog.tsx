@@ -64,6 +64,12 @@ export interface EntitySettingsTab {
   fields?: readonly string[]
   /** The tab's rows: stacked fields and setting rows, one per row (R15). */
   content: ReactNode
+  /**
+   * How this tab's pane lays out its content: `"form"` (default, single-column `--form-measure`),
+   * `"wide"` (full pane width for tables or multi-column views), or `"fill"` (full pane width and
+   * height so a `DataTable` scrolls inside its own body without a second dialog scrollbar).
+   */
+  layout?: "form" | "wide" | "fill"
 }
 
 /** What `identity` takes: an EntityIdentity's props. The dialog chooses its tier and heading. */
@@ -391,19 +397,27 @@ export function EntitySettingsDialog<T = unknown>({
     description: messages.discardDescription,
   })
 
-  const sections: SettingsSection[] = tabs.map((entry) => ({
-    value: entry.value,
-    label: entry.label,
-    icon: entry.icon,
-    marker: markers[entry.value] as TabMarker | undefined,
-    content: loading ? (
-      <TabSkeleton />
-    ) : (
-      <div className="fa-form-stack fa-entity-settings-tab" data-settings-tab={entry.value}>
-        {entry.content}
-      </div>
-    ),
-  }))
+  const sections: SettingsSection[] = tabs.map((entry) => {
+    const tabLayout = entry.layout ?? "form"
+    return {
+      value: entry.value,
+      label: entry.label,
+      icon: entry.icon,
+      layout: tabLayout,
+      marker: markers[entry.value] as TabMarker | undefined,
+      content: loading ? (
+        <TabSkeleton />
+      ) : (
+        <div
+          className={tabLayout === "form" ? "fa-form-stack fa-entity-settings-tab" : "fa-entity-settings-tab"}
+          data-settings-tab={entry.value}
+          data-layout={tabLayout === "form" ? undefined : tabLayout}
+        >
+          {entry.content}
+        </div>
+      ),
+    }
+  })
 
   const conflict = conflicts.find((entry) => tabOf(entry.fields)?.value === current) ?? conflicts[0]
   const conflictTab = conflict ? tabOf(conflict.fields) : undefined

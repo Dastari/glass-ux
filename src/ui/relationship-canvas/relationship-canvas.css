@@ -107,6 +107,26 @@
     stroke: var(--line-strong);
     stroke-width: var(--border-width-strong);
   }
+  .fa-relationship-edge[data-edge-style="observed"] > path {
+    stroke: var(--line-strong);
+    stroke-dasharray: none;
+  }
+  .fa-relationship-edge[data-edge-style="stale"] > path {
+    stroke: var(--fg-muted);
+    stroke-dasharray: var(--space-1-5) var(--space-1);
+    opacity: 0.8;
+  }
+  .fa-relationship-edge[data-edge-style="expired"] > path {
+    stroke: var(--fg-subtle);
+    stroke-dasharray: var(--border-width-strong) var(--space-1);
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .fa-relationship-edge[data-edge-style="containment"] > path {
+    stroke: var(--fg-subtle);
+    stroke-width: calc(var(--border-width-strong) * 1.5);
+    opacity: 0.65;
+  }
   .fa-relationship-edge > text {
     fill: var(--fg-muted);
     font-size: var(--type-overline-size);
@@ -115,6 +135,7 @@
   .fa-relationship-edge[data-active] > path {
     stroke: var(--accent);
     stroke-width: calc(var(--border-width) * 2);
+    opacity: 1;
   }
   .fa-relationship-edge[data-active] > text {
     fill: var(--accent-text);
@@ -237,7 +258,7 @@
   .fa-relationship-controls {
     position: absolute;
     top: var(--space-3);
-    right: var(--space-3); /* logical:allow matches TopologyCanvas: controls over a physical map */
+    right: calc(var(--fa-relationship-controls-inset, 0px) + var(--space-3)); /* logical:allow matches TopologyCanvas: controls over a physical map */
     z-index: var(--z-raised);
     display: flex;
     flex-direction: column;
@@ -258,7 +279,7 @@
     }
     .fa-relationship-controls {
       top: var(--space-2);
-      right: var(--space-2); /* logical:allow matches TopologyCanvas: controls over a physical map */
+      right: calc(var(--fa-relationship-controls-inset, 0px) + var(--space-2)); /* logical:allow matches TopologyCanvas: controls over a physical map */
     }
   }
   @container (height < 8rem) {

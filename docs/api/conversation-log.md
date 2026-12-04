@@ -31,12 +31,14 @@ A11y      role="log" without per-token chatter: completed answers are announced 
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| actionsRef | `RefObject<ConversationLogHandle \| null> \| undefined` | See type | no | — | Receives the log's imperative controls (`scrollToBottom`, `scrollToTurn`, `preserveScrollAnchor`, `pinned`). |
 | announcement | `string \| undefined` | See type | no | — | Polite announcement for completed answers (never per token). |
 | children | `ReactNode` | See type | no | — | The content or component slots rendered inside the component. |
 | footer | `ReactNode` | See type | no | — | Floats over the bottom of the log on the reading column: the composer. |
 | label | `string \| undefined` | See type | no | — | Accessible name. |
 | landing | `ReactNode` | See type | no | — | The empty conversation: shown centred above the composer until the first message (the hero). While set, the composer sits with it in the middle; when it clears, the same composer moves to its floating place at the bottom. |
 | landingFooter | `ReactNode` | See type | no | — | Under the composer on the landing: suggestions. |
+| scrollAnchorKey | `unknown` | See type | no | — | Change this value whenever older content is prepended above the viewport (for example, the id of the earliest loaded message): the log keeps the reader's scroll position anchored to what they were reading instead of jumping. |
 | surface | `AiSurface \| undefined` | "canvas", "float", "panel" | no | "panel" | canvas: the full-page conversation · panel: docked panes, windows, the gallery. |
 | turns | `TurnAnchor[] \| undefined` | See type | no | — | Prompts for the turn navigator (shown when the log is wide enough). |
 

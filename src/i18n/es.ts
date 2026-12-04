@@ -2519,6 +2519,8 @@ export default defineMessagePack("es", {
     copied: (title, when) => `${title} copiado a ${when}`,
     refused: (title, reason) => (reason ? `${title} no puede ir ahí: ${reason}` : `${title} no puede ir ahí`),
     atResource: (resource, when) => `${resource}, ${when}`,
+    addOnDay: (day) => `Añadir el ${day}`,
+    addForResource: ({ resource, day }) => `Añadir para ${resource} el ${day}`,
     allDayOn: (when) => `${when}, todo el día`,
   },
   spinner: {

@@ -2519,6 +2519,8 @@ export default defineMessagePack("zh-Hans", {
     copied: (title, when) => `已将 ${title} 复制到${when}`,
     refused: (title, reason) => (reason ? `${title} 无法移到该处：${reason}` : `${title} 无法移到该处`),
     atResource: (resource, when) => `${resource}，${when}`,
+    addOnDay: (day) => `在${day}添加`,
+    addForResource: ({ resource, day }) => `为${resource}在${day}添加`,
     allDayOn: (when) => `${when}，全天`,
   },
   spinner: {

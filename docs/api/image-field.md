@@ -14,6 +14,7 @@ ImageInput bound to an `ImageFieldValue` form field. Pair it with `imageSchema()
 | aria-label | `string \| undefined` | See type | no | — | Accessible name when no Field label names the control. |
 | aside | `ReactNode` | See type | no | — | Right side of the label row: a live value readout or a small link. |
 | aspect | `ImageCropAspect \| undefined` | See type | no | — | Width ÷ height the crop keeps, or `"free"`. Default `"free"`. |
+| aspectRatio | `number \| `${number}/${number}` \| undefined` | See type | no | — | Preview thumbnail aspect ratio (width ÷ height as a number, e.g. `2`, or a ratio string such as `"2/1"` or `"16/9"`), for wide banners and logos when `aspect` is `"free"` or differs from the thumbnail shape. Defaults to `aspect` when numeric, otherwise `1`. |
 | aspects | `readonly ImageCropAspectOption[] \| undefined` | See type | no | — | Shapes to choose between in the dialog. |
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
 | fields | `boolean \| undefined` | false, true | no | — | Show number fields in the dialog. Default true. |

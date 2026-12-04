@@ -207,6 +207,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    gap: var(--space-half);
     min-width: calc(var(--control-h-xs) - var(--space-1));
     height: calc(var(--control-h-xs) - var(--space-1));
     padding-inline: var(--space-1-5);
@@ -219,19 +220,39 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .fa-count-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .fa-count-icon > :is(svg, .fa-icon) {
+    width: 0.85em; /* tokens:allow scales with the badge's own type size */
+    height: 0.85em; /* tokens:allow scales with the badge's own type size */
+  }
+  .fa-count[data-icon-only] {
+    padding-inline: 0;
+  }
   .fa-count[data-tone="accent"] {
     --_bg: var(--accent-soft);
     --_fg: var(--accent-text);
+  }
+  .fa-count[data-tone="success"] {
+    --_bg: var(--success-soft);
+    --_fg: var(--success-text);
+  }
+  .fa-count[data-tone="warning"] {
+    --_bg: var(--warning-soft);
+    --_fg: var(--warning-text);
   }
   .fa-count[data-tone="danger"] {
     --_bg: var(--danger);
     --_fg: var(--danger-fg);
   }
-  /* Overlay: a count on another element's corner (an avatar, a rail icon, a dock icon, an
-     entity tile). Always a solid fill with its foreground (R20.7 checks every pair) and the
-     shared corner cut-out (below), so it separates from the face it sits on. Never soft: a
-     translucent tint over a face reads as part of the face. */
-  .fa-count[data-overlay]::before {
+  /* Overlay: a count or short status mark on another element's corner (an avatar, a rail icon,
+     a dock icon, an entity tile). Always a solid fill with its foreground (R20.7 checks every
+     pair) and the shared corner cut-out (below), so it separates from the face it sits on. */
+  .fa-count[data-overlay][data-count]::after {
     content: attr(data-count);
   }
   .fa-count[data-overlay] {
@@ -245,9 +266,20 @@
     line-height: 1;
     font-weight: var(--weight-semibold);
   }
+  .fa-count[data-overlay][data-icon-only] {
+    padding-inline: 0;
+  }
   .fa-count[data-overlay][data-tone="accent"] {
     --_bg: var(--accent);
     --_fg: var(--accent-fg);
+  }
+  .fa-count[data-overlay][data-tone="success"] {
+    --_bg: var(--success);
+    --_fg: var(--success-fg);
+  }
+  .fa-count[data-overlay][data-tone="warning"] {
+    --_bg: var(--warning);
+    --_fg: var(--warning-fg);
   }
   .fa-count[data-overlay][data-tone="danger"] {
     --_bg: var(--danger);

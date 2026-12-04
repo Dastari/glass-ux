@@ -123,10 +123,15 @@ export function StatusDot({ status, label, overlay = false, className, ...rest }
 // ── Counts ──────────────────────────────────────────────────────────────────
 
 export interface CountBadgeProps extends Omit<ComponentProps<"span">, "children"> {
-  value: number
+  /** Numeric count. Omit when passing a short non-numeric `label` (such as `"14m"`) or `icon` alone. */
+  value?: number
+  /** Short non-numeric text (such as `"14m"` for a countdown). Takes precedence over `value` when set. */
+  label?: string
+  /** Optional leading icon (such as a lock), sized to the badge. */
+  icon?: ReactNode
   /** Above this, show "max+". */
   max?: number
-  tone?: Extract<BadgeTone, "neutral" | "accent" | "danger">
+  tone?: Extract<BadgeTone, "neutral" | "accent" | "success" | "warning" | "danger">
   /**
    * It sits on another element's corner (an avatar, a rail or dock icon, an entity tile):
    * a solid fill and a ring in the colour beneath, never the soft tint. Position it from
@@ -141,14 +146,28 @@ export function countText(value: number, locale: string, max = 999): string {
   return value > max ? `${number.format(max)}+` : number.format(value)
 }
 
-/** A number beside a navigation item or group ("Endpoints 12"), or on a corner (overlay). Tabular figures. */
-export function CountBadge({ value, max = 999, tone = "neutral", overlay = false, className, ...rest }: CountBadgeProps) {
-  const text = countText(value, useLocale(), max)
+/** A number or short status overlay beside a navigation item or on a corner (avatar, tile, icon). Tabular figures. */
+export function CountBadge({ value, label, icon, max = 999, tone = "neutral", overlay = false, className, ...rest }: CountBadgeProps) {
+  const locale = useLocale()
+  const text = label !== undefined ? label : value !== undefined ? countText(value, locale, max) : ""
   // An overlay is drawn by CSS from data-count: a mark on another control's face (an avatar,
   // a rail icon, a tile), which says the count in its own name; text there would have to be
   // repeated in that name (WCAG 2.5.3). Beside a label, the count is text and part of the name.
   return (
-    <span {...rest} className={cx("fa-count", className)} data-tone={tone} data-overlay={overlay ? "" : undefined} data-count={overlay ? text : undefined} data-numeric>
+    <span
+      {...rest}
+      className={cx("fa-count", className)}
+      data-tone={tone}
+      data-overlay={overlay ? "" : undefined}
+      data-count={overlay && text ? text : undefined}
+      data-icon-only={icon && !text ? "" : undefined}
+      data-numeric
+    >
+      {icon ? (
+        <span className="fa-count-icon" aria-hidden>
+          {icon}
+        </span>
+      ) : null}
       {overlay ? null : text}
     </span>
   )

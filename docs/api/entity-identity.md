@@ -11,6 +11,7 @@ Present a host-defined entity with its glyph or avatar, readable name and suppor
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | actions | `ActionSet<T> \| undefined` | See type | no | — | The entity's actions (R12): ActionBar in the header, ⋯ in compact and row, right-click everywhere. |
+| avatar | `ReactNode` | See type | no | — | An unframed avatar element (such as `ContextAvatar`) rendered in the icon slot across every tier without `.fa-tile-icon`'s border or fill frame. Beats `image` and `icon`; beaten by `portrait`. |
 | count | `EntityCount \| undefined` | See type | no | — | Item count shown by the component. |
 | facts | `ReactNode \| readonly string[]` | See type | no | — | Data only (R2.2): model · firmware · IP. An array joins with " · ". |
 | fill | `boolean \| undefined` | false, true | no | — | `auto` only: the identity fills a box with a definite height, so height takes part. |

@@ -36,6 +36,10 @@
     padding: var(--focus-reach);
     margin: calc(var(--focus-reach) * -1);
   }
+  .fa-icon-picker[data-disabled] .fa-icon-list {
+    opacity: var(--opacity-disabled, 0.5);
+    pointer-events: none;
+  }
   .fa-icon-option {
     display: grid;
     place-items: center;

@@ -138,12 +138,13 @@ export interface SchedulerProps<E extends SchedulerEvent = SchedulerEvent, R ext
    */
   cellActions?: ActionSet<SchedulerCell>
   /**
-   * Timeline: where the "+" for adding shows under a mouse. "overlay" (default) fills the empty
-   * day under the pointer, so a day full of events has none. "strip" reserves a short row under
-   * the events of any row that has them, where the "+" for the column under the pointer shows,
-   * even over an event; a click or tap there selects the day as empty time does.
+   * Timeline: where the "+" for adding shows under a mouse. `"corner"` (default) shows the
+   * centred "+" on empty days and a compact floating "+" button in the cell's top corner when
+   * hovering an occupied day, so you can always add another event without adding row height.
+   * `"strip"` reserves a short row under the events of any row that has them, where the "+" for
+   * the column under the pointer shows, even over an event. `"overlay"` fills only empty days.
    */
-  slotAffordance?: "overlay" | "strip"
+  slotAffordance?: "corner" | "strip" | "overlay"
   /** Timeline: a row's heading, instead of its title and description. */
   renderResource?: (resource: R, info: SchedulerResourceRenderInfo) => ReactNode
   /** Timeline: the heading above the row headings ("Staff", a search field). Default "Resources". */
@@ -254,7 +255,7 @@ export function Scheduler<E extends SchedulerEvent = SchedulerEvent, R extends S
   renderEvent,
   eventActions,
   cellActions,
-  slotAffordance = "overlay",
+  slotAffordance = "corner",
   renderResource,
   resourceHeader,
   resourceWidth,

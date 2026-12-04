@@ -3,6 +3,21 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.23 → 0.19.24
+
+No code edits are needed. Review:
+
+- `Scheduler` timeline `slotAffordance` now defaults to `"corner"` (showing a compact floating `+`
+  button on occupied cells without adding row height); pass `slotAffordance="overlay"` or
+  `slotAffordance="strip"` to force either alternative. Continuous month timelines add a sticky
+  month super-header above the day row.
+- Public APIs added for #58 (`CountBadge` `label`/`icon`/`success`/`warning`, `IconPicker`
+  `disabled`, `Meter` `thresholds`, `EntityIdentity` `avatar`, `ImageInput` `aspectRatio`,
+  `EntitySettingsTab` / `SettingsSection` / `VerticalTabs.Panel` `layout`, `TopologyCanvas` &
+  `RelationshipCanvas` edge `style` + `controlsInset`, `SparklineCell` `collapseSparkline` &
+  `MeterCell` `collapseTrack`, `ConversationLog` `actionsRef` / `scrollAnchorKey`, and `Surface`
+  `interactive` / `selected`) replace consumer `.fa-*` overrides.
+
 ## 0.19.22 → 0.19.23
 
 No code edits are needed. Review:

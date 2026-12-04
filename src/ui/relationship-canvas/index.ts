@@ -7,6 +7,7 @@ export type {
   RelationshipCard,
   RelationshipEdge,
   RelationshipEdgePath,
+  RelationshipEdgeStyle,
   RelationshipEndpoint,
   RelationshipMetrics,
   RelationshipPoint,

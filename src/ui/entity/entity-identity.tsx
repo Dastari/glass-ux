@@ -122,6 +122,11 @@ export interface EntityIdentityProps<T = unknown> extends Omit<HTMLAttributes<HT
   icon?: ReactNode
   /** An illustration or image (`<img alt="">`) for the header, compact and icon tiers. */
   image?: ReactNode
+  /**
+   * An unframed avatar element (such as `ContextAvatar`) rendered in the icon slot across every
+   * tier without `.fa-tile-icon`'s border or fill frame. Beats `image` and `icon`; beaten by `portrait`.
+   */
+  avatar?: ReactNode
   /** A person in the icon slot at every tier, with the glyph as a corner mark. Beats `image`. */
   portrait?: EntityPortrait
   /** Controlled view state, including loading, empty and error states. */
@@ -274,20 +279,20 @@ function EntityPortraitSlot({ portrait, icon }: { portrait: EntityPortrait; icon
 }
 
 /** The bare glyph with its corner marks: rows, chips and anywhere a small mark names the entity. */
-function EntityGlyph({ icon, portrait, state, count, labelled = true, className, badge }: EntityBadgeProps & { icon: ReactNode; portrait?: EntityPortrait; className?: string; badge?: ReactNode }) {
+function EntityGlyph({ icon, avatar, portrait, state, count, labelled = true, className, badge }: EntityBadgeProps & { icon: ReactNode; avatar?: ReactNode; portrait?: EntityPortrait; className?: string; badge?: ReactNode }) {
   return (
-    <span className={cx("fa-entity-glyph", className)} data-portrait={portrait ? "" : undefined}>
-      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : icon}
+    <span className={cx("fa-entity-glyph", className)} data-portrait={portrait ? "" : undefined} data-avatar={avatar && !portrait ? "" : undefined}>
+      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : (avatar ?? icon)}
       {badge !== undefined ? badge : <EntityBadge state={state} count={count} labelled={labelled} />}
     </span>
   )
 }
 
-/** The icon tile (header, compact, icon): a portrait, else the image when there is one, else the glyph. */
-function EntityTile({ icon, image, portrait, state, count, labelled, badge }: EntityBadgeProps & { icon?: ReactNode; image?: ReactNode; portrait?: EntityPortrait; badge?: ReactNode }) {
+/** The icon tile (header, compact, icon): a portrait, else an unframed avatar, else the image, else the glyph. */
+function EntityTile({ icon, image, avatar, portrait, state, count, labelled, badge }: EntityBadgeProps & { icon?: ReactNode; image?: ReactNode; avatar?: ReactNode; portrait?: EntityPortrait; badge?: ReactNode }) {
   return (
-    <span className="fa-tile-icon fa-entity-icon" data-image={image && !portrait ? "" : undefined} data-portrait={portrait ? "" : undefined}>
-      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : (image ?? icon)}
+    <span className="fa-tile-icon fa-entity-icon" data-image={image && !portrait && !avatar ? "" : undefined} data-avatar={avatar && !portrait ? "" : undefined} data-portrait={portrait ? "" : undefined}>
+      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : (avatar ?? image ?? icon)}
       {badge !== undefined ? badge : <EntityBadge state={state} count={count} labelled={labelled} />}
     </span>
   )
@@ -334,6 +339,7 @@ interface Parts<T> {
   icon?: ReactNode
   /** Image content or media definition. */
   image?: ReactNode
+  avatar?: ReactNode
   portrait?: EntityPortrait
   /** Controlled view state, including loading, empty and error states. */
   state?: EntityState
@@ -369,9 +375,9 @@ interface TierProps<T> {
 }
 
 function split<T>({ tier: _tier, fill: _fill, target: _target, ...props }: EntityIdentityProps<T>, targets: readonly T[]): TierProps<T> {
-  const { name, title, kind, icon, image, portrait, state, count, tags, facts, secondary, metric, tabs, actions, maxActions, href, onOpen, heading, size, onRemove, preview, slots, ...dom } = props
+  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, maxActions, href, onOpen, heading, size, onRemove, preview, slots, ...dom } = props
   return {
-    parts: { name, title, kind, icon, image, portrait, state, count, tags, facts, secondary, metric, tabs, actions, targets, maxActions, href, onOpen, heading, size, onRemove, preview, slots },
+    parts: { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, targets, maxActions, href, onOpen, heading, size, onRemove, preview, slots },
     dom,
   }
 }
@@ -483,7 +489,7 @@ function useHeaderFit(rowRef: RefObject<HTMLDivElement | null>, hasMetric: boole
 }
 
 function HeaderTier<T>({ parts, dom }: TierProps<T>) {
-  const { name, title, icon, image, portrait, state, count, tags, facts, metric, tabs, actions, targets, maxActions, href, onOpen, heading = "h1", slots } = parts
+  const { name, title, icon, image, avatar, portrait, state, count, tags, facts, metric, tabs, actions, targets, maxActions, href, onOpen, heading = "h1", slots } = parts
   const Heading = heading
   const factsNode = factsText(facts)
   const rowRef = useRef<HTMLDivElement>(null)
@@ -502,7 +508,7 @@ function HeaderTier<T>({ parts, dom }: TierProps<T>) {
     <header {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="header" data-metric={metric && !metricFits ? "hidden" : undefined}>
       <WithContextMenu actions={actions} targets={targets} name={name}>
         <div ref={rowRef} className="fa-entity-row" data-header-anchor="row">
-          {icon || image || portrait ? <EntityTile icon={icon} image={image} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} /> : null}
+          {icon || image || avatar || portrait ? <EntityTile icon={icon} image={image} avatar={avatar} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} /> : null}
           <div className="fa-entity-heading">
             <div className="fa-entity-titleline">
               <Heading className="fa-entity-title">
@@ -522,7 +528,7 @@ function HeaderTier<T>({ parts, dom }: TierProps<T>) {
 }
 
 function CompactTier<T>({ parts, dom }: TierProps<T>) {
-  const { name, title, kind, icon, image, portrait, state, count, tags, facts, actions, targets, href, onOpen, heading = "h2", slots } = parts
+  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, actions, targets, href, onOpen, heading = "h2", slots } = parts
   const Heading = heading
   const factsNode = factsText(facts)
   const stateNode = slots?.state !== undefined ? slots.state : state ? <EntityStateBadge state={state} size="sm" /> : null
@@ -530,7 +536,7 @@ function CompactTier<T>({ parts, dom }: TierProps<T>) {
   return (
     <WithContextMenu actions={actions} targets={targets} name={name}>
       <div {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="compact" role="group" aria-label={accessibleName(name, kind)}>
-        <EntityTile icon={icon} image={image} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} />
+        <EntityTile icon={icon} image={image} avatar={avatar} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} />
         <div className="fa-entity-heading">
           <div className="fa-entity-titleline">
             <Heading className="fa-entity-title">
@@ -548,14 +554,14 @@ function CompactTier<T>({ parts, dom }: TierProps<T>) {
 
 function RowTier<T>({ parts, dom }: TierProps<T>) {
   const locale = useLocale()
-  const { name, title, kind, icon, portrait, state, facts, secondary, actions, targets, href, onOpen, size, slots } = parts
+  const { name, title, kind, icon, avatar, portrait, state, facts, secondary, actions, targets, href, onOpen, size, slots } = parts
   const second = secondary ?? factsText(facts)
   const hasActions = Boolean(actions && targets.length)
   const interactive = Boolean(href || onOpen || hasActions)
   const content = (
     <>
       {/* A count would bury a 20px glyph; rows say it in their second line. */}
-      <EntityGlyph icon={icon} portrait={portrait} state={state} labelled={!interactive} />
+      <EntityGlyph icon={icon} avatar={avatar} portrait={portrait} state={state} labelled={!interactive} />
       <span className="fa-entity-text">
         <Name name={name} title={title} className="fa-entity-title" />
         {second ? <Line className="fa-entity-secondary">{second}</Line> : null}
@@ -647,11 +653,11 @@ function keyOpen(onOpen?: () => void) {
 function ChipTier<T>({ parts, dom }: TierProps<T>) {
   const messages = useMessages(entityMessages)
 
-  const { name, title, kind, icon, portrait, state, actions, targets, href, onOpen, size: sizeProp, onRemove, preview = true, slots } = parts
+  const { name, title, kind, icon, avatar, portrait, state, actions, targets, href, onOpen, size: sizeProp, onRemove, preview = true, slots } = parts
   const size = chipSize(sizeProp)
   const popup = usePopupMetrics()
   const label = accessibleName(name, kind, state)
-  const glyph = <EntityGlyph icon={icon} portrait={portrait} state={state} labelled={false} badge={slots?.badge} className="fa-entity-chip-glyph" />
+  const glyph = <EntityGlyph icon={icon} avatar={avatar} portrait={portrait} state={state} labelled={false} badge={slots?.badge} className="fa-entity-chip-glyph" />
   const common = { ...dom, ...stateData(state), className: cx("fa-entity", dom.className), "data-tier": "chip", "data-size": size }
   const opens = Boolean(href || onOpen)
   const hasActions = Boolean(actions && targets.length)
@@ -733,11 +739,11 @@ function ChipTier<T>({ parts, dom }: TierProps<T>) {
 }
 
 function IconTier<T>({ parts, dom }: TierProps<T>) {
-  const { name, kind, icon, image, portrait, state, count, actions, targets, href, onOpen, slots } = parts
+  const { name, kind, icon, image, avatar, portrait, state, count, actions, targets, href, onOpen, slots } = parts
   const label = accessibleName(name, kind, state)
   const tile = (
     <>
-      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : (image ?? icon)}
+      {portrait ? <EntityPortraitSlot portrait={portrait} icon={icon} /> : (avatar ?? image ?? icon)}
       {slots?.badge !== undefined ? slots.badge : <EntityBadge state={state} count={count} labelled={false} />}
     </>
   )
@@ -746,7 +752,8 @@ function IconTier<T>({ parts, dom }: TierProps<T>) {
     ...stateData(state),
     className: cx("fa-entity fa-tile-icon fa-entity-icon", dom.className),
     "data-tier": "icon",
-    "data-image": image && !portrait ? "" : undefined,
+    "data-image": image && !portrait && !avatar ? "" : undefined,
+    "data-avatar": avatar && !portrait ? "" : undefined,
     "data-portrait": portrait ? "" : undefined,
     "aria-label": label,
   }

@@ -24,6 +24,12 @@ export interface ImageInputProps {
   onValueChange?: (value: ImageFieldValue) => void
   /** Width ÷ height the crop keeps, or `"free"`. Default `"free"`. */
   aspect?: ImageCropAspect
+  /**
+   * Preview thumbnail aspect ratio (width ÷ height as a number, e.g. `2`, or a ratio string
+   * such as `"2/1"` or `"16/9"`), for wide banners and logos when `aspect` is `"free"` or
+   * differs from the thumbnail shape. Defaults to `aspect` when numeric, otherwise `1`.
+   */
+  aspectRatio?: number | `${number}/${number}`
   /** Shapes to choose between in the dialog. */
   aspects?: readonly ImageCropAspectOption[]
   /** `round` shows a round thumbnail and crop. Default `rect`. */
@@ -73,6 +79,13 @@ function usePreview(value: ImageFieldValue) {
   return typeof value === "string" ? value || null : url
 }
 
+function parseAspectRatio(value: number | `${number}/${number}` | undefined): number | null {
+  if (typeof value === "number") return Number.isFinite(value) && value > 0 ? value : null
+  if (typeof value !== "string") return null
+  const [w, h] = value.split("/").map(Number)
+  return w && h && Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0 ? w / h : null
+}
+
 /**
  * An image as a form value: a thumbnail with Add, or Replace, Crop, Edit and Remove. Choosing an
  * image opens `ImageCropDialog`, and a file dropped on the thumbnail opens it ready to crop. The
@@ -84,6 +97,7 @@ export function ImageInput({
   defaultValue = null,
   onValueChange,
   aspect = "free",
+  aspectRatio,
   aspects,
   shape = "rect",
   requirements,
@@ -111,7 +125,7 @@ export function ImageInput({
   const depth = useRef(0)
   const primary = useRef<HTMLButtonElement>(null)
   const editable = !readOnly && !disabled
-  const ratio = typeof aspect === "number" ? aspect : 1
+  const ratio = parseAspectRatio(aspectRatio) ?? (typeof aspect === "number" ? aspect : 1)
   const original = value && typeof value === "object" ? value.original : null
 
   const openWith = (next: File | null) => {
@@ -161,8 +175,9 @@ export function ImageInput({
       <span
         className="fa-image-input-tile"
         data-shape={shape}
+        data-wide={ratio > 1 ? "" : undefined}
         data-dragging={dragging ? "" : undefined}
-        style={{ "--_aspect": ratio, "--_fit": Math.min(1, ratio) } as CSSProperties}
+        style={{ "--_aspect": ratio, "--_fit": ratio > 1 ? Math.min(2, ratio) : Math.min(1, ratio) } as CSSProperties}
       >
         {src ? <img src={src} alt={alt ?? t.chosenImage} draggable={false} /> : <IconImage aria-label={t.noImage} />}
       </span>

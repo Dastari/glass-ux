@@ -2519,6 +2519,8 @@ export default defineMessagePack("ja", {
     copied: (title, when) => `${title}を${when}にコピーしました`,
     refused: (title, reason) => (reason ? `${title}はそこに移動できません: ${reason}` : `${title}はそこに移動できません`),
     atResource: (resource, when) => `${resource}、${when}`,
+    addOnDay: (day) => `${day}に追加`,
+    addForResource: ({ resource, day }) => `${resource}の${day}に追加`,
     allDayOn: (when) => `${when}、終日`,
   },
   spinner: {

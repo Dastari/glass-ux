@@ -9,6 +9,7 @@ export type {
   LaidOutEdge,
   LaidOutNode,
   TopologyClusterSpec,
+  TopologyEdgeStyle,
   TopologyLayout,
   TopologyLink,
   TopologyLinkKind,

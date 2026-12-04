@@ -133,8 +133,31 @@
     stroke-dasharray: var(--space-1-5) var(--space-1-5);
     stroke-linecap: butt;
   }
+  .fa-topology-link[data-edge-style="observed"] {
+    stroke: var(--line-strong);
+    stroke-dasharray: none;
+  }
+  .fa-topology-link[data-edge-style="stale"] {
+    stroke: var(--fg-muted);
+    stroke-dasharray: var(--space-1-5) var(--space-1);
+    stroke-linecap: butt;
+    opacity: 0.8;
+  }
+  .fa-topology-link[data-edge-style="expired"] {
+    stroke: var(--fg-subtle);
+    stroke-dasharray: var(--border-width-strong) var(--space-1);
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .fa-topology-link[data-edge-style="containment"] {
+    stroke: var(--fg-subtle);
+    stroke-width: calc(var(--border-width-strong) * 1.5);
+    stroke-dasharray: none;
+    opacity: 0.65;
+  }
   .fa-topology-link[data-active] {
     stroke: var(--accent);
+    opacity: 1;
   }
   .fa-topology-link-label {
     position: absolute;
@@ -270,7 +293,7 @@
   .fa-topology-controls {
     position: absolute;
     top: calc(var(--_in-top) + var(--space-3));
-    right: calc(var(--_in-right) + var(--space-3)); /* logical:allow topology drawing and measured viewport insets use physical coordinates */
+    right: calc(var(--_in-right) + var(--fa-topology-controls-inset, 0px) + var(--space-3)); /* logical:allow topology drawing and measured viewport insets use physical coordinates */
     display: flex;
     flex-direction: column;
     gap: var(--space-2);

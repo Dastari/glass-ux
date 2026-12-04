@@ -23,7 +23,13 @@ export interface SparklineCellProps {
   /** Unit after a thin space: "%", "ms". */
   unit?: string;
   /** The value printed beside the line (defaults to the last point). */
-  value?: number;
+  value?: number
+  /**
+   * Hide the sparkline graphic when the column narrows so the tabular reading stays legible:
+   * `true` / `"md"` (default, below 6rem), `"sm"` (below 4.5rem), `"lg"` (below 8rem), or
+   * `false` to keep the sparkline visible at every width.
+   */
+  collapseSparkline?: boolean | "sm" | "md" | "lg"
 }
 
 /**
@@ -37,6 +43,7 @@ export function SparklineCell({
   label,
   unit,
   value,
+  collapseSparkline = true,
 }: SparklineCellProps) {
   const m = useDataTableCellMessages();
   const locale = useLocale();
@@ -47,8 +54,9 @@ export function SparklineCell({
         { label: label, current: formatWithUnit(current ?? stats.last, unit, 0, locale), low: formatWithUnit(stats.min, unit, 0, locale), high: formatWithUnit(stats.max, unit, 0, locale) },
       )
     : m.noData(label);
+  const collapse = collapseSparkline === false ? "never" : collapseSparkline === true ? "md" : collapseSparkline;
   return (
-    <span className="fa-dt-spark-cell">
+    <span className="fa-dt-spark-cell" data-collapse={collapse}>
       <span className="fa-dt-spark">
         <Sparkline data={values} domain={domain} tone={tone} label={summary} />
       </span>

@@ -19,9 +19,29 @@
   .fa-entity-settings-form {
     display: contents;
   }
-  /* A tab is one form column (fa-form-stack): rows on the field rhythm, groups apart. */
+  /* A tab is one form column (fa-form-stack): rows on the field rhythm, groups apart.
+     Tabs with layout="wide" or layout="fill" span the full pane width (and height for fill). */
   .fa-entity-settings-tab {
     padding-block: var(--space-1) var(--space-4);
+  }
+  .fa-entity-settings-tab[data-layout="wide"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  .fa-entity-settings-tab[data-layout="fill"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    padding-block: 0;
   }
   /* The identity tile in the header sits where the icon tile would. */
   .fa-dialog-media .fa-entity[data-tier="icon"] {

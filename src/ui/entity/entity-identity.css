@@ -101,10 +101,16 @@
   .fa-entity-icon {
     position: relative;
   }
-  .fa-entity-icon[data-image] {
+  .fa-entity-icon[data-image],
+  .fa-entity-icon[data-avatar] {
     border-color: transparent;
     background: none;
     box-shadow: none;
+  }
+  .fa-entity-icon[data-avatar] > :not(.fa-entity-dot):not(.fa-entity-count),
+  .fa-entity-glyph[data-avatar] > :not(.fa-entity-dot):not(.fa-entity-count) {
+    width: 100%;
+    height: 100%;
   }
   .fa-entity-icon > img {
     width: 100%;

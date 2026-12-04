@@ -68,7 +68,7 @@ export interface SchedulerContextValue {
   /** Timeline: the actions an empty cell's or a day heading's context menu offers. */
   cellActions?: ActionSet<SchedulerCell>
   /** Timeline: the add affordance under a mouse, over the empty day or in a strip under the events. */
-  slotAffordance: "overlay" | "strip"
+  slotAffordance: "corner" | "strip" | "overlay"
   /** Timeline: the compact form, one squeezed day column or a resource list under a day strip. */
   compactLayout: "squeeze" | "resource-list"
   renderResource?: (resource: SchedulerResource, info: SchedulerResourceRenderInfo) => ReactNode

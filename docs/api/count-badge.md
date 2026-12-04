@@ -1,6 +1,6 @@
 # CountBadge
 
-A number beside a navigation item or group ("Endpoints 12"), or on a corner (overlay). Tabular figures.
+A number or short status overlay beside a navigation item or on a corner (avatar, tile, icon). Tabular figures.
 
 `import { CountBadge } from "glass-ux/badge"`
 
@@ -10,10 +10,12 @@ A number beside a navigation item or group ("Endpoints 12"), or on a corner (ove
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| icon | `ReactNode` | See type | no | — | Optional leading icon (such as a lock), sized to the badge. |
+| label | `string \| undefined` | See type | no | — | Short non-numeric text (such as `"14m"` for a countdown). Takes precedence over `value` when set. |
 | max | `number \| undefined` | See type | no | 999 | Above this, show "max+". |
 | overlay | `boolean \| undefined` | false, true | no | false | It sits on another element's corner (an avatar, a rail or dock icon, an entity tile): a solid fill and a ring in the colour beneath, never the soft tint. Position it from the outside. |
-| tone | `"danger" \| "accent" \| "neutral" \| undefined` | "danger", "accent", "neutral" | no | "neutral" | The semantic tone. Use danger and warning for consequences and states. |
-| value | `number` | See type | yes | — | The controlled value. Keep it in application state and update it in the change callback. |
+| tone | `"danger" \| "warning" \| "success" \| "accent" \| "neutral" \| undefined` | "danger", "warning", "success", "accent", "neutral" | no | "neutral" | The semantic tone. Use danger and warning for consequences and states. |
+| value | `number \| undefined` | See type | no | — | Numeric count. Omit when passing a short non-numeric `label` (such as `"14m"`) or `icon` alone. |
 
 Inherited properties:
 

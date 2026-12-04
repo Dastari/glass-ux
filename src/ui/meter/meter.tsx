@@ -68,6 +68,13 @@ export interface MeterProps {
    *  `warningAt`, `dangerAt` or `direction`. A battery is `tone="success" direction="low-bad"`:
    *  green while charged, warning and danger as it runs down. */
   tone?: "neutral" | "data" | "success"
+  /**
+   * Show threshold marks and turn warning/danger past them. Defaults to `true` for `neutral`
+   * and `data`, and `false` for `success` unless `warningAt`, `dangerAt` or `direction` is set.
+   * Pass `false` with `tone="data"` for plain counts (such as licence seats) that have no
+   * warning threshold.
+   */
+  thresholds?: boolean
   /** Accessible name when there is no visible label. */
   "aria-label"?: string
   className?: string
@@ -88,6 +95,7 @@ export function Meter({
   direction: directionProp,
   layout = "stacked",
   tone = "neutral",
+  thresholds: thresholdsProp,
   className,
   "aria-label": ariaLabel,
 }: MeterProps) {
@@ -98,7 +106,8 @@ export function Meter({
   const warningAt = warningAtProp ?? METER_THRESHOLDS[direction].warningAt
   const dangerAt = dangerAtProp ?? METER_THRESHOLDS[direction].dangerAt
   // Success has no thresholds unless the host sets one, or says which way is bad.
-  const thresholds = tone !== "success" || warningAtProp !== undefined || dangerAtProp !== undefined || directionProp !== undefined
+  const thresholds =
+    thresholdsProp ?? (tone !== "success" || warningAtProp !== undefined || dangerAtProp !== undefined || directionProp !== undefined)
   const level = thresholds ? meterLevel(ratio, warningAt, dangerAt, direction) : "normal"
   const reading = valueText ?? formatPercent(locale, Math.round(ratio * 100))
   // The band is drawn in colour; it is spoken too.

@@ -2519,6 +2519,8 @@ export default defineMessagePack("ar", {
     copied: (title, when) => `تم نسخ ${title} إلى ${when}`,
     refused: (title, reason) => (reason ? `لا يمكن نقل ${title} إلى هناك: ${reason}` : `لا يمكن نقل ${title} إلى هناك`),
     atResource: (resource, when) => `${resource}، ${when}`,
+    addOnDay: (day) => `إضافة في ${day}`,
+    addForResource: ({ resource, day }) => `إضافة لـ ${resource} في ${day}`,
     allDayOn: (when) => `${when}، طوال اليوم`,
   },
   spinner: {

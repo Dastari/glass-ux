@@ -221,6 +221,16 @@
   .fa-window-body[data-variant="fill"] {
     overflow: hidden;
   }
+  /* R11.10 (#30): inset focus rings on controls near the rounded frame's clip edge and inside
+     fill bodies, keeping rounded corners clean and edge-to-edge content flush without cutting rings. */
+  .fa-window-appbar :is(button, a, [tabindex]):focus-visible,
+  .fa-window-status :is(button, a, [tabindex]):focus-visible,
+  .fa-window-body[data-variant="fill"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-window-body[data-variant="fill"] .fa-control:focus-within {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--accent-ring);
+  }
   .fa-window-empty {
     color: var(--fg-muted);
   }

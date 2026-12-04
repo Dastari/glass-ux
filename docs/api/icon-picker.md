@@ -15,6 +15,7 @@ and the words people use for an icon (GPU finds ground-power).
 | --- | --- | --- | --- | --- | --- |
 | autoFocus | `boolean \| undefined` | false, true | no | false | Focus the search when the picker mounts. |
 | defaultValue | `string \| null \| undefined` | See type | no | null | The chosen icon when uncontrolled. |
+| disabled | `boolean \| undefined` | false, true | no | false | Disable searching and picking icons, matching `IconInput`. |
 | icons | `readonly IconCatalogueEntry[] \| undefined` | See type | no | iconCatalogue | The icons to offer, in order. Default every icon (`iconCatalogue`); pass a filtered copy to offer fewer. |
 | onValueChange | `((name: string) => void) \| undefined` | See type | no | — | Called with the name a person picks by click, Enter or Space. |
 | value | `string \| null \| undefined` | See type | no | — | The chosen icon's name ("air-start"), controlled; null for none. |

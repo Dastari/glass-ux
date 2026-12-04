@@ -267,7 +267,7 @@
   .fa-image-input-tile {
     position: relative;
     flex: none;
-    width: calc(var(--image-input-tile, 8rem) * var(--_fit, 1)); /* tokens:allow a thumbnail's largest side, not a spacing step */
+    width: min(100%, calc(var(--image-input-tile, 8rem) * var(--_fit, 1))); /* tokens:allow a thumbnail's largest side, not a spacing step */
     aspect-ratio: var(--_aspect, 1);
     overflow: hidden;
     border-radius: var(--radius-media);

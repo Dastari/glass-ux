@@ -130,7 +130,17 @@ function TimelineBody({ events, days }: TimelineViewProps) {
   // the same place. Previous, next and Today centre the date instead.
   const anchor = useRef<{ day: IsoDate; offset: number } | null>(null)
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const syncScrollEdges = useCallback(() => {
+    const element = scroller.current
+    if (!element) return
+    if (scrollStart(element) > 2) element.setAttribute("data-scrolled-x", "")
+    else element.removeAttribute("data-scrolled-x")
+    if (element.scrollTop > 2) element.setAttribute("data-scrolled-y", "")
+    else element.removeAttribute("data-scrolled-y")
+  }, [])
+
   const onScroll = () => {
+    syncScrollEdges()
     updateWindow()
     if (!continuous) return
     globalThis.clearTimeout(settle.current)
@@ -164,6 +174,7 @@ function TimelineBody({ events, days }: TimelineViewProps) {
       const start = scrollStart(element)
       if (continuous || index * column < start || (index + 1) * column > start + visible) setScrollStart(element, index * column - (visible - column) / 2, rtl)
     }
+    syncScrollEdges()
     updateWindow()
   }, [dayKey, date]) // oxlint-disable-line react-hooks/exhaustive-deps -- placed when the days or the date change, not on every measure
 
@@ -430,9 +441,21 @@ function TimelineBody({ events, days }: TimelineViewProps) {
   const narrow = view === "month"
   const weekday = dateTimeFormat(locale, { weekday: narrow ? "narrow" : "short" })
   const monthShort = dateTimeFormat(locale, { month: "short" })
+  const monthHeading = dateTimeFormat(locale, { month: "long", year: "numeric" })
   const dayNumber = dateTimeFormat(locale, { day: "numeric" })
   const opensDay = view !== "day" && context.views.includes("day") && !compact
   const columns = days.slice(span.from, span.to).map((day, offset) => ({ day, index: span.from + offset }))
+  const monthSegments = useMemo(() => {
+    if (!continuous || compact) return []
+    const out: Array<{ key: string; label: string; start: number; span: number }> = []
+    for (const { day, index } of columns) {
+      const key = monthOf(day)
+      const last = out.at(-1)
+      if (last && last.key === key && last.start + last.span === index + 1) last.span += 1
+      else out.push({ key, label: monthHeading.format(fromIsoDate(day)), start: index + 1, span: 1 })
+    }
+    return out
+  }, [continuous, compact, columns, monthHeading])
   const cellsFor = (row: number) => (cursor?.row === row ? cursor : null)
   const hoveredFor = (resource: SchedulerResource) => (hovered?.zoneId === `${zonePrefix}:${resource.id}` ? hovered.column : null)
 
@@ -459,7 +482,7 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     ...(context.resourceWidth ? { "--_res-w": context.resourceWidth } : {}),
   } as CSSProperties
 
-  const rowProps = { days, span, compact, loading, selectDays, zoneFor, grab }
+  const rowProps = { days, span, compact, loading, selectDays, quickAdd: (resource: SchedulerResource, column: number, element: HTMLElement | null) => select(resource, column, column, "pointer", element), zoneFor, grab }
 
   /* ── Cell menus: the cell or day heading under the pointer, or the keyboard cursor's ── */
 
@@ -521,14 +544,25 @@ function TimelineBody({ events, days }: TimelineViewProps) {
     >
       <div className="fa-sch-tl-inner">
         <div ref={head} className="fa-sch-tl-head">
+          {monthSegments.length ? (
+            <div className="fa-sch-tl-months" aria-hidden>
+              <div className="fa-sch-tl-months-corner" />
+              <div className="fa-sch-tl-months-track">
+                {monthSegments.map((segment) => (
+                  <div key={`${segment.key}-${segment.start}`} className="fa-sch-tl-month-seg" style={{ "--_first": segment.start, "--_length": segment.span } as CSSProperties}>
+                    <span className="fa-sch-tl-month-label">{segment.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="fa-sch-tl-headrow">
             {compact ? null : <div className="fa-sch-tl-corner">{context.resourceHeader ?? <span className="fa-sch-tl-corner-label">{t.resources}</span>}</div>}
             <div className="fa-sch-tl-days">
               {columns.map(({ day, index }) => {
                 const parts = isoParts(day)
-                const monthStart = parts?.day === 1 || index === 0
                 const Tag = opensDay ? "button" : "span"
-                const label = narrow ? (monthStart && continuous ? monthShort.format(fromIsoDate(day)) : weekday.format(fromIsoDate(day))) : weekday.format(fromIsoDate(day))
+                const label = weekday.format(fromIsoDate(day))
                 return (
                   <Tag
                     key={day}
@@ -636,14 +670,17 @@ interface TimelineRowProps {
   /** The column a drag is over in this row: changing it re-renders the row, which asks its verdict again. */
   hoveredColumn?: number | null
   selectDays: (resource: SchedulerResource) => (event: PointerEvent<HTMLDivElement>) => void
+  quickAdd: (resource: SchedulerResource, column: number, element: HTMLElement | null) => void
   zoneFor: (resource: SchedulerResource) => Parameters<typeof useDropZone>[0]
   grab: { current: { id: string; offset: number } | null }
 }
 
-const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, sticky, segments, days, span, compact, loading, cursor, zonePrefix, measure, virtualIndex, selectDays, zoneFor, grab }: TimelineRowProps) {
+const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, sticky, segments, days, span, compact, loading, cursor, zonePrefix, measure, virtualIndex, selectDays, quickAdd, zoneFor, grab }: TimelineRowProps) {
   const context = useScheduler()
   const zone = useDropZone(zoneFor(resource), { trackState: false })
   const hover = useRef<HTMLSpanElement>(null)
+  const cornerAdd = useRef<HTMLButtonElement>(null)
+  const cornerCol = useRef(-1)
   const inWindow = segments.segments.filter((segment) => segment.first < span.to && segment.first + segment.length > span.from)
   const blocks = context.blocksOf(resource.id).flatMap(({ placed, block }) => {
     const first = indexFrom(days, placed.startDay)
@@ -652,12 +689,35 @@ const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, s
   })
 
   // slotAffordance="strip": a row with events keeps a short row under them for the "+".
+  // slotAffordance="corner": hovering an occupied day reveals a compact floating "+" button in its top corner.
   const strip = context.slotAffordance === "strip" && context.selectable && segments.segments.length > 0
+  const corner = context.slotAffordance === "corner" && context.selectable && !compact && segments.segments.length > 0
+  const occupied = (column: number) => segments.segments.some((segment) => column >= segment.first && column < segment.first + segment.length)
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const element = hover.current
-    if (!element || !context.selectable || event.pointerType !== "mouse" || compact) return
-    if (fromPortal(event) || (!strip && (event.target as Element).closest(".fa-sch-ev")) || document.documentElement.hasAttribute("data-dnd") || document.documentElement.hasAttribute("data-scheduler-gesture")) return element.removeAttribute("data-show")
-    element.style.setProperty("--_first", String(columnAt(event.currentTarget, event.clientX, days.length, isRtl(event.currentTarget)) + 1))
+    const addButton = cornerAdd.current
+    if (!context.selectable || event.pointerType !== "mouse" || compact) return
+    if (fromPortal(event) || document.documentElement.hasAttribute("data-dnd") || document.documentElement.hasAttribute("data-scheduler-gesture")) {
+      element?.removeAttribute("data-show")
+      addButton?.removeAttribute("data-show")
+      return
+    }
+    const column = columnAt(event.currentTarget, event.clientX, days.length, isRtl(event.currentTarget))
+    const overEvent = Boolean((event.target as Element).closest(".fa-sch-ev"))
+    if (corner && addButton) {
+      if (occupied(column)) {
+        cornerCol.current = column
+        addButton.style.setProperty("--_first", String(column + 1))
+        const day = days[column]
+        if (day) addButton.setAttribute("aria-label", context.t.addForResource({ resource: resource.title, day: formatDay(day, context.locale) }))
+        addButton.setAttribute("data-show", "")
+      } else {
+        addButton.removeAttribute("data-show")
+      }
+    }
+    if (!element) return
+    if (!strip && (overEvent || (corner && occupied(column)))) return element.removeAttribute("data-show")
+    element.style.setProperty("--_first", String(column + 1))
     element.setAttribute("data-show", "")
   }
 
@@ -680,7 +740,10 @@ const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, s
         style={{ "--_lanes": Math.max(1, segments.lanes) } as CSSProperties}
         onPointerDown={context.selectable ? selectDays(resource) : undefined}
         onPointerMove={onPointerMove}
-        onPointerLeave={() => hover.current?.removeAttribute("data-show")}
+        onPointerLeave={() => {
+          hover.current?.removeAttribute("data-show")
+          cornerAdd.current?.removeAttribute("data-show")
+        }}
       >
         {blocks.map(({ block, first, length }) => (
           <span key={block.id} className="fa-sch-tl-block" data-tone={String(block.tone ?? "neutral")} style={{ "--_first": first + 1, "--_length": length } as CSSProperties} aria-hidden>
@@ -691,6 +754,20 @@ const TimelineRow = /* @__PURE__ */ memo(function TimelineRow({ resource, row, s
           ? skeletons(row, days.length).map((first) => <span key={first} className="fa-sch-ev fa-skel fa-shimmer" data-variant="lane" data-skeleton style={{ "--_first": first + 1, "--_length": 1, "--_lane": 1 } as CSSProperties} />)
           : inWindow.map((segment) => <TimelineEvent key={segment.placed.id} segment={segment} days={days} zonePrefix={zonePrefix} grab={grab} />)}
         <span ref={hover} className="fa-sch-tl-hover" aria-hidden />
+        {corner ? (
+          <button
+            ref={cornerAdd}
+            type="button"
+            tabIndex={-1}
+            className="fa-sch-tl-add"
+            aria-label={context.t.addForResource({ resource: resource.title, day: formatDay(days[0]!, context.locale) })}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              if (cornerCol.current >= 0) quickAdd(resource, cornerCol.current, event.currentTarget)
+            }}
+          />
+        ) : null}
         <span className="fa-sch-tl-selection" aria-hidden />
         <span className="fa-sch-tl-drop" aria-hidden />
         {cursor ? <span className="fa-sch-tl-cursor" aria-hidden style={{ "--_first": cursor.first + 1, "--_length": cursor.last - cursor.first + 1 } as CSSProperties} /> : null}

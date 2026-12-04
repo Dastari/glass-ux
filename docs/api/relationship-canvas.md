@@ -21,6 +21,7 @@ selects), Space toggles the selection, Escape clears it, + and − zoom and 0 fi
 | cards | `readonly RelationshipCard<T>[] \| undefined` | See type | yes | — | undefined while loading: the skeleton shows in the same box. |
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
 | controls | `boolean \| undefined` | false, true | no | true | Show the zoom, fit and Auto layout controls over the canvas. Default true. |
+| controlsInset | `number \| undefined` | See type | no | — | Extra right-edge inset (in CSS pixels) applied to the floating controls stack, so it stays clear of a host drawer or side inspector. |
 | defaultPositions | `Readonly<Record<string, RelationshipPoint>> \| undefined` | See type | no | — | Initial positions while uncontrolled. |
 | defaultSelectedId | `string \| null \| undefined` | See type | no | — | The card selected at first when the selection is uncontrolled. |
 | describeCard | `((card: RelationshipCard<T>) => string) \| undefined` | See type | no | — | The card's accessible name. Default: its title. |

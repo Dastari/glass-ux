@@ -4,6 +4,62 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.24
+
+### Added
+
+- `Scheduler` occupied-cell add affordance (`slotAffordance: "corner"`, now the default alongside
+  `"strip"` and `"overlay"`): hovering an occupied timeline cell reveals a compact floating `+`
+  button in the cell's top-end corner without adding row height, and Month day cells and Week/Day
+  all-day cells expose matching corner `+` buttons when `onSlotSelect` is provided.
+- `Scheduler` continuous (`Rolling months`) timeline now renders a sticky two-tier month header
+  band above the day row while keeping every day's weekday letter intact on the 1st of the month.
+- Public APIs removing `.fa-*` internal workarounds (#58):
+  - `CountBadge`: optional `label` (short non-numeric text such as `"14m"`), `icon`, and
+    `"success"` / `"warning"` tones (both inline and `overlay`).
+  - `IconPicker`: `disabled` prop matching `IconInput`.
+  - `Meter` (and `MeterCell`): `thresholds?: boolean` prop so `tone="data"` can hide threshold
+    marks for plain counts such as licence seats.
+  - `EntityIdentity`: unframed `avatar` slot (e.g. for `ContextAvatar`) across all tiers;
+    `ImageInput`: `aspectRatio` prop (`number | "${number}/${number}"`) for 2:1 banners and logos.
+  - `EntitySettingsTab`, `SettingsSection` and `VerticalTabs.Panel`: `layout?: "form" | "wide" | "fill"`
+    (`"default" | "wide" | "fill"` on `VerticalTabs.Panel`) for full-width and full-height table
+    or split-view settings tabs without targeting `.fa-entity-settings-tab` or `.fa-vtabs-*`.
+  - `TopologyCanvas` and `RelationshipCanvas`: edge style variants (`"observed" | "stale" | "expired" | "containment"`,
+    exported as `TopologyEdgeStyle` / `RelationshipEdgeStyle`) and `controlsInset` prop to keep
+    right-edge controls clear of side drawers or inspectors.
+  - `SparklineCell` and `MeterCell`: container-responsive `collapseSparkline` / `collapseTrack`
+    props (`boolean | "sm" | "md" | "lg"`, default `true`) that hide graphics in narrow columns.
+  - `ConversationLog`: `preserveScrollAnchor()` via `useConversationLog()` and `actionsRef`
+    (`ConversationLogHandle`), plus declarative `scrollAnchorKey` prop for prepended history.
+  - `Surface`: `interactive` and `selected` props for pressable link and list cards.
+
+### Changed
+
+- `Scheduler` visual polish across Timeline, Rolling months, Week and Month views:
+  - Replaced curved left-only borders on rounded cards and capsule pills with a full `1px` tonal
+    rim, straight inset `3px` vertical accent indicator, restrained corner radius (including
+    `fill="solid"` cards), subtle specular highlight, hover resize edge ticks, and tighter custom
+    card spacing.
+  - Integrated Timeline sticky headers, resource column, and pinned rows with frosted glass fills,
+    distinct pinned-band separation, dynamic horizontal/vertical scroll-edge shadows, softened
+    internal hairlines, full-height day stripes, Today pill + top accent bar, and frosted pill
+    labels on blocked/unavailable ranges.
+  - Added localized `scheduler.addOnDay` and `scheduler.addForResource` messages across all 11
+    language packs.
+
+### Fixed
+
+- Remaining focus-ring edge clipping in library containers (R11.10, #30):
+  - Scoped inset focus rings to `.fa-window` app/status bars and `WindowFrame.Body` `fill`
+    controls so rounded corners stay clean and edge-to-edge content stays flush without cutting
+    rings.
+  - Added bottom focus room and inset rings inside `.fa-dt-scroll` for edge-to-edge tables.
+  - Switched Timeline event focus rings to inset so events at the inline end of `.fa-sch-tl-scroll`
+    never clip.
+  - Added 1px block room on `dd.fa-detail-tile-value` / `.fa-detail-tile-detail` for single-line
+    focusable links and copy buttons.
+
 ## 0.19.23
 
 ### Added

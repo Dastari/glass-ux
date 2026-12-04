@@ -41,11 +41,19 @@ function columnsOf(list: HTMLElement) {
   return getComputedStyle(list).gridTemplateColumns.split(" ").filter(Boolean).length || 1
 }
 
-const Option = /* @__PURE__ */ memo(function Option({ entry, index, active, selected }: { entry: IconCatalogueEntry; index: number; active: boolean; selected: boolean }) {
+const Option = /* @__PURE__ */ memo(function Option({ entry, index, active, selected, disabled }: { entry: IconCatalogueEntry; index: number; active: boolean; selected: boolean; disabled?: boolean }) {
   const { Icon } = entry
   return (
     // Keys and pointer are handled once on the list (roving focus), as EmojiPicker does.
-    <div className="fa-icon-option" role="option" aria-selected={selected} aria-label={entry.name} tabIndex={active ? 0 : -1} data-index={index}>
+    <div
+      className="fa-icon-option"
+      role="option"
+      aria-selected={selected}
+      aria-disabled={disabled || undefined}
+      aria-label={entry.name}
+      tabIndex={disabled ? -1 : active ? 0 : -1}
+      data-index={index}
+    >
       <Icon />
     </div>
   )
@@ -60,6 +68,8 @@ export interface IconPickerProps extends Omit<ComponentProps<"div">, "children" 
   onValueChange?: (name: string) => void
   /** The icons to offer, in order. Default every icon (`iconCatalogue`); pass a filtered copy to offer fewer. */
   icons?: readonly IconCatalogueEntry[]
+  /** Disable searching and picking icons, matching `IconInput`. */
+  disabled?: boolean
   /** Focus the search when the picker mounts. */
   autoFocus?: boolean
 }
@@ -70,7 +80,7 @@ export interface IconPickerProps extends Omit<ComponentProps<"div">, "children" 
  * enters the grid from the search, and Enter there picks the first result. Searches match names
  * and the words people use for an icon (GPU finds ground-power).
  */
-export function IconPicker({ value, defaultValue = null, onValueChange, icons = iconCatalogue, autoFocus = false, className, "aria-label": label, ...rest }: IconPickerProps) {
+export function IconPicker({ value, defaultValue = null, onValueChange, icons = iconCatalogue, disabled = false, autoFocus = false, className, "aria-label": label, ...rest }: IconPickerProps) {
   const messages = useMessages(iconPickerMessages)
   const locale = useLocale()
   const announce = useAnnounce()
@@ -84,23 +94,28 @@ export function IconPicker({ value, defaultValue = null, onValueChange, icons = 
   const entries = useMemo(() => (searching ? searchIcons(searched, icons) : icons), [searching, searched, icons])
 
   useEffect(() => {
-    if (autoFocus) searchRef.current?.focus()
-  }, [autoFocus])
+    if (autoFocus && !disabled) searchRef.current?.focus()
+  }, [autoFocus, disabled])
   useEffect(() => {
     if (searching) announce(messages.results(entries.length, locale), { key: "icon-results" })
   }, [searching, entries.length, announce, messages, locale])
 
-  const pick = (entry: IconCatalogueEntry) => setChosen(entry.name)
+  const pick = (entry: IconCatalogueEntry) => {
+    if (disabled) return
+    setChosen(entry.name)
+  }
 
   return (
-    <div {...rest} className={cx("fa-icon-picker", className)} role="group" aria-label={label ?? messages.picker}>
+    <div {...rest} className={cx("fa-icon-picker", className)} role="group" aria-label={label ?? messages.picker} aria-disabled={disabled || undefined} data-disabled={disabled ? "" : undefined}>
       <SearchField
         ref={searchRef}
         aria-label={messages.searchLabel}
         placeholder={messages.searchPlaceholder}
         value={query}
+        disabled={disabled}
         onValueChange={setQuery}
         onKeyDown={(event) => {
+          if (disabled) return
           if (event.key === "ArrowDown") {
             listRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
             event.preventDefault()
@@ -115,7 +130,7 @@ export function IconPicker({ value, defaultValue = null, onValueChange, icons = 
       />
       <div className="fa-icon-picker-body">
         {searching && entries.length === 0 ? (
-          <EmptyState icon={<IconSearch />} action={<Button size="sm" onClick={() => setQuery("")}>{messages.clearSearch}</Button>}>
+          <EmptyState icon={<IconSearch />} action={<Button size="sm" disabled={disabled} onClick={() => setQuery("")}>{messages.clearSearch}</Button>}>
             {messages.noResults(searched.trim())}
           </EmptyState>
         ) : (
@@ -123,6 +138,7 @@ export function IconPicker({ value, defaultValue = null, onValueChange, icons = 
             key={searching ? `search:${searched}` : "all"}
             entries={entries}
             chosen={chosen}
+            disabled={disabled}
             label={messages.icons}
             listRef={listRef}
             onPick={pick}
@@ -142,6 +158,7 @@ export function IconPicker({ value, defaultValue = null, onValueChange, icons = 
 interface IconListProps {
   entries: readonly IconCatalogueEntry[]
   chosen: string | null
+  disabled?: boolean
   label: string
   listRef: RefObject<HTMLDivElement | null>
   onPick: (entry: IconCatalogueEntry) => void
@@ -150,7 +167,7 @@ interface IconListProps {
 }
 
 /** One tab stop (R11.5): arrow keys move through the wrapped grid. It starts on the chosen icon. */
-function IconList({ entries, chosen, label, listRef, onPick, onPreview, onLeaveTop }: IconListProps) {
+function IconList({ entries, chosen, disabled = false, label, listRef, onPick, onPreview, onLeaveTop }: IconListProps) {
   const [active, setActive] = useState(() => Math.max(0, entries.findIndex((entry) => entry.name === chosen)))
   const indexOf = (target: EventTarget) => {
     const index = Number((target as HTMLElement).closest<HTMLElement>("[data-index]")?.dataset.index)
@@ -166,6 +183,7 @@ function IconList({ entries, chosen, label, listRef, onPick, onPreview, onLeaveT
   }, [listRef])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return
     const list = event.currentTarget
     const index = indexOf(event.target)
     if (index < 0) return
@@ -199,20 +217,25 @@ function IconList({ entries, chosen, label, listRef, onPick, onPreview, onLeaveT
       className="fa-icon-list"
       role="listbox"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
       onClick={(event) => {
+        if (disabled) return
         const entry = entries[indexOf(event.target)]
         if (entry) onPick(entry)
       }}
       onFocus={(event: FocusEvent) => {
+        if (disabled) return
         const index = indexOf(event.target)
         if (index >= 0) setActive(index)
         preview(event.target)
       }}
-      onPointerOver={(event: PointerEvent) => preview(event.target)}
+      onPointerOver={(event: PointerEvent) => {
+        if (!disabled) preview(event.target)
+      }}
     >
       {entries.map((entry, index) => (
-        <Option key={entry.name} entry={entry} index={index} active={index === active} selected={entry.name === chosen} />
+        <Option key={entry.name} entry={entry} index={index} active={index === active} selected={entry.name === chosen} disabled={disabled} />
       ))}
     </div>
   )

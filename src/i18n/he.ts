@@ -2519,6 +2519,8 @@ export default defineMessagePack("he", {
     copied: (title, when) => `${title} הועתק אל ${when}`,
     refused: (title, reason) => (reason ? `אי אפשר להעביר את ${title} לשם: ${reason}` : `אי אפשר להעביר את ${title} לשם`),
     atResource: (resource, when) => `${resource}, ${when}`,
+    addOnDay: (day) => `הוספה ב-${day}`,
+    addForResource: ({ resource, day }) => `הוספה עבור ${resource} ב-${day}`,
     allDayOn: (when) => `${when}, כל היום`,
   },
   spinner: {

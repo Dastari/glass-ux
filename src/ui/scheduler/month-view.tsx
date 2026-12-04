@@ -230,6 +230,22 @@ export function MonthView({ events, days }: MonthViewProps) {
                         </span>
                       ) : null}
                     </button>
+                    {!compact && selectable ? (
+                      <button
+                        type="button"
+                        className="fa-sch-cell-add"
+                        tabIndex={-1}
+                        aria-label={t.addOnDay(dayLong.format(fromIsoDate(day)))}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          context.selectSlot(
+                            { start: new Date(zonedInstant(day, 0, timeZone)), end: new Date(zonedInstant(addDays(day, 1), 0, timeZone)), allDay: true, days: { start: day, end: addDays(day, 1) }, input: "pointer" },
+                            event.currentTarget,
+                          )
+                        }}
+                      />
+                    ) : null}
                     {compact || loading
                       ? null
                       : visible

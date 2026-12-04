@@ -233,6 +233,8 @@ describe("Scheduler timeline", () => {
     expect(lanes(1).hasAttribute("data-strip")).toBe(true)
     const { container: plain } = timeline({ onSlotSelect: vi.fn() })
     expect(plain.querySelector("[data-strip]")).toBeNull()
+    // Default slotAffordance="corner": occupied rows mount a corner "+" trigger without reserving strip height.
+    expect(plain.querySelector('[data-row-index="1"] .fa-sch-tl-add')).toBeTruthy()
   })
 
   it("lists each resource beside the chosen day's events under a day strip on phones (#49)", () => {
@@ -261,11 +263,12 @@ describe("Scheduler timeline", () => {
 
   it("reports the days shown for loading, and a continuous month spans three months", () => {
     const onRangeChange = vi.fn()
-    timeline({ onRangeChange, view: "month", continuous: true })
+    const { container } = timeline({ onRangeChange, view: "month", continuous: true })
     const range = onRangeChange.mock.calls.at(-1)![0]
     expect(range).toMatchObject({ first: "2026-09-01", last: "2026-11-30" })
     expect(range.end.toISOString()).toBe("2026-11-30T13:00:00.000Z")
-    expect(screen.getByText("October 2026")).toBeTruthy()
+    expect(container.querySelector(".fa-sch-title")?.textContent).toBe("October 2026")
+    expect(container.querySelectorAll(".fa-sch-tl-month-seg").length).toBe(3)
   })
 
   it("shades blocks and names them with the keyboard cursor", async () => {

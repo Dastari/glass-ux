@@ -52,12 +52,17 @@
 
   /* ── Sparkline: the shared Sparkline in a row-sized box, the value beside it ── */
   .fa-dt-spark-cell {
+    --_content-w: 7.5rem;
     display: flex;
     flex: 1 1 auto;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    inline-size: 100%;
+    max-inline-size: 100%;
     min-inline-size: 0;
+    container-type: inline-size;
+    contain-intrinsic-inline-size: var(--_content-w);
   }
   /* The sparkline's box, shared with its skeleton. It gives way before the value. */
   .fa-dt-spark,
@@ -75,7 +80,23 @@
   .fa-dt-spark-value {
     flex: none;
     min-inline-size: 3.5ch;
+    margin-inline-start: auto;
     font-variant-numeric: tabular-nums;
     text-align: end;
+  }
+  @container (width < 4.5rem) {
+    .fa-dt-spark-cell[data-collapse="sm"] .fa-dt-spark {
+      display: none;
+    }
+  }
+  @container (width < 6rem) {
+    .fa-dt-spark-cell[data-collapse="md"] .fa-dt-spark {
+      display: none;
+    }
+  }
+  @container (width < 8rem) {
+    .fa-dt-spark-cell[data-collapse="lg"] .fa-dt-spark {
+      display: none;
+    }
   }
 }

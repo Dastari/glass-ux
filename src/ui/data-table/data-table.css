@@ -712,7 +712,16 @@
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
+    scroll-padding-block-end: var(--focus-reach);
     contain: size layout;
+  }
+  /* R11.10 (#30): keep the last row's focus ring and checkbox/action rings clear of the scroller's bottom edge. */
+  .fa-dt-scroll .fa-dt-rows {
+    padding-block-end: var(--focus-reach);
+  }
+  .fa-dt-scroll :is(.fa-dt-row, .fa-dt-card):focus-visible,
+  .fa-dt-scroll :is(button, a, input, [role="checkbox"]):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   /* Contain the wheel only on an axis the rows scroll. Chromium treats any scroll container
      with `contain` as the end of the scroll chain, even one with nothing to scroll: an auto

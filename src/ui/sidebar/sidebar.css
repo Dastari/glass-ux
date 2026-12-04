@@ -749,6 +749,9 @@
     min-inline-size: 0;
     min-block-size: 0;
   }
+  .fa-sidebar-inset:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
   /* A second sidebar's provider inside the first one's inset fills it. */
   .fa-sidebar-inset > .fa-sidebar-provider {
     flex: 1 1 auto;

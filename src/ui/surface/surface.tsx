@@ -39,6 +39,13 @@ type SurfaceProps<T extends ElementType> = {
    * person may have chosen: on a Frosted page a `full` surface stays Frosted. Default: the page's.
    */
   glass?: GlassLevel;
+  /**
+   * Make the surface a pressable list-card / link-card with hover, active press and focus-visible
+   * states (for `<Surface as="a" ... interactive>` or `<Surface as="button" ... interactive>`).
+   */
+  interactive?: boolean;
+  /** Highlight an interactive surface as the selected or active card. */
+  selected?: boolean;
 } & Omit<ComponentProps<T>, "as">;
 
 /**
@@ -52,6 +59,8 @@ export function Surface<T extends ElementType = "div">({
   padding = "none",
   container = false,
   glass,
+  interactive = false,
+  selected = false,
   className,
   ...rest
 }: SurfaceProps<T>) {
@@ -59,11 +68,13 @@ export function Surface<T extends ElementType = "div">({
   return (
     <Component
       {...rest}
-      className={cx(`glass-${material}`, "fa-surface", className)}
+      className={cx(`glass-${material}`, "fa-surface", interactive && "fa-pressable", className)}
       data-radius={radius}
       data-padding={padding}
       data-container={container ? "" : undefined}
       data-glass={glass}
+      data-interactive={interactive ? "" : undefined}
+      data-selected={selected ? "" : undefined}
     />
   );
 }

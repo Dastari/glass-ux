@@ -315,7 +315,24 @@ export function TimeGrid({ events, days, scrollToTime }: TimeGridProps) {
         <span className="fa-sch-gutter fa-sch-band-label">{t.allDay}</span>
         <div className="fa-sch-band-days" ref={band} onPointerDown={selectDays}>
           {days.map((day, index) => (
-            <div key={day} className="fa-sch-band-cell" data-day={day} data-today={day === today ? "" : undefined} style={{ "--_first": index + 1 } as CSSProperties} />
+            <div key={day} className="fa-sch-band-cell" data-day={day} data-today={day === today ? "" : undefined} style={{ "--_first": index + 1 } as CSSProperties}>
+              {selectable && !compact ? (
+                <button
+                  type="button"
+                  className="fa-sch-band-add"
+                  tabIndex={-1}
+                  aria-label={t.addOnDay(formatDay(day, locale))}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    context.selectSlot(
+                      { start: new Date(zonedInstant(day, 0, timeZone)), end: new Date(zonedInstant(addDays(day, 1), 0, timeZone)), allDay: true, days: { start: day, end: addDays(day, 1) }, input: "pointer" },
+                      event.currentTarget,
+                    )
+                  }}
+                />
+              ) : null}
+            </div>
           ))}
           <div ref={bandSelection} className="fa-sch-band-selection" aria-hidden />
           {loading ? (

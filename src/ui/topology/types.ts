@@ -7,9 +7,14 @@
 /** How a node reaches its parent. Unknown links are drawn dashed (nothing reports the port). */
 export type TopologyLinkKind = "wired" | "wireless" | "unknown"
 
+/** Semantic edge visual style: `"observed"` (solid), `"stale"` (dashed muted), `"expired"` (dotted dim), `"containment"` (soft structural). */
+export type TopologyEdgeStyle = "observed" | "stale" | "expired" | "containment"
+
 export interface TopologyLink {
   /** Semantic entity or content kind, used to choose labels and rendering. */
   kind: TopologyLinkKind
+  /** Optional edge state/style variant for observed, stale, expired or containment links. */
+  style?: TopologyEdgeStyle
   /** The negotiated speed in Mb/s, when a source reports it. Absent: no label. */
   speedMbps?: number
 }
@@ -108,6 +113,8 @@ export interface LaidOutEdge {
   path: string
   /** Semantic entity or content kind, used to choose labels and rendering. */
   kind: TopologyLinkKind
+  /** Optional edge state/style variant, when set on the link. */
+  style?: TopologyEdgeStyle
   /** "1 Gbps", "100 Mbps–1 Gbps"; absent when no speed is known. */
   label?: string
   /** Where the label sits: the middle of the drop into the child. */

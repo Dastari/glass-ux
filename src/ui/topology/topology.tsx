@@ -120,6 +120,8 @@ export interface TopologyCanvasProps<T> {
    * loading shape and its first frame back until it is known, so nothing jumps (R9).
    */
   insets?: TopologyInsets | null
+  /** Extra right-edge inset (in CSS pixels) applied to the floating controls stack, so it stays clear of a host drawer or side inspector. */
+  controlsInset?: number
   className?: string
 }
 
@@ -133,13 +135,16 @@ export interface TopologyInsets {
 const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 }
 
 /** Insets as the canvas's tokens (topology.css). */
-function insetStyle(insets: TopologyInsets | null | undefined): CSSProperties | undefined {
-  if (!insets) return undefined
+function insetStyle(insets: TopologyInsets | null | undefined, controlsInset?: number): CSSProperties | undefined {
+  if (!insets && !controlsInset) return undefined
   const style: Record<string, string> = {}
-  for (const side of ["top", "right", "bottom", "left"] as const) {
-    const value = insets[side]
-    if (value) style[`--fa-topology-inset-${side}`] = `${Math.round(value)}px`
+  if (insets) {
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      const value = insets[side]
+      if (value) style[`--fa-topology-inset-${side}`] = `${Math.round(value)}px`
+    }
   }
+  if (controlsInset) style["--fa-topology-controls-inset"] = `${Math.round(controlsInset)}px`
   return style as CSSProperties
 }
 
@@ -188,6 +193,8 @@ export function TopologySkeleton({ className }: { className?: string }) {
 export function TopologyCanvasSkeleton({ insets, className }: {
   /** Page chrome over the canvas in CSS pixels, matching the TopologyCanvas's `insets`; `null` marks them as still being measured. */
   insets?: TopologyInsets | null
+  /** Extra right-edge inset (in CSS pixels) applied to the floating controls stack, so it stays clear of a host drawer or side inspector. */
+  controlsInset?: number
   className?: string
 }) {
   return (
@@ -304,6 +311,7 @@ export function TopologyCanvas<T>({
   grid = true,
   emptyText: emptyTextProp,
   insets,
+  controlsInset,
   className,
 }: TopologyCanvasProps<T>) {
   const messages = useMessages(topologyMessages)
@@ -782,7 +790,7 @@ export function TopologyCanvas<T>({
     >
       <svg className="fa-topology-links" width={layout.width} height={layout.height} aria-hidden>
         {layout.edges.map((edge) => (
-          <path key={edge.id} d={edge.path} className="fa-topology-link" data-kind={edge.kind} data-active={activePath.has(edge.to) ? "" : undefined} />
+          <path key={edge.id} d={edge.path} className="fa-topology-link" data-kind={edge.kind} data-edge-style={edge.style} data-active={activePath.has(edge.to) ? "" : undefined} />
         ))}
       </svg>
       {layout.edges.map((edge) =>
@@ -826,7 +834,7 @@ export function TopologyCanvas<T>({
     <div
       ref={rootRef}
       className={cx("fa-topology", className)}
-      style={insetStyle(insets)}
+      style={insetStyle(insets, controlsInset)}
       data-view={view}
       data-ready={ready ? "" : undefined}
       data-minimap={showMinimap ? "" : undefined}

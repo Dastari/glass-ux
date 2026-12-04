@@ -54,11 +54,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* Clipped with room for the ring of a link or chip given as the value (R11.10). */
+  /* Clipped with room for the ring of a link or chip given as the value (R11.10, #30). */
   .fa-detail-tile-value,
   .fa-detail-tile-detail {
     display: -webkit-box;
-    margin: 0;
+    margin: calc(var(--border-width) * -1) 0;
+    padding-block: var(--border-width);
     overflow: clip;
     overflow-clip-margin: var(--focus-reach);
     font-size: var(--type-body-size);

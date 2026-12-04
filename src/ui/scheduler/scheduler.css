@@ -27,6 +27,11 @@
 
   .fa-scheduler {
     /* component tokens */
+    --_line: color-mix(in oklab, var(--line) 58%, transparent);
+    --_line-strong: color-mix(in oklab, var(--line-strong) 82%, transparent);
+    --_sticky-bg: color-mix(in oklab, var(--surface-2) 95%, transparent);
+    --_head-bg: color-mix(in oklab, var(--surface-2) 92%, transparent);
+    --_pinned-bg: color-mix(in oklab, var(--fill-muted) 48%, var(--surface-2));
     --_hour-h: var(--row-h);
     --_min: calc(var(--_hour-h) / 60);
     --_gutter: calc(var(--unit) * 14);
@@ -228,27 +233,52 @@
     background-color: var(--_tone, var(--chart-1));
   }
 
-  /* Blocks (time grid) and bars (all-day band, month): the tinted card with a leading edge. */
+  /* Blocks (time grid) and bars (all-day band, month): full tonal rim + straight inset accent bar. */
   .fa-sch-ev:is([data-variant="block"], [data-variant="bar"]) {
-    border-inline-start: var(--border-width-strong) solid var(--_tone);
+    --_rim: color-mix(in oklab, var(--_tone) 34%, var(--line));
+    --_rim-hover: color-mix(in oklab, var(--_tone) 54%, var(--line-strong));
+    border: var(--border-width) solid var(--_rim);
+    border-radius: min(var(--radius-item), var(--space-2));
     background-color: var(--_fill);
+    box-shadow:
+      inset 0 var(--border-width) 0 color-mix(in oklab, var(--fg-inverse) 10%, transparent),
+      0 var(--border-width) var(--space-half) color-mix(in oklab, var(--shadow-color, black) 10%, transparent);
+    transition-property: background-color, border-color, box-shadow, opacity;
+  }
+  .fa-sch-ev:is([data-variant="block"], [data-variant="bar"]):not([data-continues-before]):not([data-fill="solid"])::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-1);
+    inset-inline-start: calc(var(--space-1) - var(--border-width));
+    width: calc(var(--border-width) * 3);
+    border-radius: var(--radius-full);
+    background-color: var(--_tone);
+    pointer-events: none;
+    z-index: 2;
   }
   .fa-sch-ev:is([data-variant="block"], [data-variant="bar"]):hover {
+    border-color: var(--_rim-hover);
     background-color: var(--_fill-hover);
+    box-shadow:
+      inset 0 var(--border-width) 0 color-mix(in oklab, var(--fg-inverse) 14%, transparent),
+      0 var(--space-half) var(--space-2) color-mix(in oklab, var(--shadow-color, black) 18%, transparent);
   }
 
   /*
    * A solid card (fill="solid"): the colour itself, with black or white text, whichever reads
    * 4.5:1 on it. The choice reads the colour's relative luminance (XYZ Y): below 0.179 white
-   * text reads at least 4.58:1, above it black does. The leading edge darkens so the card
-   * still has one.
+   * text reads at least 4.58:1, above it black does.
    */
   .fa-sch-ev[data-fill="solid"]:is([data-variant="block"], [data-variant="bar"], [data-variant="lane"]) {
     --_fill: var(--_tone);
     --_fill-hover: color-mix(in oklab, var(--_tone) 88%, var(--sch-ev-fg));
     --_white: clamp(0, (0.179 - y) * 100000, 1);
     --sch-ev-fg: color(from var(--_tone) xyz-d65 calc(0.9505 * var(--_white)) var(--_white) calc(1.089 * var(--_white)));
-    border-inline-start-color: color-mix(in oklab, var(--_tone) 70%, black);
+    border-color: color-mix(in oklab, var(--_tone) 76%, black);
+    border-radius: min(var(--radius-item), var(--space-2));
+    box-shadow:
+      inset 0 var(--border-width) 0 color-mix(in oklab, white 24%, transparent),
+      0 var(--border-width) var(--space-1) color-mix(in oklab, black 20%, transparent);
   }
   .fa-sch-ev[data-fill="solid"]:is([data-variant="block"], [data-variant="bar"], [data-variant="lane"]) .fa-sch-ev-time {
     color: inherit;
@@ -263,6 +293,9 @@
     width: calc(var(--_span) / var(--_cols) * 100% - var(--_gap) * 2);
     height: calc(var(--_drag-len, var(--_len)) * var(--_min) - var(--_gap) * 2);
     padding: var(--space-half) var(--space-1-5);
+  }
+  .fa-sch-ev:is([data-variant="block"], [data-variant="bar"]):not([data-continues-before]):not([data-fill="solid"]) {
+    padding-inline-start: calc(var(--space-2-5));
   }
   /* Lines never squeeze into each other: what does not fit is clipped at the bottom. */
   .fa-sch-ev[data-variant="block"] > :is(.fa-sch-ev-title, .fa-sch-ev-time) {
@@ -437,12 +470,13 @@
     padding-block: var(--space-1);
   }
   .fa-sch-band-cell {
+    position: relative;
     grid-row: 1 / span var(--_rows);
     grid-column: var(--_first);
     margin-block: calc(var(--space-1) * -1);
   }
   .fa-sch-band-cell + .fa-sch-band-cell {
-    border-inline-start: var(--border-width) solid var(--line);
+    border-inline-start: var(--border-width) solid var(--_line);
   }
   .fa-sch-band-days > .fa-sch-ev {
     z-index: 1;
@@ -502,11 +536,11 @@
   }
   .fa-sch-col {
     /* component token: the half-hour line, quieter than the hour */
-    --_half: color-mix(in oklab, var(--line) 45%, transparent);
+    --_half: color-mix(in oklab, var(--line) 30%, transparent);
     position: relative;
     min-width: 0;
     background-image:
-      linear-gradient(to bottom, var(--line) var(--border-width), transparent var(--border-width)),
+      linear-gradient(to bottom, var(--_line) var(--border-width), transparent var(--border-width)),
       linear-gradient(to bottom, var(--_half) var(--border-width), transparent var(--border-width));
     background-position:
       0 0,
@@ -516,7 +550,7 @@
       100% var(--_hour-h);
   }
   .fa-sch-col + .fa-sch-col {
-    border-inline-start: var(--border-width) solid var(--line);
+    border-inline-start: var(--border-width) solid var(--_line);
   }
   .fa-scheduler[data-selectable] .fa-sch-col,
   .fa-scheduler[data-selectable] .fa-sch-band-cell,
@@ -711,6 +745,61 @@
   }
   .fa-sch-cell-day:focus-visible {
     box-shadow: 0 0 0 var(--focus-ring-width) var(--accent-ring);
+  }
+  /* Corner "+" add trigger on month day cells and week/day all-day cells: stays reachable on full days. */
+  .fa-sch-cell-add,
+  .fa-sch-band-add {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
+    z-index: 4;
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--_line-strong);
+    border-radius: var(--radius-full);
+    background-color: var(--_sticky-bg);
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    outline: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-band-add {
+    inset-block-start: var(--space-half);
+    inset-inline-end: var(--space-half);
+    width: calc(var(--space-4) + var(--space-half));
+    height: calc(var(--space-4) + var(--space-half));
+    font-size: var(--type-caption-size);
+  }
+  .fa-sch-cell-add::after,
+  .fa-sch-band-add::after {
+    content: "+";
+  }
+  .fa-sch-cell:hover > .fa-sch-cell-add,
+  .fa-sch-cell:focus-within > .fa-sch-cell-add,
+  .fa-sch-band-cell:hover > .fa-sch-band-add,
+  .fa-sch-band-cell:focus-within > .fa-sch-band-add {
+    opacity: 1;
+  }
+  .fa-sch-cell-add:hover,
+  .fa-sch-cell-add:focus-visible,
+  .fa-sch-band-add:hover,
+  .fa-sch-band-add:focus-visible {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-fg);
   }
   .fa-sch-cell[data-today] .fa-sch-cell-day {
     background-color: var(--accent);
@@ -979,8 +1068,14 @@
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-    border: var(--border-width) solid var(--line);
+    border: var(--border-width) solid var(--_line-strong);
     border-radius: var(--radius-tile);
+    box-shadow: inset 0 var(--border-width) 0 color-mix(in oklab, var(--fg-inverse) 8%, transparent);
+  }
+  :root[data-style="flat"] .fa-scheduler,
+  :root[data-material="solid"] .fa-scheduler {
+    --_sticky-bg: var(--surface-2);
+    --_head-bg: var(--surface-2);
   }
   .fa-sch-tl[data-view="day"] {
     --_col-min: calc(var(--unit) * 40);
@@ -1001,14 +1096,61 @@
   /* Every row shares this width, so the day columns line up from the headings down. */
   .fa-sch-tl-inner {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
     min-width: calc(var(--_res-w) + var(--_days) * var(--_col-min));
   }
   .fa-sch-tl-head {
     position: sticky;
     top: 0;
     z-index: calc(var(--z-sticky) + 1);
-    background-color: var(--sch-head-bg, var(--surface-2));
-    border-block-end: var(--border-width) solid var(--line);
+    background-color: var(--sch-head-bg, var(--_head-bg));
+    backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    border-block-end: var(--border-width) solid var(--_line-strong);
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-scroll[data-scrolled-y] .fa-sch-tl-head {
+    box-shadow: 0 var(--space-1-5) var(--space-3) calc(var(--space-1-5) * -1) color-mix(in oklab, black 22%, transparent);
+  }
+  .fa-sch-tl-months {
+    display: grid;
+    grid-template-columns: var(--_res-w) minmax(0, 1fr);
+    border-block-end: var(--border-width) solid var(--_line);
+  }
+  .fa-sch-tl-months-corner {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    background-color: var(--sch-head-bg, var(--_sticky-bg));
+    border-inline-end: var(--border-width) solid var(--_line-strong);
+  }
+  .fa-sch-tl-months-track {
+    display: grid;
+    grid-template-columns: repeat(var(--_days), minmax(0, 1fr));
+    min-width: 0;
+  }
+  .fa-sch-tl-month-seg {
+    grid-row: 1;
+    grid-column: var(--_first) / span var(--_length);
+    padding: var(--space-1) var(--space-2);
+    border-inline-start: var(--border-width-strong) solid color-mix(in oklab, var(--accent-line) 55%, var(--line-strong));
+    color: var(--sch-head-fg, var(--fg));
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fa-sch-tl-month-seg:first-child {
+    border-inline-start-color: transparent;
+  }
+  .fa-sch-tl-month-label {
+    position: sticky;
+    inset-inline-start: calc(var(--_res-w) + var(--space-2));
+    display: inline-block;
   }
   .fa-sch-tl-headrow,
   .fa-sch-tl-row {
@@ -1024,12 +1166,21 @@
     align-items: center;
     min-width: 0;
     padding: var(--space-2) var(--space-3);
-    border-inline-end: var(--border-width) solid var(--line);
-    background-color: var(--surface-2);
+    border-inline-end: var(--border-width) solid var(--_line-strong);
+    background-color: var(--_sticky-bg);
+    backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-scroll[data-scrolled-x] .fa-sch-tl-corner,
+  .fa-sch-tl-scroll[data-scrolled-x] .fa-sch-tl-resource {
+    box-shadow: var(--space-1-5) 0 var(--space-3) calc(var(--space-1-5) * -1) color-mix(in oklab, black 24%, transparent);
   }
   .fa-sch-tl-corner {
     align-items: end;
-    background-color: var(--sch-head-bg, var(--surface-2));
+    background-color: var(--sch-head-bg, var(--_sticky-bg));
   }
   .fa-sch-tl-corner-label {
     color: var(--sch-head-fg, var(--fg-subtle));
@@ -1043,6 +1194,7 @@
     min-width: 0;
   }
   .fa-sch-tl-day {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1054,7 +1206,7 @@
     padding: var(--space-1-5) var(--space-1);
     overflow: hidden;
     border: 0;
-    border-inline-start: var(--border-width) solid var(--line);
+    border-inline-start: var(--border-width) solid var(--_line);
     background: none;
     color: var(--sch-head-fg, var(--fg-muted));
     font: inherit;
@@ -1067,7 +1219,7 @@
     border-inline-start-color: transparent;
   }
   .fa-sch-tl-day[data-month-start] {
-    border-inline-start: var(--border-width-strong) solid var(--line-strong);
+    border-inline-start: var(--border-width-strong) solid color-mix(in oklab, var(--accent-line) 55%, var(--line-strong));
   }
   .fa-sch-tl-day[data-weekend] {
     color: var(--sch-head-fg, var(--fg-subtle));
@@ -1080,11 +1232,28 @@
     font-variant-numeric: tabular-nums;
   }
   .fa-sch-tl-day[data-today] {
-    background-color: var(--sch-head-today-bg, transparent);
+    background-color: var(--sch-head-today-bg, color-mix(in oklab, var(--accent-soft) 50%, transparent));
     color: var(--sch-head-today-fg, var(--accent-text));
   }
+  .fa-sch-tl-day[data-today]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: var(--border-width-strong);
+    background-color: var(--sch-head-today-fg, var(--accent));
+    opacity: 0.9;
+  }
   .fa-sch-tl-day[data-today] .fa-sch-tl-day-number {
-    color: var(--sch-head-today-fg, var(--accent-text));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--border-width);
+    padding-inline: var(--space-1-5);
+    margin-block-start: var(--border-width);
+    border-radius: var(--radius-full);
+    background-color: var(--sch-head-today-bg, var(--accent));
+    color: var(--sch-head-today-fg, var(--accent-fg));
   }
   button.fa-sch-tl-day {
     cursor: pointer;
@@ -1098,18 +1267,30 @@
 
   .fa-sch-tl-rows {
     position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
   }
   /* Sticky rows: pinned under the day headings while they leave room (data-pinned), else they
      scroll with the rest. */
   .fa-sch-tl-pinned {
     position: relative;
     z-index: var(--z-sticky);
-    background-color: var(--surface-2);
-    border-block-end: var(--border-width) solid var(--line);
+    background-color: var(--_pinned-bg);
+    backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur-control)) saturate(var(--glass-saturate));
+    border-block-end: var(--border-width-strong) solid var(--_line-strong);
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-pinned .fa-sch-tl-resource {
+    background-color: var(--_pinned-bg);
   }
   .fa-sch-tl-pinned[data-pinned] {
     position: sticky;
     top: var(--_head-h);
+  }
+  .fa-sch-tl-scroll[data-scrolled-y] .fa-sch-tl-pinned[data-pinned] {
+    box-shadow: 0 var(--space-2) var(--space-4) calc(var(--space-2) * -1) color-mix(in oklab, black 26%, transparent);
   }
   /* Rows revealed by the keyboard or scrollIntoView land below whatever is pinned over them. */
   .fa-sch-tl-row {
@@ -1127,23 +1308,30 @@
   .fa-sch-tl-stripe {
     grid-row: 1;
     grid-column: var(--_first);
-    border-inline-start: var(--border-width) solid var(--line);
+    border-inline-start: var(--border-width) solid var(--_line);
   }
   .fa-sch-tl-stripe:first-child {
     border-inline-start-color: transparent;
   }
   .fa-sch-tl-stripe[data-weekend] {
-    background-color: color-mix(in oklab, var(--fill-muted) 60%, transparent);
+    background-color: color-mix(in oklab, var(--fill-muted) 48%, transparent);
   }
   .fa-sch-tl-stripe[data-today] {
-    background-color: color-mix(in oklab, var(--accent-soft) 60%, transparent);
+    background-color: color-mix(in oklab, var(--accent-soft) 45%, transparent);
   }
   .fa-sch-tl-stripe[data-month-start] {
-    border-inline-start: var(--border-width-strong) solid var(--line-strong);
+    border-inline-start: var(--border-width-strong) solid color-mix(in oklab, var(--accent-line) 55%, var(--line-strong));
   }
   .fa-sch-tl-row {
     position: relative;
-    border-block-end: var(--border-width) solid var(--line);
+    border-block-end: var(--border-width) solid var(--_line);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-row:not([data-sticky]):hover {
+    background-color: color-mix(in oklab, var(--fill-hover) 45%, transparent);
+  }
+  .fa-sch-tl-row:not([data-sticky]):hover > .fa-sch-tl-resource {
+    background-color: color-mix(in oklab, var(--fill-hover) 55%, var(--_sticky-bg));
   }
   .fa-sch-tl-row[data-sticky]:last-child {
     border-block-end: 0;
@@ -1176,10 +1364,10 @@
     grid-template-columns: repeat(var(--_days), minmax(0, 1fr));
     grid-auto-rows: auto;
     align-content: start;
-    row-gap: var(--space-half);
+    row-gap: var(--space-1);
     min-width: 0;
     min-height: var(--_row-min);
-    padding-block: var(--space-1);
+    padding-block: var(--space-1-5);
   }
   .fa-scheduler[data-selectable] .fa-sch-tl-lanes {
     cursor: cell;
@@ -1188,24 +1376,50 @@
     pointer-events: none;
   }
 
-  /* Events: the tinted card; its face is one button under your content. */
+  /* Events: the tinted card with a full tonal rim and straight inset accent bar; its face is one button under your content. */
   .fa-sch-ev[data-variant="lane"] {
+    --_rim: color-mix(in oklab, var(--_tone) 34%, var(--line));
+    --_rim-hover: color-mix(in oklab, var(--_tone) 54%, var(--line-strong));
     z-index: 1;
     grid-row: var(--_lane);
     grid-column: var(--_drag-first, var(--_first)) / span var(--_drag-length, var(--_length));
     align-items: center;
-    min-height: var(--_bar-h);
-    margin-inline: var(--_gap);
-    border-inline-start: var(--border-width-strong) solid var(--_tone);
+    min-height: calc(var(--_bar-h) + var(--space-1));
+    margin-inline: calc(var(--_gap) + var(--border-width));
+    border: var(--border-width) solid var(--_rim);
+    border-radius: min(var(--radius-item), var(--space-2));
     background-color: var(--_fill);
+    box-shadow:
+      inset 0 var(--border-width) 0 color-mix(in oklab, var(--fg-inverse) 10%, transparent),
+      0 var(--border-width) var(--space-half) color-mix(in oklab, black 10%, transparent);
+    transition-property: background-color, border-color, box-shadow, opacity;
+  }
+  .fa-sch-ev[data-variant="lane"][data-custom] {
+    border-radius: min(var(--radius-item), calc(var(--space-2) + var(--space-half)));
+  }
+  .fa-sch-ev[data-variant="lane"]:not([data-continues-before]):not([data-fill="solid"])::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-1);
+    inset-inline-start: calc(var(--space-1) - var(--border-width));
+    width: calc(var(--border-width) * 3);
+    border-radius: var(--radius-full);
+    background-color: var(--_tone);
+    pointer-events: none;
+    z-index: 2;
   }
   .fa-sch-ev[data-variant="lane"]:hover {
+    border-color: var(--_rim-hover);
     background-color: var(--_fill-hover);
+    box-shadow:
+      inset 0 var(--border-width) 0 color-mix(in oklab, var(--fg-inverse) 14%, transparent),
+      0 var(--space-half) var(--space-2-5) calc(var(--space-half) * -1) color-mix(in oklab, black 22%, transparent);
   }
+  /* Inset ring so a focused event in the final column never clips against .fa-sch-tl-scroll (R11.10, #30). */
   .fa-sch-ev[data-variant="lane"]:has(> .fa-sch-tl-hit:focus-visible) {
     z-index: 3;
     outline: var(--focus-ring-width) solid var(--accent-ring);
-    outline-offset: var(--focus-ring-offset);
+    outline-offset: calc(var(--focus-ring-width) * -1);
   }
   .fa-sch-ev[data-variant="lane"][data-continues-before] {
     border-inline-start-color: transparent;
@@ -1234,20 +1448,44 @@
     align-items: center;
     gap: var(--space-1-5);
     min-width: 0;
-    padding-inline: var(--space-1-5);
+    padding-inline: var(--space-2) var(--space-1-5);
     overflow: hidden;
     pointer-events: none;
   }
+  .fa-sch-ev[data-variant="lane"]:not([data-continues-before]):not([data-fill="solid"]) > .fa-sch-tl-ev-body {
+    padding-inline-start: var(--space-2-5);
+  }
   .fa-sch-tl-ev[data-custom] .fa-sch-tl-ev-body {
     display: block;
-    padding-block: var(--space-1);
+    padding-block: calc(var(--space-1) + var(--border-width));
   }
-  /* Your controls in the card take their own clicks; everything else passes to its face. */
+  /* Your controls in the card take their own clicks; everything else passes to its face.
+     Inset their focus ring so buttons near the bottom edge of .fa-sch-tl never clip (R11.10). */
   .fa-sch-tl-ev-body :is(a, button, input, select, textarea, label, [role="button"], [data-interactive]) {
     pointer-events: auto;
   }
+  .fa-sch-tl-ev-body :is(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
   .fa-sch-tl-ev > .fa-sch-resize {
     z-index: 2;
+  }
+  .fa-sch-tl-ev > .fa-sch-resize::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: var(--border-width-strong);
+    height: var(--space-3);
+    translate: -50% -50%;
+    border-radius: var(--radius-full);
+    background-color: color-mix(in oklab, var(--sch-ev-fg) 42%, transparent);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-ev:hover > .fa-sch-resize::after,
+  .fa-sch-tl-ev:focus-within > .fa-sch-resize::after {
+    opacity: 1;
   }
   .fa-sch-tl-ev > .fa-sch-resize[data-edge="start"] {
     inset-inline: 0 auto;
@@ -1269,10 +1507,10 @@
     z-index: 0;
     display: flex;
     align-items: end;
-    padding: var(--space-half) var(--space-1-5);
+    padding: var(--space-1-5);
     overflow: hidden;
-    background-color: color-mix(in oklab, var(--_tone) 12%, transparent);
-    background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--_tone) 14%, transparent) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2));
+    background-color: color-mix(in oklab, var(--_tone) 7%, transparent);
+    background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--_tone) 13%, transparent) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2-5));
   }
   .fa-sch-tl-block[data-tone="warning"] {
     --_tone: var(--warning);
@@ -1287,10 +1525,17 @@
     --_tone: var(--success);
   }
   .fa-sch-tl-block-title {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--border-width) var(--space-2);
+    border: var(--border-width) solid color-mix(in oklab, var(--_tone) 22%, var(--line));
+    border-radius: var(--radius-full);
+    background-color: var(--_sticky-bg);
     overflow: hidden;
     color: var(--fg-muted);
     font-size: var(--type-caption-size);
     line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1312,6 +1557,55 @@
     font-size: var(--type-subtitle-size);
     line-height: 1;
   }
+  /* slotAffordance="corner": compact floating "+" at the top-end corner of an occupied cell. */
+  .fa-sch-tl-add {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-start: calc((var(--_first, 1) / var(--_days)) * 100% - var(--space-6));
+    z-index: 4;
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--space-5) + var(--space-half));
+    height: calc(var(--space-5) + var(--space-half));
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid color-mix(in oklab, var(--accent-line) 55%, var(--line-strong));
+    border-radius: var(--radius-full);
+    background-color: var(--_sticky-bg);
+    backdrop-filter: blur(var(--space-2-5));
+    -webkit-backdrop-filter: blur(var(--space-2-5));
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--type-label-size);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    box-shadow: 0 var(--space-half) var(--space-2) color-mix(in oklab, black 26%, transparent);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.92);
+    outline: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+  .fa-sch-tl-add::after {
+    content: "+";
+  }
+  .fa-sch-tl-add[data-show] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+  .fa-sch-tl-add:hover,
+  .fa-sch-tl-add:focus-visible {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-fg);
+  }
   /* slotAffordance="strip": a short row under the events keeps the "+" reachable on a full
      day; the "+" for the column under the pointer shows there, even over an event. */
   .fa-sch-tl-lanes[data-strip] {
@@ -1321,6 +1615,11 @@
   .fa-sch-tl-lanes[data-strip] > .fa-sch-tl-hover {
     inset-block: auto 0;
     height: var(--_strip);
+  }
+  .fa-sch-tl-lanes[data-strip] > .fa-sch-tl-hover[data-show] {
+    border: var(--border-width) dashed color-mix(in oklab, var(--accent-line) 55%, var(--line-strong));
+    background-color: color-mix(in oklab, var(--accent-soft) 50%, transparent);
+    color: var(--accent-text);
   }
   .fa-sch-tl-lanes[data-strip] > .fa-sch-tl-hover[data-show]::after {
     font-size: var(--type-body-size);

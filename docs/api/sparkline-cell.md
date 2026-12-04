@@ -11,6 +11,7 @@ figures. The line's accessible name summarises it: now, low and high.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| collapseSparkline | `boolean \| "sm" \| "md" \| "lg" \| undefined` | false, true, "sm", "md", "lg" | no | true | Hide the sparkline graphic when the column narrows so the tabular reading stays legible: `true` / `"md"` (default, below 6rem), `"sm"` (below 4.5rem), `"lg"` (below 8rem), or `false` to keep the sparkline visible at every width. |
 | domain | `Domain \| undefined` | See type | no | — | Fixed value range ([0, 100] for percentages). Defaults to the data's range. |
 | label | `string` | See type | yes | — | What the series is, e.g. "CPU over the last 20 minutes". |
 | tone | `SparklineTone \| undefined` | "data", "danger", "warning", "success", "accent", "neutral", "info" | no | "neutral" | Line colour. Neutral by default so a column of trends reads as texture; use a status tone only while the value is in that state (R3.3), so problems stand out. |

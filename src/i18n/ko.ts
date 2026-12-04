@@ -2519,6 +2519,8 @@ export default defineMessagePack("ko", {
     copied: (title, when) => `${title}을(를) ${when}(으)로 복사했습니다`,
     refused: (title, reason) => (reason ? `${title}을(를) 그곳으로 옮길 수 없습니다: ${reason}` : `${title}을(를) 그곳으로 옮길 수 없습니다`),
     atResource: (resource, when) => `${resource}, ${when}`,
+    addOnDay: (day) => `${day}에 추가`,
+    addForResource: ({ resource, day }) => `${resource}, ${day}에 추가`,
     allDayOn: (when) => `${when}, 종일`,
   },
   spinner: {

@@ -37,7 +37,8 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| className | `string \| (((state: import("@base-ui/react").TabsPanelState) => string \| undefined) & string) \| undefined` | See type | no | — | CSS class applied to the element, or a function that returns a class based on the component's state. |
+| className | `string \| undefined` | See type | no | — | CSS class applied to the element, or a function that returns a class based on the component's state. |
+| layout | `VerticalTabsPanelLayout \| undefined` | "fill", "default", "wide" | no | "default" | Content layout for this panel. Default `"default"`. |
 
 Inherited properties:
 

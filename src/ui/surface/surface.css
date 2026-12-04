@@ -39,6 +39,30 @@
   .fa-surface[data-container] {
     container-type: inline-size;
   }
+  .fa-surface[data-interactive] {
+    display: block;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .fa-surface[data-interactive]:hover {
+    background-color: var(--fill-hover);
+    border-color: var(--line-strong);
+  }
+  .fa-surface[data-interactive]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .fa-surface[data-interactive][data-selected] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-line);
+  }
 
   .fa-panel {
     /* Each panel names its own inset, so a compact panel never tightens one nested inside it. */

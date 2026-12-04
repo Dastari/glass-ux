@@ -245,8 +245,23 @@ function VerticalTabsRoot({ items, value, defaultValue, onValueChange, layout: f
   )
 }
 
-function VerticalTabsPanel({ className, ...rest }: ComponentProps<typeof BaseTabs.Panel> & { className?: string }) {
-  return <BaseTabs.Panel {...rest} className={cx("fa-vtabs-panel", className)} />
+/** How a `VerticalTabs.Panel` fills its content pane: `"default"` scrolls naturally, `"wide"` spans full width, and `"fill"` spans full width and height (for a DataTable or split view that scrolls internally). */
+export type VerticalTabsPanelLayout = "default" | "wide" | "fill"
+
+export interface VerticalTabsPanelProps extends ComponentProps<typeof BaseTabs.Panel> {
+  /** Content layout for this panel. Default `"default"`. */
+  layout?: VerticalTabsPanelLayout
+  className?: string
+}
+
+function VerticalTabsPanel({ layout = "default", className, ...rest }: VerticalTabsPanelProps) {
+  return (
+    <BaseTabs.Panel
+      {...rest}
+      className={cx("fa-vtabs-panel", className)}
+      data-panel-layout={layout === "default" ? undefined : layout}
+    />
+  )
 }
 
 /**

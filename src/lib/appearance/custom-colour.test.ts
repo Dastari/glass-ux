@@ -64,6 +64,21 @@ describe("custom colours", () => {
     expect(customColourVars({ accentColor: null, accentColor2: "#00ff00", canvasTint: null })).toEqual({})
   })
 
+  it("treats achromatic greys as zero chroma and zero hue with no floating-point noise", () => {
+    for (const hex of ["#ffffff", "#f5f5f5", "#808080", "#000000"]) {
+      const [, C, H] = hexToOklch(hex)
+      expect(C, hex).toBe(0)
+      expect(H, hex).toBe(0)
+      const vars = customColourVars({ accentColor: null, accentColor2: null, canvasTint: hex })
+      expect(vars["--neutral-h"], hex).toBe("0")
+      expect(vars["--neutral-c"], hex).toBe("0")
+    }
+    // Very pale tinted off-whites keep their genuine hue.
+    const [, subtleC, subtleH] = hexToOklch("#f8fafc")
+    expect(subtleC).toBeGreaterThan(0.001)
+    expect(subtleH).toBeCloseTo(247.9, 0)
+  })
+
   it("matches the boot script's copy for every sample", () => {
     const boot = new Function(`return (${BOOT_CUSTOM_COLOUR})`)() as (a: unknown, b: unknown, t: unknown) => Record<string, string>
     for (const hex of SAMPLES) {

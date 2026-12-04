@@ -124,21 +124,36 @@ interface PaletteParams {
   chartH: number
   accentH: number
   neutral: number
+  neutralC: number
 }
 const PALETTES: Record<string, PaletteParams> = {}
 for (const match of themes.matchAll(/\[data-palette="([\w-]+)"\]\s*\{([^}]*)\}/g)) {
   const [, name = "", body = ""] = match
   if (PALETTES[name]) continue
-  PALETTES[name] = { chartH: num(body, "chart-h"), accentH: num(body, "accent-h"), neutral: num(body, "neutral-h") }
+  PALETTES[name] = {
+    chartH: num(body, "chart-h"),
+    accentH: num(body, "accent-h"),
+    neutral: num(body, "neutral-h"),
+    neutralC: num(body, "neutral-c"),
+  }
 }
 
-/** The literal lightness/chroma/hue of a role in a mode block, e.g. --canvas: oklch(0.972 0.008 …). */
-function role(source: string, mode: Mode, name: string): { l: number; c: number; h: number; alpha?: number } {
+/** Evaluate a literal chroma or `min(cap, var(--neutral-c) [* scale])` for a palette's neutral chroma. */
+function evalChroma(expr: string, neutralC: number): number {
+  const minMatch = /^min\(([\d.]+),\s*var\(--neutral-c\)(?:\s*\*\s*([\d.]+))?\)$/.exec(expr.trim())
+  if (minMatch) return Math.min(Number(minMatch[1]), neutralC * (minMatch[2] ? Number(minMatch[2]) : 1))
+  return Number(expr)
+}
+
+/** The literal or --neutral-c-scaled lightness/chroma/hue of a role in a mode block. */
+function role(source: string, mode: Mode, name: string, neutralC = 0.016): { l: number; c: number; h: number; alpha?: number } {
   const split = source.split('[data-mode="dark"]')
   const scope = mode === "light" ? split[0] ?? "" : split.slice(1).join('[data-mode="dark"]')
-  const match = scope.match(new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) (var\\(--[\\w-]+\\)|[\\d.]+)\\s*(?:/ ([\\d.]+))?\\)`))
+  const match = scope.match(
+    new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) (min\\((?:[^()]|\\([^)]*\\))*\\)|[\\d.]+) (var\\(--[\\w-]+\\)|[\\d.]+)\\s*(?:/ ([\\d.]+))?\\)`),
+  )
   if (!match) throw new Error(`--${name} (${mode}) not found`)
-  return { l: Number(match[1]), c: Number(match[2]), h: Number(match[3]), alpha: match[4] ? Number(match[4]) : undefined }
+  return { l: Number(match[1]), c: evalChroma(match[2]!, neutralC), h: Number(match[3]), alpha: match[4] ? Number(match[4]) : undefined }
 }
 
 /** The status colours a data hue must stay clear of: hue and lightness per mode. */
@@ -148,10 +163,10 @@ const STATUS: Record<Mode, Array<{ name: string; h: number; l: number }>> = {
 }
 const STATUS_BAND = 25
 
-function surfaces(mode: Mode, neutral: number): Record<string, Rgb> {
-  const canvas = role(themes, mode, "canvas")
-  const fill = role(glass, mode, "glass-fill-panel")
-  const solid = role(glass, mode, "surface-2")
+function surfaces(mode: Mode, neutral: number, neutralC = 0.016): Record<string, Rgb> {
+  const canvas = role(themes, mode, "canvas", neutralC)
+  const fill = role(glass, mode, "glass-fill-panel", neutralC)
+  const solid = role(glass, mode, "surface-2", neutralC)
   const under = oklchToLinear(canvas.l, canvas.c, neutral)
   return {
     "panel glass": over(oklchToLinear(fill.l, fill.c, neutral), fill.alpha ?? 1, under),

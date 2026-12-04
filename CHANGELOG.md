@@ -4,6 +4,26 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.25
+
+### Changed
+
+- Flat Light mode now uses an achromatic **Neutral Recessed** surface ladder across all palettes
+  (#64): recessed neutral sidebar/chrome (`oklch(0.962 0 0)`), clean off-white canvas & rail
+  (`oklch(0.986 0 0)`), neutral inset wells (`oklch(0.965 0 0)`), and pure white panels, drawers,
+  cards and overlays (`oklch(1 0 0)`). Coloured palettes such as Rose and Ruby no longer cast a
+  pink or lavender tint onto the light Flat sidebar while keeping their accents and active states.
+- Neutral canvas, surface, chrome, inset and ink tokens now scale their chroma from `--neutral-c`
+  (capped at each token's existing palette chroma), so neutral custom tints produce true achromatic
+  greys in both Light and Dark modes across Flat, Glass, Frosted and Solid styles (#64).
+
+### Fixed
+
+- `hexToOklch`, `customColourVars` and `BOOT_CUSTOM_COLOUR` now clamp near-zero chroma
+  (`C < 0.001`) to `[L, 0, 0]`, preventing achromatic `canvasTint` values such as `#ffffff` or
+  `#808080` from emitting a floating-point noise hue (`89.9°`) that turned Dark mode olive-brown
+  (#64).
+
 ## 0.19.24
 
 ### Added

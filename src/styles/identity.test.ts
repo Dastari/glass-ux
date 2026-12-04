@@ -95,20 +95,27 @@ const SLOTS = Array.from({ length: 8 }, (_, i) => {
 /** Chart slot offsets from --chart-h: slot 1 is the hue itself. */
 const CHART_OFFSETS = [0, ...Array.from({ length: 7 }, (_, i) => num(data, `chart-offset-${i + 2}`))]
 
-const PALETTES: Record<string, { chartH: number; neutral: number }> = {}
+const PALETTES: Record<string, { chartH: number; neutral: number; neutralC: number }> = {}
 for (const match of themes.matchAll(/\[data-palette="([\w-]+)"\]\s*\{([^}]*)\}/g)) {
   const [, name = "", body = ""] = match
   if (PALETTES[name] || !/--chart-h:/.test(body)) continue
-  PALETTES[name] = { chartH: num(body, "chart-h"), neutral: num(body, "neutral-h") }
+  PALETTES[name] = { chartH: num(body, "chart-h"), neutral: num(body, "neutral-h"), neutralC: num(body, "neutral-c") }
 }
 
-/** A literal oklch(L C h) role in a mode block of themes.css, e.g. --fg or --danger. */
-function role(mode: Mode, name: string) {
+/** Evaluate a literal chroma or `min(cap, var(--neutral-c) [* scale])` for a palette's neutral chroma. */
+function evalChroma(expr: string, neutralC: number): number {
+  const minMatch = /^min\(([\d.]+),\s*var\(--neutral-c\)(?:\s*\*\s*([\d.]+))?\)$/.exec(expr.trim())
+  if (minMatch) return Math.min(Number(minMatch[1]), neutralC * (minMatch[2] ? Number(minMatch[2]) : 1))
+  return Number(expr)
+}
+
+/** A literal or --neutral-c-scaled oklch(L C h) role in a mode block of themes.css, e.g. --fg or --danger. */
+function role(mode: Mode, name: string, neutralC = 0.016) {
   const split = themes.split('@scope ([data-mode="dark"])')
   const scope = mode === "light" ? (split[0] ?? "") : (split[1] ?? "")
-  const match = scope.match(new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) (var\\(--[\\w-]+\\)|[\\d.]+)\\)`))
+  const match = scope.match(new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) (min\\((?:[^()]|\\([^)]*\\))*\\)|[\\d.]+) (var\\(--[\\w-]+\\)|[\\d.]+)\\)`))
   if (!match) throw new Error(`--${name} (${mode}) not found`)
-  return { l: Number(match[1]), c: Number(match[2]), h: Number(match[3]) }
+  return { l: Number(match[1]), c: evalChroma(match[2]!, neutralC), h: Number(match[3]) }
 }
 const STATUS = Object.fromEntries(MODES.map((mode) => [mode, ["danger", "warning", "success"].map((name) => ({ name, h: role(mode, name).h }))])) as Record<
   Mode,
@@ -119,8 +126,8 @@ const tile = (mode: Mode, chartH: number, slot: number) => {
   const { tier, offset } = SLOTS[slot]!
   return oklchToLinear(TILE[mode][tier], TILE[mode].c, chartH + offset)
 }
-const ink = (mode: Mode, neutral: number) => {
-  const fg = role(mode, "fg")
+const ink = (mode: Mode, neutral: number, neutralC = 0.016) => {
+  const fg = role(mode, "fg", neutralC)
   return oklchToLinear(fg.l, fg.c, neutral)
 }
 

@@ -59,12 +59,12 @@
   [data-mode="light"] {
     --glass-fill-chrome: oklch(1 0 0 / 0.46);
     --glass-fill-panel: oklch(1 0 0 / 0.5);
-    --glass-fill-overlay: oklch(0.995 0.003 var(--neutral-h) / 0.82);
-    --glass-fill-float: oklch(0.2 0.02 var(--neutral-h) / 0.55);
+    --glass-fill-overlay: oklch(0.995 min(0.003, var(--neutral-c) * 0.2) var(--neutral-h) / 0.82);
+    --glass-fill-float: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.55);
     --glass-fill-control: oklch(1 0 0 / 0.7);
     --glass-fill-card: color-mix(in oklab, var(--surface-2) 82%, transparent);
     --glass-fill-control-hover: oklch(1 0 0 / 0.9);
-    --glass-fill-inset: oklch(0.35 0.04 var(--neutral-h) / 0.045);
+    --glass-fill-inset: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.045);
     /* A code well can sit straight on the canvas, and a 4.5% tint leaves syntax on whatever the
        artwork paints there. This fill keeps its darkest ground at 4.5:1 for every code role. */
     --glass-fill-code: color-mix(in oklab, var(--glass-inset-solid) 38%, transparent);
@@ -72,19 +72,19 @@
        Frosted moves most of the way towards them. Tints mix with the panel surface, as they
        do over imagery. */
     --glass-control-solid: var(--surface-3);
-    --glass-control-solid-hover: color-mix(in oklab, oklch(0.35 0.04 var(--neutral-h)) 4%, var(--surface-3));
-    --glass-inset-solid: color-mix(in oklab, oklch(0.35 0.04 var(--neutral-h)) 4.5%, var(--surface-2));
-    --tint-muted-solid: color-mix(in oklab, oklch(0.35 0.04 var(--neutral-h)) 5.5%, var(--surface-2));
+    --glass-control-solid-hover: color-mix(in oklab, oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h)) 4%, var(--surface-3));
+    --glass-inset-solid: color-mix(in oklab, oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h)) 4.5%, var(--surface-2));
+    --tint-muted-solid: color-mix(in oklab, oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h)) 5.5%, var(--surface-2));
     --tint-accent-solid: color-mix(in oklab, oklch(var(--accent-l) var(--accent-c) var(--accent-h)) 9%, var(--surface-2));
     --tint-accent-solid-hover: color-mix(in oklab, oklch(var(--accent-l) var(--accent-c) var(--accent-h)) 14%, var(--surface-2));
     --tint-success-solid: color-mix(in oklab, oklch(0.6 0.15 152) 12%, var(--surface-2));
     --tint-warning-solid: color-mix(in oklab, oklch(0.77 0.16 72) 16%, var(--surface-2));
     --tint-danger-solid: color-mix(in oklab, oklch(0.575 0.215 22) 10%, var(--surface-2));
     --tint-info-solid: color-mix(in oklab, oklch(0.57 0.18 252) 10%, var(--surface-2));
-    --glass-edge: oklch(0.35 0.05 var(--neutral-h) / 0.14);
+    --glass-edge: oklch(0.35 min(0.05, var(--neutral-c) * 3.2) var(--neutral-h) / 0.14);
     --glass-rim: oklch(1 0 0 / 0.65);
     --glass-rim-top: oklch(1 0 0 / 0.95);
-    --glass-rim-bottom: oklch(0.35 0.05 var(--neutral-h) / 0.09);
+    --glass-rim-bottom: oklch(0.35 min(0.05, var(--neutral-c) * 3.2) var(--neutral-h) / 0.09);
     --glass-lens: oklch(1 0 0 / 0.42);
     --glass-sheen: linear-gradient(
       180deg,
@@ -94,8 +94,8 @@
     --specular: oklch(1 0 0 / 0.95);
     --specular-rim: oklch(from var(--accent) 0.66 calc(c * 0.85) h / 0.95);
     --glass-saturate: 1.8;
-    --surface-1: oklch(0.985 0.004 var(--neutral-h));
-    --surface-2: oklch(0.998 0.002 var(--neutral-h));
+    --surface-1: oklch(0.985 min(0.004, var(--neutral-c) * 0.28) var(--neutral-h));
+    --surface-2: oklch(0.998 min(0.002, var(--neutral-c) * 0.14) var(--neutral-h));
     --surface-3: oklch(1 0 0);
     --sticky-fill: var(--surface-2); /* pinned cells over scrolled content */
 
@@ -120,10 +120,10 @@
   }
 
   [data-mode="dark"] {
-    --glass-fill-chrome: oklch(0.23 0.025 var(--neutral-h) / 0.55);
-    --glass-fill-panel: oklch(0.25 0.025 var(--neutral-h) / 0.48);
-    --glass-fill-overlay: oklch(0.235 0.025 var(--neutral-h) / 0.84);
-    --glass-fill-float: oklch(0.14 0.02 var(--neutral-h) / 0.6);
+    --glass-fill-chrome: oklch(0.23 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.55);
+    --glass-fill-panel: oklch(0.25 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.48);
+    --glass-fill-overlay: oklch(0.235 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.84);
+    --glass-fill-float: oklch(0.14 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.6);
     --glass-fill-control: oklch(1 0 0 / 0.06);
     --glass-fill-card: color-mix(in oklab, var(--surface-2) 82%, transparent);
     --glass-fill-control-hover: oklch(1 0 0 / 0.1);
@@ -152,9 +152,9 @@
     --specular: oklch(1 0 0 / 0.2);
     --specular-rim: oklch(1 0 0 / 0.55);
     --glass-saturate: 1.4;
-    --surface-1: oklch(0.2 0.022 var(--neutral-h));
-    --surface-2: oklch(0.225 0.022 var(--neutral-h));
-    --surface-3: oklch(0.25 0.022 var(--neutral-h));
+    --surface-1: oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+    --surface-2: oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+    --surface-3: oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
     --sticky-fill: var(--surface-2);
 
     --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3);
@@ -164,7 +164,7 @@
       0 2px 8px -2px oklch(0 0 0 / 0.35), 0 24px 52px -18px oklch(0 0 0 / 0.7);
     --shadow-4:
       0 4px 14px -4px oklch(0 0 0 / 0.4), 0 40px 90px -24px oklch(0 0 0 / 0.8);
-    --halo-colour: oklch(0.14 0.02 var(--neutral-h) / 0.92);
+    --halo-colour: oklch(0.14 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.92);
     --shadow-accent: 0 8px 24px -8px var(--accent-glow);
     --shadow-danger: 0 8px 24px -10px oklch(from var(--danger) l c h / 0.55);
     --shadow-success: 0 8px 24px -10px oklch(from var(--success) l c h / 0.55);
@@ -243,7 +243,7 @@
     --glass-fill-chrome: var(--surface-1);
     --glass-fill-panel: var(--surface-2);
     --glass-fill-overlay: var(--surface-3);
-    --glass-fill-float: oklch(0.2 0.02 var(--neutral-h));
+    --glass-fill-float: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
     --glass-fill-card: var(--surface-2);
     --glass-fill-control: var(--glass-control-solid);
     --glass-fill-control-hover: var(--glass-control-solid-hover);
@@ -287,7 +287,7 @@
       --glass-fill-chrome: var(--surface-1);
       --glass-fill-panel: var(--surface-2);
       --glass-fill-overlay: var(--surface-3);
-      --glass-fill-float: oklch(0.2 0.02 var(--neutral-h));
+      --glass-fill-float: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
       --glass-fill-card: var(--surface-2);
       --glass-fill-control: var(--glass-control-solid);
       --glass-fill-control-hover: var(--glass-control-solid-hover);
@@ -324,7 +324,7 @@
       --glass-fill-chrome: var(--surface-1);
       --glass-fill-panel: var(--surface-2);
       --glass-fill-overlay: var(--surface-3);
-      --glass-fill-float: oklch(0.2 0.02 var(--neutral-h));
+      --glass-fill-float: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
       --glass-fill-card: var(--surface-2);
       --glass-fill-control: var(--glass-control-solid);
       --glass-fill-control-hover: var(--glass-control-solid-hover);
@@ -959,8 +959,8 @@
     [data-mode="light"] {
     --glass-fill-chrome: oklch(1 0 0 / 0.44);
     --glass-fill-panel: oklch(1 0 0 / 0.48);
-    --glass-fill-overlay: oklch(0.995 0.003 var(--neutral-h) / 0.84);
-    --glass-fill-float: oklch(0.18 0.02 var(--neutral-h) / 0.56);
+    --glass-fill-overlay: oklch(0.995 min(0.003, var(--neutral-c) * 0.2) var(--neutral-h) / 0.84);
+    --glass-fill-float: oklch(0.18 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.56);
     --glass-blur-chrome: 14px;
     --glass-blur-panel: 14px;
     --glass-blur-overlay: 20px;
@@ -989,9 +989,9 @@
       oklch(1 0 0 / 0.08) 44%,
       transparent 68%
     );
-    --glass-edge: oklch(0.3 0.05 var(--neutral-h) / 0.16);
+    --glass-edge: oklch(0.3 min(0.05, var(--neutral-c) * 3.2) var(--neutral-h) / 0.16);
     --glass-rim-top: oklch(1 0 0 / 0.92);
-    --glass-rim-bottom: oklch(0.25 0.06 var(--neutral-h) / 0.14);
+    --glass-rim-bottom: oklch(0.25 min(0.06, var(--neutral-c) * 3.8) var(--neutral-h) / 0.14);
     --glass-lens: oklch(1 0 0 / 0.42);
     --glass-lens-size: 1rem;
     --glass-sheen:
@@ -1031,12 +1031,12 @@
       [data-glass-variant="snell"]
     ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
     [data-mode="dark"] {
-    --glass-fill-chrome: oklch(0.18 0.025 var(--neutral-h) / 0.46);
-    --glass-fill-panel: oklch(0.2 0.025 var(--neutral-h) / 0.5);
-    --glass-fill-overlay: oklch(0.18 0.025 var(--neutral-h) / 0.84);
-    --glass-fill-float: oklch(0.14 0.02 var(--neutral-h) / 0.58);
-    --glass-fill-control: oklch(0.24 0.025 var(--neutral-h) / 0.54);
-    --glass-fill-control-hover: oklch(0.29 0.025 var(--neutral-h) / 0.66);
+    --glass-fill-chrome: oklch(0.18 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.46);
+    --glass-fill-panel: oklch(0.2 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.5);
+    --glass-fill-overlay: oklch(0.18 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.84);
+    --glass-fill-float: oklch(0.14 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.58);
+    --glass-fill-control: oklch(0.24 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.54);
+    --glass-fill-control-hover: oklch(0.29 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.66);
     --glass-saturate: 1.75;
     --glass-contrast: 1.08;
     --glass-brightness: 1.06;
@@ -1176,7 +1176,7 @@
         [data-glass-variant="snell"]
       ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
       .fa-tooltip[data-mode="light"] {
-      --glass-fill-overlay: oklch(0.985 0.003 var(--neutral-h) / 0.92);
+      --glass-fill-overlay: oklch(0.985 min(0.003, var(--neutral-c) * 0.2) var(--neutral-h) / 0.92);
     }
     :root:is(
         [data-glass-variant="optical"],
@@ -1185,7 +1185,7 @@
         [data-glass-variant="snell"]
       ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
       .fa-tooltip[data-mode="dark"] {
-      --glass-fill-overlay: oklch(0.16 0.02 var(--neutral-h) / 0.92);
+      --glass-fill-overlay: oklch(0.16 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.92);
     }
   }
 
@@ -1713,7 +1713,7 @@
     backdrop-filter: none;
   }
   :root[data-glass-rendering="none"]:where(:not([data-glass="solid"])) .glass-float {
-    --glass-fill-float: oklch(0.2 0.02 var(--neutral-h) / 0.92);
+    --glass-fill-float: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.92);
   }
   /* Blurred descendants made every scroller a compositor layer. Without them Chromium re-rasters
      a translucent scroller's content on each scroll frame at standard pixel density, so it is

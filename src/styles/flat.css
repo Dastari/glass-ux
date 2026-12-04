@@ -6,14 +6,18 @@
     :root[data-style="flat"],
     :root[data-style="flat"] :is([data-mode], [data-palette], [data-glass]) {
       --canvas: var(--canvas-flat);
+      --surface-1: var(--surface-flat-1);
+      --surface-2: var(--surface-flat-2);
+      --surface-3: var(--surface-flat-3);
       --glass-fill-chrome: var(--surface-1);
       --glass-fill-panel: var(--surface-2);
       --glass-fill-overlay: var(--surface-3);
       --glass-fill-card: var(--surface-2);
       --glass-fill-control: var(--surface-2);
       --glass-fill-control-hover: var(--glass-control-solid-hover);
-      --glass-fill-inset: var(--glass-inset-solid);
+      --glass-fill-inset: var(--inset-flat);
       --glass-fill-code: var(--glass-fill-inset);
+      --sticky-fill: var(--surface-2);
       --glass-edge: var(--line-strong);
       --glass-rim: transparent;
       --glass-rim-top: transparent;

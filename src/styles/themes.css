@@ -227,20 +227,24 @@
     [data-palette] {
       color-scheme: light;
 
-      --canvas: oklch(0.94 0.016 var(--neutral-h));
-      --canvas-solid: oklch(0.985 0.005 var(--neutral-h));
-      --canvas-flat: var(--canvas-flat-light, oklch(0.98 0 0));
-      --fg: oklch(0.235 0.03 var(--neutral-h));
-      --fg-muted: oklch(0.42 0.026 var(--neutral-h));
-      --fg-subtle: oklch(0.49 0.022 var(--neutral-h));
-      --fg-disabled: oklch(0.68 0.012 var(--neutral-h));
-      --fg-inverse: oklch(0.985 0.004 var(--neutral-h));
+      --canvas: oklch(0.94 min(0.016, var(--neutral-c)) var(--neutral-h));
+      --canvas-solid: oklch(0.985 min(0.005, var(--neutral-c) * 0.35) var(--neutral-h));
+      --canvas-flat: var(--canvas-flat-light, oklch(0.986 0 0));
+      --surface-flat-1: oklch(0.962 0 0);
+      --surface-flat-2: oklch(1 0 0);
+      --surface-flat-3: oklch(1 0 0);
+      --inset-flat: oklch(0.965 0 0);
+      --fg: oklch(0.235 min(0.03, var(--neutral-c) * 2) var(--neutral-h));
+      --fg-muted: oklch(0.42 min(0.026, var(--neutral-c) * 1.8) var(--neutral-h));
+      --fg-subtle: oklch(0.49 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --fg-disabled: oklch(0.68 min(0.012, var(--neutral-c)) var(--neutral-h));
+      --fg-inverse: oklch(0.985 min(0.004, var(--neutral-c) * 0.3) var(--neutral-h));
 
-      --line: oklch(0.35 0.04 var(--neutral-h) / 0.13);
-      --line-strong: oklch(0.35 0.04 var(--neutral-h) / 0.23);
-      --fill-hover: oklch(0.35 0.04 var(--neutral-h) / 0.045);
-      --fill-press: oklch(0.35 0.04 var(--neutral-h) / 0.085);
-      --fill-muted: oklch(0.35 0.04 var(--neutral-h) / 0.055);
+      --line: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.13);
+      --line-strong: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.23);
+      --fill-hover: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.045);
+      --fill-press: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.085);
+      --fill-muted: oklch(0.35 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.055);
 
       --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
       --accent-2: oklch(var(--accent-l) var(--accent-c) var(--accent-2-h));
@@ -284,8 +288,8 @@
       --info-soft: oklch(0.57 0.18 252 / 0.1);
       --info-line: oklch(0.57 0.18 252 / 0.38);
 
-      --scrim: oklch(0.3 0.04 var(--neutral-h) / 0.22);
-      --shadow-tint: oklch(0.32 0.06 var(--neutral-h));
+      --scrim: oklch(0.3 min(0.04, var(--neutral-c) * 2.5) var(--neutral-h) / 0.22);
+      --shadow-tint: oklch(0.32 min(0.06, var(--neutral-c) * 3.8) var(--neutral-h));
 
       --ambient-1: oklch(0.77 0.145 var(--ambient-1-h));
       --ambient-2: oklch(0.8 0.125 var(--ambient-2-h));
@@ -307,14 +311,18 @@
     [data-palette] {
       color-scheme: dark;
 
-      --canvas: oklch(0.17 0.022 var(--neutral-h));
-      --canvas-solid: oklch(0.215 0.022 var(--neutral-h));
-      --canvas-flat: var(--canvas-flat-dark, oklch(0.18 0.022 var(--neutral-h)));
-      --fg: oklch(0.965 0.006 var(--neutral-h));
-      --fg-muted: oklch(0.77 0.016 var(--neutral-h));
-      --fg-subtle: oklch(0.66 0.016 var(--neutral-h));
-      --fg-disabled: oklch(0.5 0.012 var(--neutral-h));
-      --fg-inverse: oklch(0.2 0.02 var(--neutral-h));
+      --canvas: oklch(0.17 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --canvas-solid: oklch(0.215 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --canvas-flat: var(--canvas-flat-dark, oklch(0.18 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+      --surface-flat-1: oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --surface-flat-2: oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --surface-flat-3: oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+      --inset-flat: color-mix(in oklab, oklch(0 0 0) 20%, var(--surface-flat-2));
+      --fg: oklch(0.965 min(0.006, var(--neutral-c) * 0.4) var(--neutral-h));
+      --fg-muted: oklch(0.77 min(0.016, var(--neutral-c)) var(--neutral-h));
+      --fg-subtle: oklch(0.66 min(0.016, var(--neutral-c)) var(--neutral-h));
+      --fg-disabled: oklch(0.5 min(0.012, var(--neutral-c) * 0.75) var(--neutral-h));
+      --fg-inverse: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
 
       --line: oklch(1 0 0 / 0.09);
       --line-strong: oklch(1 0 0 / 0.17);
@@ -364,8 +372,8 @@
       --info-soft: oklch(0.64 0.16 252 / 0.18);
       --info-line: oklch(0.7 0.15 252 / 0.45);
 
-      --scrim: oklch(0.08 0.02 var(--neutral-h) / 0.5);
-      --shadow-tint: oklch(0.04 0.02 var(--neutral-h));
+      --scrim: oklch(0.08 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.5);
+      --shadow-tint: oklch(0.04 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
 
       --ambient-1: oklch(0.42 0.13 var(--ambient-1-h));
       --ambient-2: oklch(0.36 0.11 var(--ambient-2-h));

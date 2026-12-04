@@ -95,12 +95,13 @@ test("Flat canvas is a neutral off-white in light and the darker colour in dark,
           root.dataset.style = style;
           const colour = getComputedStyle(probe).backgroundColor;
           const hue = Number(getComputedStyle(root).getPropertyValue("--neutral-h"));
+          const neutralC = Number(getComputedStyle(root).getPropertyValue("--neutral-c"));
           const island = document.createElement("div");
           island.dataset.mode = mode === "dark" ? "light" : "dark";
           island.dataset.palette = palette;
           island.style.backgroundColor = "var(--canvas)";
           probe.append(island);
-          results.push({ palette, mode, style, colour, hue, island: getComputedStyle(island).backgroundColor });
+          results.push({ palette, mode, style, colour, hue, neutralC, island: getComputedStyle(island).backgroundColor });
           island.remove();
         }
       }
@@ -108,17 +109,138 @@ test("Flat canvas is a neutral off-white in light and the darker colour in dark,
     probe.remove();
     return results;
   }, ["ocean", "aurora", "emerald", "sunset", "graphite", "ruby", "lagoon", "indigo", "rose", "moss", "sand", "slate"]);
-  for (const { palette, mode, style, colour, hue, island } of colours) {
-    const expected = (dark: boolean) => {
-      // Light Flat is a neutral off-white; the others keep the palette's neutral hue.
-      if (!dark && style === "flat") return "oklch(0.98 0 0)";
-      const lightness = dark ? { flat: 0.18, glass: 0.17 } : { glass: 0.94 };
-      const chroma = dark ? 0.022 : 0.016;
-      return `oklch(${lightness[style as "flat" | "glass"]} ${chroma} ${hue})`;
+  const parseOklch = (value: string) => {
+    const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] as const : null;
+  };
+  for (const { palette, mode, style, colour, hue, neutralC, island } of colours) {
+    const check = (actual: string, dark: boolean, label: string) => {
+      const parsed = parseOklch(actual);
+      expect(parsed, `${label}: ${actual}`).not.toBeNull();
+      const [l, c, h] = parsed!;
+      if (!dark && style === "flat") {
+        expect(l, label).toBeCloseTo(0.986, 3);
+        expect(c, label).toBe(0);
+        return;
+      }
+      const expectedL = dark ? (style === "flat" ? 0.18 : 0.17) : 0.94;
+      const expectedC = dark ? Math.min(0.022, neutralC * 1.5) : Math.min(0.016, neutralC);
+      expect(l, label).toBeCloseTo(expectedL, 3);
+      expect(c, label).toBeCloseTo(expectedC, 4);
+      expect(h, label).toBeCloseTo(hue, 1);
     };
-    expect(colour, `${palette} ${mode} ${style}`).toBe(expected(mode === "dark"));
-    expect(island, `${palette} ${mode} ${style} inverted island`).toBe(expected(mode !== "dark"));
+    check(colour, mode === "dark", `${palette} ${mode} ${style}`);
+    check(island, mode !== "dark", `${palette} ${mode} ${style} inverted island`);
   }
+});
+
+test("Flat light uses an achromatic Neutral Recessed surface ladder across tinted palettes", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("studio-workspace")).toBeVisible();
+  const rows = await page.evaluate((palettes) => {
+    const root = document.documentElement;
+    root.dataset.style = "flat";
+    root.dataset.mode = "light";
+    const read = (el: HTMLElement, token: string) => {
+      el.style.backgroundColor = `var(${token})`;
+      return getComputedStyle(el).backgroundColor;
+    };
+    const probe = document.createElement("div");
+    document.body.append(probe);
+    const out = [];
+    for (const palette of palettes) {
+      root.dataset.palette = palette;
+      const darkIsland = document.createElement("div");
+      darkIsland.dataset.mode = "dark";
+      darkIsland.dataset.palette = palette;
+      probe.append(darkIsland);
+      out.push({
+        palette,
+        chrome: read(probe, "--glass-fill-chrome"),
+        canvas: read(probe, "--canvas"),
+        panel: read(probe, "--glass-fill-panel"),
+        inset: read(probe, "--glass-fill-inset"),
+        darkIslandPanel: read(darkIsland, "--glass-fill-panel"),
+      });
+      darkIsland.remove();
+    }
+    probe.remove();
+    return out;
+  }, ["rose", "ruby", "ocean", "graphite"]);
+  const parseOklch = (value: string) => {
+    const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] as const : null;
+  };
+  for (const row of rows) {
+    const chrome = parseOklch(row.chrome)!;
+    const canvas = parseOklch(row.canvas)!;
+    const panel = parseOklch(row.panel)!;
+    const inset = parseOklch(row.inset)!;
+    const darkIsland = parseOklch(row.darkIslandPanel)!;
+    // Recessed neutral sidebar (0.962) < canvas (0.986) < crisp white panel (1.0), all zero chroma.
+    expect(chrome[0], `${row.palette} chrome L`).toBeCloseTo(0.962, 3);
+    expect(canvas[0], `${row.palette} canvas L`).toBeCloseTo(0.986, 3);
+    expect(panel[0], `${row.palette} panel L`).toBeCloseTo(1, 3);
+    expect(inset[0], `${row.palette} inset L`).toBeCloseTo(0.965, 3);
+    expect(chrome[1], `${row.palette} chrome C`).toBe(0);
+    expect(canvas[1], `${row.palette} canvas C`).toBe(0);
+    expect(panel[1], `${row.palette} panel C`).toBe(0);
+    expect(inset[1], `${row.palette} inset C`).toBe(0);
+    // Dark islands inside Flat Light keep dark surfaces.
+    expect(darkIsland[0], `${row.palette} dark island L`).toBeCloseTo(0.225, 3);
+  }
+});
+
+test("Achromatic canvasTint (#ffffff) keeps dark mode neutral grey instead of turning brown", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("glass-ux.appearance.v1", JSON.stringify({
+      mode: "dark",
+      style: "flat",
+      palette: "rose",
+      canvasTint: "#ffffff",
+      motion: "reduced",
+    }));
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("studio-workspace")).toBeVisible();
+  const state = await page.evaluate(() => {
+    const root = document.documentElement;
+    const probe = document.createElement("div");
+    document.body.append(probe);
+    const read = (token: string) => {
+      probe.style.backgroundColor = `var(${token})`;
+      return getComputedStyle(probe).backgroundColor;
+    };
+    const flat = {
+      neutralH: getComputedStyle(root).getPropertyValue("--neutral-h").trim(),
+      neutralC: getComputedStyle(root).getPropertyValue("--neutral-c").trim(),
+      canvas: read("--canvas"),
+      chrome: read("--glass-fill-chrome"),
+      panel: read("--glass-fill-panel"),
+      overlay: read("--glass-fill-overlay"),
+    };
+    root.dataset.style = "glass";
+    const glass = {
+      canvas: read("--canvas"),
+      surface1: read("--surface-1"),
+      surface2: read("--surface-2"),
+    };
+    probe.remove();
+    return { flat, glass };
+  });
+  const chromaOf = (value: string) => {
+    const m = /^oklch\(\s*[\d.]+\s+([\d.]+)/.exec(value);
+    return m ? Number(m[1]) : Number.NaN;
+  };
+  expect(state.flat.neutralH).toBe("0");
+  expect(state.flat.neutralC).toBe("0");
+  expect(chromaOf(state.flat.canvas)).toBe(0);
+  expect(chromaOf(state.flat.chrome)).toBe(0);
+  expect(chromaOf(state.flat.panel)).toBe(0);
+  expect(chromaOf(state.flat.overlay)).toBe(0);
+  expect(chromaOf(state.glass.canvas)).toBe(0);
+  expect(chromaOf(state.glass.surface1)).toBe(0);
+  expect(chromaOf(state.glass.surface2)).toBe(0);
 });
 
 test("An application sets its own Flat canvas for each mode, which mode islands follow", async ({ page }) => {

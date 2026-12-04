@@ -3,6 +3,18 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.24 → 0.19.25
+
+No code edits are needed. Review:
+
+- Flat Light mode now uses an achromatic Neutral Recessed surface ladder across every palette:
+  recessed neutral sidebar/chrome (`oklch(0.962 0 0)`), neutral off-white canvas (`oklch(0.986 0 0)`,
+  still overridable via `--canvas-flat-light`), neutral inset wells (`oklch(0.965 0 0)`), and pure
+  white panels, drawers, cards and overlays (`oklch(1 0 0)`).
+- Achromatic `canvasTint` values (such as `#ffffff` or greys) now resolve to `--neutral-h: 0` and
+  `--neutral-c: 0`, and surface/canvas neutral tokens scale their chroma from `--neutral-c` so Dark
+  mode stays neutral charcoal instead of tinting brown.
+
 ## 0.19.23 → 0.19.24
 
 No code edits are needed. Review:

@@ -28,6 +28,7 @@ and Cancel / Save. One form spans every tab, so Save sends one document.
 | aria-label | `string \| undefined` | See type | no | — | Overrides the dialog's default accessible name (`"<name> settings"` when `identity` is given). Useful for read-only detail dialogs or edit-only dialogs where "settings" does not fit. |
 | confirmOnCancel | `boolean \| undefined` | false, true | no | false | Cancel asks before discarding unsaved changes, as closing does, instead of reverting at once. Default false: Cancel is an explicit discard. |
 | defaultTab | `string \| undefined` | See type | no | — | Initially selected tab. |
+| defaultTabLayout | `"form" \| "fill" \| "wide" \| undefined` | "form", "fill", "wide" | no | "wide" | Default layout applied to tabs that do not declare their own `layout`. `"wide"` (default) fills the pane width while keeping form row rhythm so `SettingRow` and `SwitchRow` controls align with the trailing edge in `size="xl"` dialogs; individual fields' `width` props still govern input length. Pass `"form"` to cap every tab at `--form-measure`. |
 | dialogs | `ReactNode` | See type | no | — | Nested dialogs triggered by header actions or tabs (confirmation prompts, action modals). Rendered inside the dialog frame beside the unsaved-changes confirmation so they stay mounted across tab switches. |
 | entityName | `string \| undefined` | See type | no | — | Names the entity in the discard question: "Discard changes to NST-C106?". |
 | footerStart | `ReactNode` | See type | no | — | Tertiary footer actions on the left. |

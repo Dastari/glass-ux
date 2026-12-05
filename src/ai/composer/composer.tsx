@@ -1,175 +1,219 @@
-import { aiMessages } from "../messages.js"
-import { useMessages } from "../../lib/i18n/index.js"
-import { composerMessages } from "./messages.js"
-import { Popover as BasePopover } from "@base-ui/react/popover";
+import { Popover as BasePopover } from "@base-ui/react/popover"
 import {
   useCallback,
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ChangeEvent,
+  type ClipboardEvent,
   type CSSProperties,
+  type DragEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
-} from "react";
+} from "react"
 import {
   IconArrowUp,
   IconAttach,
   IconChevronDown,
   IconClose,
-  IconLayers,
   IconMic,
   IconSettings,
   IconStop,
+  IconUpload,
   IconWarning,
-} from "../../icons/generated/icons.js";
-import { cx } from "../../lib/cx.js";
-import { FactList } from "../../ui/fact-list/index.js";
-import { Combobox } from "../../ui/combobox/index.js";
-import { Button } from "../../ui/button/index.js";
-import { OptionRow } from "../../ui/combobox/index.js";
-import { formatBytes } from "../../ui/file-drop/index.js";
-import type { IconComponent } from "../../ui/icon/index.js";
-import { Popover } from "../../ui/popover/index.js";
-import { ProgressRing } from "../../ui/progress/index.js";
-import { TruncatedText } from "../../ui/truncated-text/index.js";
-import { TypeaheadOption, TypeaheadPopup, useTypeahead } from "../../ui/typeahead/index.js";
-import { EntityOptionList } from "../asks/index.js";
-import { kindSpec } from "../entities.js";
+} from "../../icons/generated/icons.js"
+import { cx } from "../../lib/cx.js"
+import { useMessages } from "../../lib/i18n/index.js"
+import { useLocale } from "../../lib/locale/use-locale.js"
+import { Button } from "../../ui/button/index.js"
+import { OptionRow } from "../../ui/combobox/index.js"
+import { FactList } from "../../ui/fact-list/index.js"
+import { formatBytes, matchesAccept } from "../../ui/file-drop/index.js"
+import type { IconComponent } from "../../ui/icon/index.js"
+import { Popover } from "../../ui/popover/index.js"
+import { ProgressRing } from "../../ui/progress/index.js"
+import { Tooltip } from "../../ui/tooltip/index.js"
+import { TruncatedText } from "../../ui/truncated-text/index.js"
+import { TypeaheadOption, TypeaheadPopup, useTypeahead } from "../../ui/typeahead/index.js"
+import { EntityOptionList } from "../asks/index.js"
+import { EntityChip, useEntityResolver } from "../entity-chip/index.js"
+import { FileGlyph } from "../results/index.js"
+import { useCardMaterial } from "../surface/index.js"
+import type { AiAttachment, EntityKind, EntityRef, RunState } from "../types.js"
+import { ComposerContextPicker, type ComposerContextGroup } from "./context-picker.js"
+import { composerMessages } from "./messages.js"
 import {
-  EntityChip,
-  EntityGlyph,
-  useEntityResolver,
-} from "../entity-chip/index.js";
-import { FileGlyph } from "../results/index.js";
-import { useCardMaterial } from "../surface/index.js";
-import type { AiAttachment, EntityRef, RunState } from "../types.js";
-import { useLocale } from "../../lib/locale/use-locale.js";
+  ComposerModelPicker,
+  matchesModelShortcut,
+  type ComposerAccessMode,
+  type ComposerModelOption,
+  type ComposerModelProvider,
+} from "./model-picker.js"
 
 export interface SlashCommand {
   /** Typed after the slash: "summarise". */
-  id: string;
+  id: string
   /** What it does, one line: "Summarise this conversation". */
-  description: string;
-  icon?: IconComponent;
+  description: string
+  icon?: IconComponent
   /** Text placed in the composer when chosen (default: "/id "). */
-  insert?: string;
+  insert?: string
 }
 
 export interface ComposerModel {
   /** "gpt-5.6-terra". */
-  name: string;
+  name: string
   /** "OpenAI API", "Codex". */
-  runtime?: string;
+  runtime?: string
   /** "Medium". */
-  effort?: string;
+  effort?: string
 }
 
 export interface ComposerProps {
-  value?: string;
-  defaultValue?: string;
+  value?: string
+  defaultValue?: string
   /** Called with the full text on every edit, pick from a menu, dictation and the clear after a send (`""`). Pair with `value` to control it. */
-  onValueChange?: (value: string) => void;
-  /** Called with the trimmed text. Resolving clears the composer; rejecting keeps the draft, so report the failure in this callback. */
-  onSend?: (text: string) => void | Promise<void>;
+  onValueChange?: (value: string) => void
+  /** Called with the trimmed text (may be `""` when sending attachments alone). Resolving clears the composer; rejecting keeps the draft, so report the failure in this callback. */
+  onSend?: (text: string) => void | Promise<void>
   /** Called when the person stops a running response: the Stop button or Esc while `run` is `running` or `stopping` and no menu is open. */
-  onStop?: () => void;
+  onStop?: () => void
   /** ↑ in an empty composer edits the last prompt. */
-  onEditLast?: () => void;
+  onEditLast?: () => void
   /** Operation invoked by the component. */
-  run?: RunState;
-  placeholder?: string;
+  run?: RunState
+  placeholder?: string
   /** Rows shown when empty (the landing composer uses 2). */
-  minRows?: number;
+  minRows?: number
   /** Rows before the composer scrolls. */
-  maxRows?: number;
+  maxRows?: number
   /** The conversation's scope and references, as chips above the text. */
-  context?: EntityRef[];
-  /** Called with the whole new context list when an entity is added (an @-mention or the Context search) or removed. Supplying it shows the Context menu and removable chips; pair with `context`. */
-  onContextChange?: (context: EntityRef[]) => void;
-  /** The workspace's model: read-only here, set in AI settings. */
-  model?: ComposerModel;
+  context?: EntityRef[]
+  /** Called with the whole new context list when an entity is added (an @-mention or the Context picker) or removed. Supplying it shows the Context picker and removable chips; pair with `context`. */
+  onContextChange?: (context: EntityRef[]) => void
+  /** Optional explicit category tabs for the context picker's left rail. Defaults to registered `EntityResolver.kinds`. */
+  contextGroups?: ComposerContextGroup[]
+  /** Optional custom search provider (sync or async) for the context picker. Falls back to `EntityResolver.search`. */
+  onSearchContext?: (query: string, kind?: EntityKind) => EntityRef[] | Promise<EntityRef[]>
+  /** The workspace's read-only model summary (used when `models` is not supplied). */
+  model?: ComposerModel
+  /** Selectable models for the interactive multi-pane model & thinking-level picker. */
+  models?: ComposerModelOption[]
+  /** Optional provider groups shown on the model picker's left rail. */
+  modelProviders?: ComposerModelProvider[]
+  /** Selected model id (controlled) when using `models`. */
+  selectedModel?: string
+  /** Called when the person selects a model (and optionally its reasoning effort). */
+  onModelChange?: (modelId: string, effortId?: string) => void
+  /** Selected reasoning / thinking effort id for the active model. */
+  selectedEffort?: string
+  /** Called when the person changes the active model's reasoning / thinking effort. */
+  onEffortChange?: (effortId: string) => void
+  /** Called when the person stars or unstars a model in Favorites. */
+  onToggleFavoriteModel?: (modelId: string) => void
+  /** Execution / permission modes shown in the model picker's footer (e.g. "Full access", "Plan"). */
+  accessModes?: ComposerAccessMode[]
+  /** Currently active access mode id. */
+  accessMode?: string
+  /** Called when the person changes the access mode. */
+  onAccessModeChange?: (modeId: string) => void
   /** Called from the AI settings button in the model popover; the button is shown only when this is supplied. */
-  onOpenSettings?: () => void;
+  onOpenSettings?: () => void
   /** Attachments selected for the message. */
-  attachments?: AiAttachment[];
-  /** Called with the files chosen in the file picker (filtered by `accept`). Supplying it shows the Attach button; add them to `attachments` to show them. */
-  onAttach?: (files: File[]) => void;
-  /** Called with the attachment `id` when the person removes its chip; the chip shows a remove button only when this is supplied. */
-  onRemoveAttachment?: (id: string) => void;
-  /** Accepted file types for Attach (GlassUxAiAttachmentConfiguration.SupportedFormats). */
-  accept?: string;
+  attachments?: AiAttachment[]
+  /** Called with the files chosen in the file picker, pasted from the clipboard or dropped on the composer (filtered by `accept`). Supplying it shows the Attach button and enables paste/drop. */
+  onAttach?: (files: File[]) => void
+  /** Called with the attachment `id` when the person removes its chip or thumbnail; the remove button is shown only when this is supplied. */
+  onRemoveAttachment?: (id: string) => void
+  /** Called when the person clicks an attachment thumbnail or chip to preview it. */
+  onPreviewAttachment?: (attachment: AiAttachment) => void
+  /** How attachments render above the text: `"auto"` (default) shows square thumbnail cards for image previews and chips for files; `"card"` or `"chip"` forces one form. */
+  attachmentLayout?: "auto" | "card" | "chip"
+  /** Accepted file types for Attach, paste and drag-and-drop (same syntax as `<input accept>`). */
+  accept?: string
   /** Available slash commands and their typed arguments. */
-  commands?: SlashCommand[];
+  commands?: SlashCommand[]
+  /** Extra controls placed at the leading end of the toolbar, after Context. */
+  toolbarStart?: ReactNode
+  /** Extra controls placed on the trailing side of the toolbar, before the model picker and dictation. */
+  toolbarEnd?: ReactNode
   /** Why nothing can be sent (budget used, provider unavailable). Keeps the box, disables it. */
-  disabledReason?: string;
+  disabledReason?: string
   /** Gallery: show the dictation state with this input level (0–1). */
-  dictationPreview?: number;
+  dictationPreview?: number
   /** Focus the text on mount. */
-  autoFocus?: boolean;
+  autoFocus?: boolean
   /** md: conversations and panes · lg: the landing hero (bigger send circle). */
-  size?: "md" | "lg";
+  size?: "md" | "lg"
   /** The conversation's status line (AiStatusStrip), the last row inside the composer. */
-  status?: ReactNode;
-  className?: string;
+  status?: ReactNode
+  className?: string
   /** Accessible name when a visible label does not name the control. */
-  "aria-label"?: string;
+  "aria-label"?: string
 }
 
 type Menu =
   | { type: "slash"; query: string }
   | { type: "mention"; query: string; start: number }
-  | null;
+  | null
 
 /** Find a slash command or @-mention being typed at the caret. */
 function menuAt(text: string, caret: number): Menu {
-  const before = text.slice(0, caret);
-  const slash = before.match(/^\/([\w-]*)$/);
-  if (slash) return { type: "slash", query: slash[1]! };
-  const mention = before.match(/(^|\s)@([\w.-]{0,40})$/);
+  const before = text.slice(0, caret)
+  const slash = before.match(/^\/([\w-]*)$/)
+  if (slash) return { type: "slash", query: slash[1]! }
+  const mention = before.match(/(^|\s)@([\w.-]{0,40})$/)
   if (mention)
     return {
       type: "mention",
       query: mention[2]!,
       start: caret - mention[2]!.length - 1,
-    };
-  return null;
+    }
+  return null
+}
+
+function filterAcceptedFiles(files: File[], accept: string | undefined): File[] {
+  if (!accept) return files
+  return files.filter((file) => matchesAccept(file, accept))
+}
+
+function hasFileTransfer(event: DragEvent): boolean {
+  return [...event.dataTransfer.types].includes("Files")
 }
 
 /* ── Dictation ────────────────────────────────────────────────────────────── */
 
 type Recognition = {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  start: () => void;
-  stop: () => void;
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  start: () => void
+  stop: () => void
   onresult:
     | ((event: {
         results: ArrayLike<
           ArrayLike<{ transcript: string }> & { isFinal: boolean }
-        >;
+        >
       }) => void)
-    | null;
-  onend: (() => void) | null;
-};
+    | null
+  onend: (() => void) | null
+}
 
-const noSubscription = () => () => {};
-const microphoneAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia);
-const notOnServer = () => false;
+const noSubscription = () => () => {}
+const microphoneAvailable = () => Boolean(navigator.mediaDevices?.getUserMedia)
+const notOnServer = () => false
 
 function speechRecognition(): (new () => Recognition) | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") return null
   const w = window as unknown as {
-    SpeechRecognition?: new () => Recognition;
-    webkitSpeechRecognition?: new () => Recognition;
-  };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+    SpeechRecognition?: new () => Recognition
+    webkitSpeechRecognition?: new () => Recognition
+  }
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
 /**
@@ -178,67 +222,67 @@ function speechRecognition(): (new () => Recognition) | null {
  * so the composer does not re-render 60 times a second while dictating.
  */
 function useDictation(onText: (text: string) => void) {
-  const locale = useLocale();
-  const [active, setActive] = useState(false);
-  const meterRef = useRef<HTMLSpanElement | null>(null);
-  const stopRef = useRef<(() => void) | null>(null);
+  const locale = useLocale()
+  const [active, setActive] = useState(false)
+  const meterRef = useRef<HTMLSpanElement | null>(null)
+  const stopRef = useRef<(() => void) | null>(null)
 
   const stop = useCallback(() => {
-    stopRef.current?.();
-    stopRef.current = null;
-    setActive(false);
-    meterRef.current?.style.setProperty("--_level", "0");
-  }, []);
+    stopRef.current?.()
+    stopRef.current = null
+    setActive(false)
+    meterRef.current?.style.setProperty("--_level", "0")
+  }, [])
 
   const start = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) return;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
-    context.createMediaStreamSource(stream).connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    let frame = 0;
+    if (!navigator.mediaDevices?.getUserMedia) return
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    const context = new AudioContext()
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 256
+    context.createMediaStreamSource(stream).connect(analyser)
+    const data = new Uint8Array(analyser.frequencyBinCount)
+    let frame = 0
     const tick = () => {
-      analyser.getByteTimeDomainData(data);
-      let peak = 0;
+      analyser.getByteTimeDomainData(data)
+      let peak = 0
       for (const value of data)
-        peak = Math.max(peak, Math.abs(value - 128) / 128);
-      meterRef.current?.style.setProperty("--_level", Math.min(1, peak * 2.2).toFixed(2));
-      frame = requestAnimationFrame(tick);
-    };
-    tick();
-    const Speech = speechRecognition();
-    let recognition: Recognition | null = null;
+        peak = Math.max(peak, Math.abs(value - 128) / 128)
+      meterRef.current?.style.setProperty("--_level", Math.min(1, peak * 2.2).toFixed(2))
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    const Speech = speechRecognition()
+    let recognition: Recognition | null = null
     if (Speech) {
-      recognition = new Speech();
-      recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.lang = locale;
+      recognition = new Speech()
+      recognition.continuous = true
+      recognition.interimResults = false
+      recognition.lang = locale
       recognition.onresult = (event) => {
-        const last = event.results[event.results.length - 1];
-        if (last?.isFinal && last[0]) onText(last[0].transcript);
-      };
-      recognition.onend = () => stopRef.current?.();
-      recognition.start();
+        const last = event.results[event.results.length - 1]
+        if (last?.isFinal && last[0]) onText(last[0].transcript)
+      }
+      recognition.onend = () => stopRef.current?.()
+      recognition.start()
     }
     stopRef.current = () => {
-      cancelAnimationFrame(frame);
-      recognition?.stop();
-      stream.getTracks().forEach((track) => track.stop());
-      void context.close();
-    };
-    setActive(true);
-  }, [onText, locale]);
+      cancelAnimationFrame(frame)
+      recognition?.stop()
+      stream.getTracks().forEach((track) => track.stop())
+      void context.close()
+    }
+    setActive(true)
+  }, [onText, locale])
 
-  useEffect(() => () => stopRef.current?.(), []);
+  useEffect(() => () => stopRef.current?.(), [])
   // False on the server and during hydration, the real answer after: no hydration mismatch.
   const supported = useSyncExternalStore(
     noSubscription,
     microphoneAvailable,
     notOnServer,
-  );
-  return { active, meterRef, start, stop, supported };
+  )
+  return { active, meterRef, start, stop, supported }
 }
 
 /**
@@ -257,7 +301,7 @@ function LevelMeter({ level, meterRef }: { level?: number; meterRef?: RefObject<
         <span key={index} style={{ "--_w": weight } as CSSProperties} />
       ))}
     </span>
-  );
+  )
 }
 
 /* ── Menus ────────────────────────────────────────────────────────────────── */
@@ -269,24 +313,24 @@ function CommandList({
   onPick,
   onActive,
 }: {
-  id: string;
+  id: string
   /** Available slash commands and their typed arguments. */
-  commands: SlashCommand[];
+  commands: SlashCommand[]
   /** Marks the current destination or active choice. */
-  active: number;
+  active: number
   /** Called with the command the person clicks or presses Enter or Space on. */
-  onPick: (command: SlashCommand) => void;
+  onPick: (command: SlashCommand) => void
   /** Called with the zero-based index of the row under the pointer. Pair with `active` to move the highlight. */
-  onActive: (index: number) => void;
+  onActive: (index: number) => void
 }) {
   const messages = useMessages(composerMessages)
 
   if (!commands.length)
-    return <div className="fa-ai-options-empty">{messages.noCommandsMatch}</div>;
+    return <div className="fa-ai-options-empty">{messages.noCommandsMatch}</div>
   return (
     <div id={id} role="listbox" className="fa-ai-options" aria-label={messages.commands}>
       {commands.map((command, index) => {
-        const Icon = command.icon;
+        const Icon = command.icon
         return (
           <TypeaheadOption
             key={command.id}
@@ -306,30 +350,114 @@ function CommandList({
               }}
             />
           </TypeaheadOption>
-        );
+        )
       })}
     </div>
-  );
+  )
 }
 
 /* ── Attachments ──────────────────────────────────────────────────────────── */
 
-/** An attachment in the composer: type glyph, name, size or upload progress, remove. */
+export interface AttachmentChipProps {
+  /** The attachment identifier, label, media type and availability. */
+  attachment: AiAttachment
+  /** Called when the remove button is pressed; without it the chip has no remove button. */
+  onRemove?: () => void
+  /** Called when the attachment preview is clicked. */
+  onPreview?: () => void
+  /** `"auto"` (default) shows a square thumbnail card for image previews and a compact chip for files. */
+  layout?: "auto" | "card" | "chip"
+}
+
+/** An attachment in the composer: square thumbnail card for image previews, or compact chip with type glyph, name, size/progress and remove. */
 export function AttachmentChip({
   attachment,
   onRemove,
-}: {
-  /** The attachment identifier, label, media type and availability. */
-  attachment: AiAttachment;
-  /** Called when the remove button is pressed; without it the chip has no remove button. */
-  onRemove?: () => void;
-}) {
+  onPreview,
+  layout = "auto",
+}: AttachmentChipProps) {
   const messages = useMessages(composerMessages)
   const locale = useLocale()
 
   const uploading =
-    attachment.state === "uploading" || attachment.state === "scanning";
-  const rejected = attachment.state === "rejected";
+    attachment.state === "uploading" || attachment.state === "scanning"
+  const rejected = attachment.state === "rejected"
+  const isImageCard =
+    layout === "card" ||
+    (layout === "auto" &&
+      Boolean(attachment.previewUrl) &&
+      (!attachment.mime || attachment.mime.startsWith("image/")))
+
+  const metaText = rejected
+    ? (attachment.reason ?? messages.rejected)
+    : attachment.state === "scanning"
+      ? messages.scanning
+      : uploading
+        ? messages.uploading(Math.round((attachment.progress ?? 0) * 100))
+        : formatBytes(attachment.size, locale)
+
+  if (isImageCard && attachment.previewUrl) {
+    const face = (
+      <>
+        <img
+          className="fa-ai-attachment-card-img"
+          src={attachment.previewUrl}
+          alt={onPreview ? "" : attachment.name}
+        />
+        {uploading ? (
+          <span className="fa-ai-attachment-card-scrim">
+            <ProgressRing
+              value={
+                attachment.state === "scanning"
+                  ? 100
+                  : Math.round((attachment.progress ?? 0) * 100)
+              }
+              size="sm"
+              aria-label={messages.upload(attachment.name)}
+            />
+          </span>
+        ) : null}
+        {rejected ? (
+          <span className="fa-ai-attachment-card-scrim" data-rejected="">
+            <IconWarning className="fa-ai-attachment-warning" />
+          </span>
+        ) : null}
+      </>
+    )
+
+    return (
+      <span
+        className="fa-ai-attachment-card"
+        data-state={attachment.state}
+      >
+        <Tooltip content={`${attachment.name} · ${metaText}`}>
+          {onPreview ? (
+            <button
+              type="button"
+              className="fa-ai-attachment-card-body fa-ai-attachment-card-btn"
+              aria-label={messages.previewAttachment(attachment.name)}
+              onClick={onPreview}
+            >
+              {face}
+            </button>
+          ) : (
+            <span className="fa-ai-attachment-card-body">{face}</span>
+          )}
+        </Tooltip>
+        {onRemove ? (
+          <button
+            type="button"
+            className="fa-ai-attachment-card-remove fa-pressable"
+            aria-label={messages.remove(attachment.name)}
+            onClick={onRemove}
+          >
+            <IconClose />
+          </button>
+        ) : null}
+      </span>
+    )
+  }
+
   return (
     <span
       className="glass-control fa-ai-attachment"
@@ -346,20 +474,30 @@ export function AttachmentChip({
           <FileGlyph name={attachment.name} mime={attachment.mime} />
         </span>
       )}
-      <span className="fa-ai-attachment-text">
-        <TruncatedText className="fa-ai-attachment-name" middle>
-          {attachment.name}
-        </TruncatedText>
-        <span className="fa-ai-attachment-meta" data-numeric>
-          {rejected
-            ? (attachment.reason ?? messages.rejected)
-            : attachment.state === "scanning"
-              ? messages.scanning
-              : uploading
-                ? messages.uploading(Math.round((attachment.progress ?? 0) * 100))
-                : formatBytes(attachment.size, locale)}
+      {onPreview ? (
+        <button
+          type="button"
+          className="fa-ai-attachment-text fa-ai-attachment-preview-btn"
+          aria-label={messages.previewAttachment(attachment.name)}
+          onClick={onPreview}
+        >
+          <TruncatedText className="fa-ai-attachment-name" middle>
+            {attachment.name}
+          </TruncatedText>
+          <span className="fa-ai-attachment-meta" data-numeric>
+            {metaText}
+          </span>
+        </button>
+      ) : (
+        <span className="fa-ai-attachment-text">
+          <TruncatedText className="fa-ai-attachment-name" middle>
+            {attachment.name}
+          </TruncatedText>
+          <span className="fa-ai-attachment-meta" data-numeric>
+            {metaText}
+          </span>
         </span>
-      </span>
+      )}
       {uploading ? (
         <ProgressRing
           value={
@@ -386,23 +524,26 @@ export function AttachmentChip({
         </Button>
       ) : null}
     </span>
-  );
+  )
 }
 
 /* ── Composer ─────────────────────────────────────────────────────────────── */
 
 /**
- * Where the person writes. The text grows from one row to ten, then scrolls. Attachments and
- * context sit above it as chips; the toolbar below holds Attach, the workspace model (shown,
- * not chosen: it is set in AI settings), Context, dictation and the send circle, which turns
- * into Stop while a run is active. The conversation's status line can sit under the toolbar.
+ * Where the person writes. The text grows from one row to ten, then scrolls. Attachments
+ * (image thumbnails and file chips) and context sit above it; paste and drag-and-drop attach
+ * files straight into the box. The toolbar holds Attach, the multi-category Context picker,
+ * either an interactive multi-pane Model & Thinking-level picker (`models` + `onModelChange`)
+ * or the read-only workspace model summary (`model`), dictation, and the send circle (which
+ * turns into Stop while a run is active).
  *
  * Material   the surface's (useCardMaterial): floating over a conversation it is
  *            glass-overlay, so the transcript scrolling behind it never shows through.
  *
  * Keys   Enter sends · Shift+Enter new line · ↑ in an empty composer edits the last prompt ·
- *        Esc stops the run or closes a menu · / opens commands · @ mentions an entity.
- * Width  container-aware down to the docked pane: labels drop to icons, the model chip folds.
+ *        Esc stops the run or closes a menu · / opens commands · @ mentions an entity ·
+ *        model shortcuts switch models directly.
+ * Width  container-aware down to the docked pane: labels drop to icons, compact controls adapt.
  */
 export function Composer({
   value: valueProp,
@@ -417,13 +558,29 @@ export function Composer({
   maxRows = 10,
   context = [],
   onContextChange,
+  contextGroups,
+  onSearchContext,
   model,
+  models,
+  modelProviders,
+  selectedModel,
+  onModelChange,
+  selectedEffort,
+  onEffortChange,
+  onToggleFavoriteModel,
+  accessModes,
+  accessMode,
+  onAccessModeChange,
   onOpenSettings,
   attachments = [],
   onAttach,
   onRemoveAttachment,
+  onPreviewAttachment,
+  attachmentLayout = "auto",
   accept,
   commands = [],
+  toolbarStart,
+  toolbarEnd,
   disabledReason,
   dictationPreview,
   autoFocus = false,
@@ -433,74 +590,59 @@ export function Composer({
   "aria-label": ariaLabelProp,
 }: ComposerProps) {
   const messages = useMessages(composerMessages)
- const entityMessages = useMessages(aiMessages)
   const placeholder = placeholderProp ?? messages.askAssistant
   const ariaLabel = ariaLabelProp ?? messages.messageAssistant
 
-  const id = useId();
-  const resolver = useEntityResolver();
-  const material = useCardMaterial();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [inner, setInner] = useState(defaultValue);
-  const value = valueProp ?? inner;
-  const [menu, setMenu] = useState<Menu>(null);
-  const [contextOpen, setContextOpen] = useState(false);
-  const contextEntities = useRef(new Map<string, EntityRef>());
-  const contextSource = useMemo(
-    () => ({
-      search: async (query: string) =>
-        (resolver.search?.(query) ?? []).map((entity) => {
-          const value = `${entity.kind}:${entity.id}`;
-          contextEntities.current.set(value, entity);
-          return {
-            value,
-            label: entity.label,
-            icon: <EntityGlyph entity={entity} />,
-          };
-        }),
-    }),
-    [resolver],
-  );
-  const disabled = Boolean(disabledReason);
-  const busy = run === "running" || run === "stopping";
+  const id = useId()
+  const resolver = useEntityResolver()
+  const material = useCardMaterial()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLTextAreaElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const dragDepth = useRef(0)
+  const [inner, setInner] = useState(defaultValue)
+  const value = valueProp ?? inner
+  const [menu, setMenu] = useState<Menu>(null)
+  const [dragging, setDragging] = useState(false)
+  const disabled = Boolean(disabledReason)
+  const busy = run === "running" || run === "stopping"
+  const interactiveModelPicker = Boolean(models?.length && onModelChange)
 
   const setValue = useCallback(
     (next: string) => {
-      if (valueProp === undefined) setInner(next);
-      onValueChange?.(next);
+      if (valueProp === undefined) setInner(next)
+      onValueChange?.(next)
     },
     [valueProp, onValueChange],
-  );
+  )
   const dictation = useDictation((text) =>
     setValue(`${value}${value && !value.endsWith(" ") ? " " : ""}${text}`),
-  );
-  const listening = dictation.active || dictationPreview !== undefined;
+  )
+  const listening = dictation.active || dictationPreview !== undefined
 
   // Grow with the text where field-sizing is missing: measured when the text changes.
   const fit = useCallback(() => {
-    const element = textRef.current;
-    if (!element || CSS.supports("field-sizing", "content")) return;
-    element.style.height = "auto";
-    element.style.height = `${element.scrollHeight}px`;
-  }, []);
-  useLayoutEffect(fit, [fit]);
+    const element = textRef.current
+    if (!element || CSS.supports("field-sizing", "content")) return
+    element.style.height = "auto"
+    element.style.height = `${element.scrollHeight}px`
+  }, [])
+  useLayoutEffect(fit, [fit])
 
   useEffect(() => {
-    if (autoFocus) textRef.current?.focus({ preventScroll: true });
-  }, [autoFocus]);
+    if (autoFocus) textRef.current?.focus({ preventScroll: true })
+  }, [autoFocus])
 
   const filteredCommands =
     menu?.type === "slash"
       ? commands.filter((command) =>
           command.id.startsWith(menu.query.toLowerCase()),
         )
-      : [];
+      : []
   const mentions =
     menu?.type === "mention" && resolver.search
       ? resolver.search(menu.query).slice(0, 6)
-      : [];
+      : []
   const typeahead = useTypeahead<SlashCommand | EntityRef>({
     id: `${id}-menu`,
     open: Boolean(menu),
@@ -511,72 +653,146 @@ export function Composer({
     onPick: (item) =>
       "kind" in item ? pickMention(item) : pickCommand(item),
     onClose: () => setMenu(null),
-  });
+  })
 
   const addContext = (entity: EntityRef) => {
     if (
       context.some((item) => item.kind === entity.kind && item.id === entity.id)
     )
-      return;
-    onContextChange?.([...context, entity]);
-  };
+      return
+    onContextChange?.([...context, entity])
+  }
 
   const pickCommand = (command: SlashCommand) => {
-    setValue(command.insert ?? `/${command.id} `);
-    setMenu(null);
-    textRef.current?.focus();
-  };
+    setValue(command.insert ?? `/${command.id} `)
+    setMenu(null)
+    textRef.current?.focus()
+  }
   const pickMention = (entity: EntityRef) => {
-    if (menu?.type !== "mention") return;
-    const caret = textRef.current?.selectionStart ?? value.length;
+    if (menu?.type !== "mention") return
+    const caret = textRef.current?.selectionStart ?? value.length
     setValue(
       `${value.slice(0, menu.start)}@${entity.label} ${value.slice(caret)}`,
-    );
-    addContext(entity);
-    setMenu(null);
-    textRef.current?.focus();
-  };
+    )
+    addContext(entity)
+    setMenu(null)
+    textRef.current?.focus()
+  }
+
+  const hasReadyAttachments = attachments.some(
+    (item) =>
+      item.state !== "uploading" &&
+      item.state !== "scanning" &&
+      item.state !== "rejected",
+  )
+  const canSend = (value.trim().length > 0 || hasReadyAttachments) && !disabled
 
   const send = async () => {
-    const text = value.trim();
-    if (!text || disabled || run !== "idle") return;
+    const text = value.trim()
+    if ((!text && !hasReadyAttachments) || disabled || run !== "idle") return
     try {
-      await onSend?.(text);
+      await onSend?.(text)
     } catch {
       // The send failed: the draft stays for another try. The host reports the failure.
-      return;
+      return
     }
-    setValue("");
-    setMenu(null);
-    requestAnimationFrame(fit);
-  };
+    setValue("")
+    setMenu(null)
+    requestAnimationFrame(fit)
+  }
+
+  const deliverFiles = (incoming: File[]) => {
+    if (!onAttach || disabled || !incoming.length) return
+    const accepted = filterAcceptedFiles(incoming, accept)
+    if (accepted.length) onAttach(accepted)
+  }
+
+  const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!onAttach || disabled) return
+    const files: File[] = []
+    if (event.clipboardData.files?.length) {
+      files.push(...Array.from(event.clipboardData.files))
+    } else if (event.clipboardData.items?.length) {
+      for (const item of Array.from(event.clipboardData.items)) {
+        if (item.kind === "file") {
+          const file = item.getAsFile()
+          if (file) files.push(file)
+        }
+      }
+    }
+    if (!files.length) return
+    const accepted = filterAcceptedFiles(files, accept)
+    if (!accepted.length) return
+    const plainText = event.clipboardData.getData("text/plain")
+    if (!plainText) event.preventDefault()
+    onAttach(accepted)
+  }
+
+  const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
+    if (!onAttach || disabled || !hasFileTransfer(event)) return
+    event.preventDefault()
+    dragDepth.current += 1
+    setDragging(true)
+  }
+
+  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!onAttach || disabled || !hasFileTransfer(event)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "copy"
+  }
+
+  const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (!onAttach || disabled || !hasFileTransfer(event)) return
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
+  }
+
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (!onAttach || disabled || !hasFileTransfer(event)) return
+    event.preventDefault()
+    dragDepth.current = 0
+    setDragging(false)
+    deliverFiles(Array.from(event.dataTransfer.files ?? []))
+  }
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    if (typeahead.onKeyDown(event)) return;
+    if (event.nativeEvent.isComposing) return
+    if (models?.length && onModelChange) {
+      for (const option of models) {
+        if (!option.disabled && matchesModelShortcut(event, option.shortcut)) {
+          event.preventDefault()
+          const nextEffort = option.efforts?.some((e) => e.id === selectedEffort)
+            ? selectedEffort
+            : (option.defaultEffort ?? option.efforts?.[0]?.id)
+          onModelChange(option.id, nextEffort)
+          return
+        }
+      }
+    }
+    if (typeahead.onKeyDown(event)) return
     if (event.key === "Escape") {
       if (busy) {
-        event.preventDefault();
-        onStop?.();
+        event.preventDefault()
+        onStop?.()
       }
-      return;
+      return
     }
     if (event.key === "ArrowUp" && !value && onEditLast) {
-      event.preventDefault();
-      onEditLast();
-      return;
+      event.preventDefault()
+      onEditLast()
+      return
     }
     if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void send();
+      event.preventDefault()
+      void send()
     }
-  };
+  }
 
   const onChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    const next = event.target.value;
-    setValue(next);
-    fit();
-    const found = menuAt(next, event.target.selectionStart ?? next.length);
+    const next = event.target.value
+    setValue(next)
+    fit()
+    const found = menuAt(next, event.target.selectionStart ?? next.length)
     setMenu(
       found &&
         (found.type === "slash"
@@ -584,25 +800,51 @@ export function Composer({
           : Boolean(resolver.search))
         ? found
         : null,
-    );
-    typeahead.reset();
-  };
-
-  const canSend = value.trim().length > 0 && !disabled;
+    )
+    typeahead.reset()
+  }
 
   return (
     <div
       ref={rootRef}
       className={cx(material, "fa-ai-composer", className)}
       data-disabled={disabled ? "" : undefined}
+      data-dragging={dragging ? "" : undefined}
       data-listening={listening ? "" : undefined}
       data-size={size}
       style={
         { "--_min-rows": minRows, "--_max-rows": maxRows } as CSSProperties
       }
+      onDragEnter={onDragEnter}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
     >
+      {dragging ? (
+        <div className="fa-ai-composer-drop" aria-hidden>
+          <IconUpload />
+          <span>{messages.dropFilesToAttach}</span>
+        </div>
+      ) : null}
       {attachments.length || context.length ? (
         <div className="fa-ai-composer-chips">
+          {attachments.map((attachment) => (
+            <AttachmentChip
+              key={attachment.id}
+              attachment={attachment}
+              layout={attachmentLayout}
+              onPreview={
+                onPreviewAttachment
+                  ? () => onPreviewAttachment(attachment)
+                  : undefined
+              }
+              onRemove={
+                onRemoveAttachment
+                  ? () => onRemoveAttachment(attachment.id)
+                  : undefined
+              }
+            />
+          ))}
           {context.map((entity) => (
             <EntityChip
               key={`${entity.kind}:${entity.id}`}
@@ -612,17 +854,6 @@ export function Composer({
                 onContextChange
                   ? () =>
                       onContextChange(context.filter((item) => item !== entity))
-                  : undefined
-              }
-            />
-          ))}
-          {attachments.map((attachment) => (
-            <AttachmentChip
-              key={attachment.id}
-              attachment={attachment}
-              onRemove={
-                onRemoveAttachment
-                  ? () => onRemoveAttachment(attachment.id)
                   : undefined
               }
             />
@@ -644,6 +875,7 @@ export function Composer({
         aria-autocomplete="list"
         onChange={onChange}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
         onBlur={() => setMenu(null)}
       />
       <div className="fa-ai-composer-bar">
@@ -657,8 +889,8 @@ export function Composer({
                 accept={accept}
                 hidden
                 onChange={(event) => {
-                  onAttach(Array.from(event.target.files ?? []));
-                  event.target.value = "";
+                  deliverFiles(Array.from(event.target.files ?? []))
+                  event.target.value = ""
                 }}
               />
               <Button
@@ -675,7 +907,7 @@ export function Composer({
               </Button>
             </>
           ) : null}
-          {model ? (
+          {!interactiveModelPicker && model ? (
             <BasePopover.Root>
               <BasePopover.Trigger
                 render={
@@ -713,8 +945,7 @@ export function Composer({
                       : []),
                   ]}
                 />
-                <p className="fa-hint">
-                  {messages.workspaceModel} </p>
+                <p className="fa-hint">{messages.workspaceModel}</p>
                 {onOpenSettings ? (
                   <Button
                     size="sm"
@@ -722,90 +953,22 @@ export function Composer({
                     block
                     onClick={onOpenSettings}
                   >
-                    {messages.aiSettings} </Button>
+                    {messages.aiSettings}
+                  </Button>
                 ) : null}
               </Popover.Popup>
             </BasePopover.Root>
           ) : null}
           {onContextChange ? (
-            <BasePopover.Root open={contextOpen} onOpenChange={setContextOpen}>
-              <BasePopover.Trigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    icon={<IconLayers />}
-                    iconEnd={<IconChevronDown />}
-                    className="fa-ai-composer-tool"
-                    aria-label={messages.context}
-                    tooltip={messages.context}
-                    disabledReason={disabledReason}
-                  >
-                    <span className="fa-ai-composer-tool-label">{messages.context}</span>
-                  </Button>
-                }
-              />
-              <Popover.Popup
-                side="top"
-                align="start"
-                className="fa-ai-context"
-                size="lg"
-              >
-                <div className="fa-ai-context-head">
-                  <span className="fa-overline">{messages.inThisConversation}</span>
-                </div>
-                {context.length ? (
-                  <ul className="fa-ai-context-list">
-                    {context.map((entity) => (
-                      <li
-                        key={`${entity.kind}:${entity.id}`}
-                        className="fa-item fa-ai-option"
-                      >
-                        <EntityGlyph
-                          entity={entity}
-                          className="fa-ai-option-glyph"
-                        />
-                        <span className="fa-item-label">{entity.label}</span>
-                        <span className="fa-item-trail">
-                          {kindSpec(resolver.kinds, entity.kind, entityMessages).noun}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          icon={<IconClose />}
-                          aria-label={messages.remove(entity.label)}
-                          onClick={() =>
-                            onContextChange(
-                              context.filter((item) => item !== entity),
-                            )
-                          }
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="fa-ai-options-empty">
-                    {messages.workspaceScope} </p>
-                )}
-                {resolver.search ? (
-                  <div className="fa-ai-context-search">
-                    <Combobox
-                      aria-label={messages.searchEntities}
-                      placeholder={messages.addAnEntity}
-                      source={contextSource}
-                      value={null}
-                      onValueChange={(value) => {
-                        const entity = value
-                          ? contextEntities.current.get(value)
-                          : undefined;
-                        if (entity) addContext(entity);
-                      }}
-                    />
-                  </div>
-                ) : null}
-              </Popover.Popup>
-            </BasePopover.Root>
+            <ComposerContextPicker
+              context={context}
+              onContextChange={onContextChange}
+              groups={contextGroups}
+              onSearch={onSearchContext}
+              disabledReason={disabledReason}
+            />
           ) : null}
+          {toolbarStart}
           {disabledReason ? (
             <span className="fa-ai-composer-reason" id={`${id}-reason`}>
               <IconWarning />
@@ -814,6 +977,23 @@ export function Composer({
           ) : null}
         </div>
         <div className="fa-ai-composer-send">
+          {toolbarEnd}
+          {interactiveModelPicker && models && onModelChange ? (
+            <ComposerModelPicker
+              models={models}
+              providers={modelProviders}
+              value={selectedModel ?? models.find((item) => item.name === model?.name)?.id}
+              onValueChange={onModelChange}
+              effort={selectedEffort}
+              onEffortChange={onEffortChange}
+              onToggleFavorite={onToggleFavoriteModel}
+              accessModes={accessModes}
+              accessMode={accessMode}
+              onAccessModeChange={onAccessModeChange}
+              onOpenSettings={onOpenSettings}
+              disabledReason={disabledReason}
+            />
+          ) : null}
           {listening ? (
             <LevelMeter level={dictationPreview} meterRef={dictation.meterRef} />
           ) : null}
@@ -901,5 +1081,5 @@ export function Composer({
         ) : null}
       </TypeaheadPopup>
     </div>
-  );
+  )
 }

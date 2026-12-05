@@ -65,9 +65,10 @@ export interface EntitySettingsTab {
   /** The tab's rows: stacked fields and setting rows, one per row (R15). */
   content: ReactNode
   /**
-   * How this tab's pane lays out its content: `"form"` (default, single-column `--form-measure`),
-   * `"wide"` (full pane width for tables or multi-column views), or `"fill"` (full pane width and
-   * height so a `DataTable` scrolls inside its own body without a second dialog scrollbar).
+   * How this tab's pane lays out its content: `"wide"` (full pane width while keeping form row
+   * rhythm and section gaps), `"form"` (single-column `--form-measure` cap), or `"fill"` (full
+   * pane width and height so a `DataTable` scrolls inside its own body without a second dialog
+   * scrollbar). Defaults to the dialog's `defaultTabLayout` (`"wide"`).
    */
   layout?: "form" | "wide" | "fill"
 }
@@ -94,6 +95,14 @@ export interface EntitySettingsDialogProps<T = unknown> {
   mode?: "edit" | "create"
   /** Tab definitions in display order. */
   tabs: readonly EntitySettingsTab[]
+  /**
+   * Default layout applied to tabs that do not declare their own `layout`.
+   * `"wide"` (default) fills the pane width while keeping form row rhythm so `SettingRow` and
+   * `SwitchRow` controls align with the trailing edge in `size="xl"` dialogs; individual fields'
+   * `width` props still govern input length. Pass `"form"` to cap every tab at `--form-measure`.
+   * @defaultValue "wide"
+   */
+  defaultTabLayout?: "form" | "wide" | "fill"
   /** The open tab, when it lives in the URL (`?settings=snmp`). */
   tab?: string
   /** Initially selected tab. */
@@ -158,11 +167,17 @@ export interface EntitySettingsDialogProps<T = unknown> {
 }
 
 /** A tab's loading shape: the rows a settings tab usually starts with (R9.3). */
-function TabSkeleton() {
+function TabSkeleton({ layout }: { layout: "form" | "wide" | "fill" }) {
   const messages = useMessages(entitySettingsMessages)
 
   return (
-    <div className="fa-form-stack fa-entity-settings-tab" role="group" aria-busy="true" aria-label={messages.loadingSettings}>
+    <div
+      className="fa-form-stack fa-entity-settings-tab"
+      data-layout={layout === "wide" ? "wide" : undefined}
+      role="group"
+      aria-busy="true"
+      aria-label={messages.loadingSettings}
+    >
       <FieldSkeleton labelWidth="30%" />
       <FieldSkeleton labelWidth="22%" />
       <SettingRowSkeleton labelWidth="34%" />
@@ -211,6 +226,7 @@ export function EntitySettingsDialog<T = unknown>({
   confirmOnCancel = false,
   form,
   tabs,
+  defaultTabLayout = "wide",
   tab,
   defaultTab,
   onTabChange,
@@ -398,7 +414,7 @@ export function EntitySettingsDialog<T = unknown>({
   })
 
   const sections: SettingsSection[] = tabs.map((entry) => {
-    const tabLayout = entry.layout ?? "form"
+    const tabLayout = entry.layout ?? defaultTabLayout
     return {
       value: entry.value,
       label: entry.label,
@@ -406,10 +422,10 @@ export function EntitySettingsDialog<T = unknown>({
       layout: tabLayout,
       marker: markers[entry.value] as TabMarker | undefined,
       content: loading ? (
-        <TabSkeleton />
+        <TabSkeleton layout={tabLayout} />
       ) : (
         <div
-          className={tabLayout === "form" ? "fa-form-stack fa-entity-settings-tab" : "fa-entity-settings-tab"}
+          className={tabLayout === "fill" ? "fa-entity-settings-tab" : "fa-form-stack fa-entity-settings-tab"}
           data-settings-tab={entry.value}
           data-layout={tabLayout === "form" ? undefined : tabLayout}
         >

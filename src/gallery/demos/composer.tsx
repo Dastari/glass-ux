@@ -7,10 +7,22 @@ import {
   Composer,
   SuggestionChips,
   type AiAttachment,
+  type ComposerAccessMode,
+  type ComposerModelOption,
+  type ComposerModelProvider,
   type EntityRef,
 } from "../../ai/index.js";
-import { ContainerLab, Example, SectionPage, Specimen } from "../kit.js";
+import {
+  IconAnthropic,
+  IconCpu,
+  IconEye,
+  IconGemini,
+  IconShield,
+  IconShieldCheck,
+  IconSparkle,
+} from "../../icons/generated/icons.js";
 import { toast } from "../../ui/toast/index.js";
+import { ContainerLab, Example, SectionPage, Specimen } from "../kit.js";
 import {
   BUDGET,
   BUDGET_LOW,
@@ -22,8 +34,8 @@ import {
   SCOPED_SUGGESTIONS,
   SUGGESTIONS,
 } from "../sections/ai.fixtures.js";
-import { screenshot } from "../sections/ai.screens.js";
 import { AiGallery, DockedColumn, LabScroll } from "../sections/ai.kit.js";
+import { screenshot } from "../sections/ai.screens.js";
 
 const ATTACHMENTS: AiAttachment[] = [
   {
@@ -34,6 +46,14 @@ const ATTACHMENTS: AiAttachment[] = [
     state: "ready",
     previewUrl: screenshot({ app: "Print queue", hue: 20 }),
   },
+  {
+    id: "a4",
+    name: "switch-ports.png",
+    size: 318000,
+    mime: "image/png",
+    state: "ready",
+    previewUrl: screenshot({ app: "Switch ports", hue: 215 }),
+  },
   { id: "a2", name: "NST-C106-system-log.evtx", size: 2480000, state: "uploading", progress: 0.42 },
   {
     id: "a3",
@@ -43,10 +63,112 @@ const ATTACHMENTS: AiAttachment[] = [
     reason: "Over the 25 MB limit",
   },
 ];
+const EFFORTS = [
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+  { id: "extra", label: "Extra" },
+];
+const PROVIDERS: ComposerModelProvider[] = [
+  { id: "aurora", label: "Aurora", icon: <IconGemini /> },
+  { id: "claude", label: "Anthropic", icon: <IconAnthropic /> },
+  { id: "local", label: "Local", icon: <IconCpu /> },
+  { id: "auto", label: "Router", icon: <IconSparkle /> },
+];
+const INITIAL_MODELS: ComposerModelOption[] = [
+  {
+    id: "aurora-pro",
+    name: "Aurora 4 Pro",
+    shortName: "4 Pro",
+    provider: "aurora",
+    efforts: EFFORTS,
+    defaultEffort: "high",
+    favorite: true,
+    shortcut: "Ctrl+1",
+  },
+  {
+    id: "aurora-fast",
+    name: "Aurora 4 Fast",
+    shortName: "4 Fast",
+    provider: "aurora",
+    efforts: EFFORTS.slice(0, 3),
+    defaultEffort: "medium",
+    badge: "Fast",
+    favorite: true,
+    shortcut: "Ctrl+2",
+  },
+  {
+    id: "aurora-mini",
+    name: "Aurora 4 Mini",
+    shortName: "4 Mini",
+    provider: "aurora",
+    favorite: false,
+    shortcut: "Ctrl+3",
+  },
+  {
+    id: "sonnet-4",
+    name: "Claude Sonnet 4",
+    shortName: "Sonnet 4",
+    provider: "claude",
+    efforts: EFFORTS,
+    defaultEffort: "high",
+    favorite: true,
+    shortcut: "Ctrl+4",
+  },
+  {
+    id: "opus-4",
+    name: "Claude Opus 4",
+    shortName: "Opus 4",
+    provider: "claude",
+    efforts: EFFORTS,
+    defaultEffort: "extra",
+    favorite: false,
+    shortcut: "Ctrl+5",
+  },
+  {
+    id: "local-coder",
+    name: "Local Coder 32B",
+    shortName: "Coder 32B",
+    provider: "local",
+    badge: "Offline",
+    favorite: false,
+    shortcut: "Ctrl+6",
+  },
+  { id: "auto-route", name: "Auto Router", shortName: "Auto", provider: "auto", favorite: false },
+];
+const ACCESS_MODES: ComposerAccessMode[] = [
+  {
+    id: "full",
+    label: "Full access",
+    description: "Run approved tools and edits without pausing",
+    icon: <IconShieldCheck />,
+    tone: "accent",
+  },
+  {
+    id: "ask",
+    label: "Ask before acting",
+    description: "Confirm before changing endpoints or files",
+    icon: <IconShield />,
+  },
+  {
+    id: "plan",
+    label: "Plan only",
+    description: "Read-only inspection and recommendations",
+    icon: <IconEye />,
+    tone: "warning",
+  },
+];
 
 function LiveComposer() {
-  const [context, setContext] = useState<EntityRef[]>([E.c106Online]);
-  const [attachments, setAttachments] = useState<AiAttachment[]>([ATTACHMENTS[0]!]);
+  const [context, setContext] = useState<EntityRef[]>([E.c106Online, E.northstar]);
+  const [attachments, setAttachments] = useState<AiAttachment[]>([
+    ATTACHMENTS[0]!,
+    ATTACHMENTS[1]!,
+  ]);
+  const [models, setModels] = useState<ComposerModelOption[]>(INITIAL_MODELS);
+  const [selectedModel, setSelectedModel] = useState("aurora-pro");
+  const [selectedEffort, setSelectedEffort] = useState("high");
+  const [accessMode, setAccessMode] = useState("full");
   const [run, setRun] = useState<"idle" | "sending" | "running" | "stopping">("idle");
   return (
     <Composer
@@ -55,7 +177,7 @@ function LiveComposer() {
         setRun("sending");
         await new Promise((resolve) => setTimeout(resolve, 500));
         setRun("running");
-        toast.info("Sent", { description: text });
+        toast.info("Sent", { description: text || `${attachments.length} attachment(s)` });
       }}
       onStop={() => {
         setRun("stopping");
@@ -64,24 +186,42 @@ function LiveComposer() {
       onEditLast={() => toast.info("Editing your last message")}
       context={context}
       onContextChange={setContext}
-      model={MODEL}
+      models={models}
+      modelProviders={PROVIDERS}
+      selectedModel={selectedModel}
+      selectedEffort={selectedEffort}
+      onModelChange={(id, effort) => {
+        setSelectedModel(id);
+        if (effort) setSelectedEffort(effort);
+      }}
+      onEffortChange={setSelectedEffort}
+      onToggleFavoriteModel={(id) =>
+        setModels((current) =>
+          current.map((item) => (item.id === id ? { ...item, favorite: !item.favorite } : item)),
+        )
+      }
+      accessModes={ACCESS_MODES}
+      accessMode={accessMode}
+      onAccessModeChange={setAccessMode}
       onOpenSettings={() => toast.info("AI settings")}
       attachments={attachments}
       onAttach={(files) =>
         setAttachments((current) => [
           ...current,
           ...files.map((file, index) => ({
-            id: `${NOW}-${index}-${file.name}`,
+            id: `${NOW}-${current.length + index}-${file.name}`,
             name: file.name,
             size: file.size,
             mime: file.type,
             state: "ready" as const,
+            previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
           })),
         ])
       }
       onRemoveAttachment={(id) =>
         setAttachments((current) => current.filter((item) => item.id !== id))
       }
+      onPreviewAttachment={(attachment) => toast.info("Preview", { description: attachment.name })}
       commands={COMMANDS}
     />
   );
@@ -93,7 +233,7 @@ export default function AiComposerSection() {
       <SectionPage>
         <Specimen
           title="Try it"
-          description="Enter sends · Shift+Enter new line · ↑ in an empty composer edits the last prompt · Esc stops a run or closes a menu · / for commands · @ to mention an endpoint, organisation or ticket."
+          description="Multi-pane model & thinking-level picker (Ctrl+1–6 shortcuts), multi-category Context picker, image thumbnail cards, paste and drag-and-drop attachments, / commands and @ mentions."
           wide
           layout="stack"
           specimenKey="ai-composer:default:0"
@@ -106,7 +246,7 @@ export default function AiComposerSection() {
           description="The hero sits on the canvas; the composer is the landing's one card, with suggestions under it."
           wide
           layout="bare"
-          specimenKey="ai-composer:default:1"
+          specimenKey="ai-composer:default:2"
         >
           <AiHero>
             <Composer
@@ -124,7 +264,7 @@ export default function AiComposerSection() {
           title="States"
           description="Running turns send into Stop; sending shows the spinner in place; a used budget disables the box and says why, without a banner."
           layout="stack"
-          specimenKey="ai-composer:default:2"
+          specimenKey="ai-composer:default:3"
         >
           <Example label="Running">
             <Composer run="running" model={MODEL} onStop={() => {}} defaultValue="" />
@@ -147,9 +287,9 @@ export default function AiComposerSection() {
 
         <Specimen
           title="Context and attachments"
-          description="Scope and references as removable entity chips; attachments with upload progress, scanning and rejection in place."
+          description="Image attachments render as rounded square thumbnails with corner remove; non-image files use compact chips with upload progress and rejection in place."
           layout="stack"
-          specimenKey="ai-composer:default:3"
+          specimenKey="ai-composer:default:4"
         >
           <Composer
             model={MODEL}
@@ -157,6 +297,7 @@ export default function AiComposerSection() {
             onContextChange={() => {}}
             attachments={ATTACHMENTS}
             onRemoveAttachment={() => {}}
+            onPreviewAttachment={(item) => toast.info("Preview", { description: item.name })}
             onAttach={() => {}}
           />
         </Specimen>
@@ -165,7 +306,7 @@ export default function AiComposerSection() {
           title="Status strip"
           description="Connection, budget and model as one caption line, the composer's last row (status): never a banner."
           layout="stack"
-          specimenKey="ai-composer:default:4"
+          specimenKey="ai-composer:default:5"
         >
           <Composer
             model={MODEL}
@@ -187,13 +328,17 @@ export default function AiComposerSection() {
 
         <Specimen
           title="Docked width"
-          description="At 26rem the tools drop their labels and the model folds; at 20rem nothing else gives way."
+          description="At 26rem the tools drop their labels and compact controls adapt; at 20rem nothing else gives way."
           layout="bare"
-          specimenKey="ai-composer:default:5"
+          specimenKey="ai-composer:default:6"
         >
           <DockedColumn>
             <Composer
-              model={MODEL}
+              models={INITIAL_MODELS}
+              modelProviders={PROVIDERS}
+              selectedModel="aurora-pro"
+              selectedEffort="high"
+              onModelChange={() => {}}
               context={[E.c106Online]}
               onContextChange={() => {}}
               onAttach={() => {}}
@@ -204,8 +349,8 @@ export default function AiComposerSection() {
         </Specimen>
 
         <ContainerLab
-          description="The composer in fixed boxes: tools become icons, the model folds, the text keeps its box and scrolls."
-          specimenKey="ai-composer:default:6"
+          description="The composer in fixed boxes: tools become icons, the model pill narrows, the text keeps its box and scrolls."
+          specimenKey="ai-composer:default:7"
         >
           {() => (
             <LabScroll>

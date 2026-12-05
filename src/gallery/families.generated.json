@@ -190,6 +190,8 @@
     ],
     "composer": [
       "attachment-chip",
+      "composer-context-picker",
+      "composer-model-picker",
       "suggestion-chips",
       "ai-status-strip"
     ],

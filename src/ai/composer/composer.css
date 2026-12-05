@@ -6,8 +6,9 @@
  *           focus shows the control halo (R11.4) and keeps the material's elevation.
  * Text      prose type (subtitle size, 24px line) from 30rem, body below; grows from
  *           --_min-rows to --_max-rows, then scrolls inside.
- * Toolbar   tools left (Attach, model, Context, a disabled reason), dictation and send right.
- *           Below 32rem the tools drop their labels; below 26rem the model chip folds away.
+ * Toolbar   tools left (Attach, Context, read-only model, toolbarStart, disabled reason),
+ *           interactive Model picker, dictation and send right.
+ *           Below 32rem the tools drop their labels; below 26rem the read-only model folds.
  * Status    the conversation's status strip as the last row, inside the same surface.
  *
  * Component tokens
@@ -20,19 +21,21 @@
     --_size: var(--type-body-size);
     --_min-rows: 1;
     --_max-rows: 10;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    width: 100%;
-    min-width: 0;
-    padding: var(--space-2-5) var(--space-2-5) var(--space-2-5);
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--space-2-5);
     border-radius: var(--radius-surface);
     container: ai-composer / inline-size;
     transition-property: border-color, box-shadow;
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-standard);
   }
-  .fa-ai-composer:focus-within {
+  .fa-ai-composer:focus-within,
+  .fa-ai-composer[data-dragging] {
     border-color: var(--accent-line);
     box-shadow:
       inset 0 var(--border-width) 0 0 var(--glass-rim-top),
@@ -50,6 +53,29 @@
     }
   }
 
+  /* Drag-and-drop overlay */
+  .fa-ai-composer-drop {
+    position: absolute;
+    inset: var(--space-1);
+    z-index: var(--z-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: var(--border-width-strong) dashed var(--accent-line);
+    border-radius: calc(var(--radius-surface) - var(--space-1));
+    background-color: color-mix(in oklab, var(--surface-2) 86%, var(--accent-soft));
+    color: var(--accent-text);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    font-weight: var(--weight-medium);
+    pointer-events: none;
+  }
+  .fa-ai-composer-drop .fa-icon {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+
   .fa-ai-composer-status {
     margin-inline: calc(var(--space-1) * -1);
     margin-block: calc(var(--space-1) * -1) calc(var(--space-1-5) * -1);
@@ -57,14 +83,16 @@
   .fa-ai-composer-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1-5);
+    align-items: center;
+    gap: var(--space-2);
     padding: var(--space-half) var(--space-half) var(--space-1);
   }
   .fa-ai-composer-input {
-    width: 100%;
-    min-height: calc(var(--_line) * var(--_min-rows) + var(--space-2) * 2);
-    max-height: calc(var(--_line) * var(--_max-rows) + var(--space-2) * 2);
-    padding: var(--space-2) var(--space-2-5);
+    inline-size: 100%;
+    min-block-size: calc(var(--_line) * var(--_min-rows) + var(--space-2) * 2);
+    max-block-size: calc(var(--_line) * var(--_max-rows) + var(--space-2) * 2);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-2-5);
     border: 0;
     background: transparent;
     color: var(--fg);
@@ -93,26 +121,27 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-width: 0;
+    min-inline-size: 0;
   }
   .fa-ai-composer-tools {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
     gap: var(--space-1);
-    min-width: 0;
+    min-inline-size: 0;
   }
   .fa-ai-composer-send {
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1-5);
+    min-inline-size: 0;
   }
   .fa-ai-composer-reason {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1-5);
-    min-width: 0;
+    min-inline-size: 0;
     padding-inline: var(--space-2);
     color: var(--warning-text);
     font-size: var(--type-caption-size);
@@ -125,16 +154,59 @@
   }
   .fa-ai-composer-reason .fa-icon {
     flex: none;
-    width: var(--icon-sm);
-    height: var(--icon-sm);
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
   }
+
+  /* Interactive model pill in the toolbar */
+  .fa-ai-composer-model-pill {
+    gap: var(--space-1-5);
+    max-inline-size: 16rem; /* tokens:allow compact model trigger pill cap */
+    padding-inline: var(--space-2-5);
+    background-color: var(--fill-muted);
+  }
+  .fa-ai-model-pill-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+  .fa-ai-model-pill-icon .fa-icon,
+  .fa-ai-model-pill-icon svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+  .fa-ai-model-pill-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+  }
+  .fa-ai-model-pill-effort {
+    flex: none;
+    color: var(--fg-muted);
+    font-weight: var(--weight-normal);
+  }
+
+  .fa-ai-composer-context-count {
+    flex: none;
+  }
+
   @container ai-composer (width < 32rem) {
-    .fa-ai-composer-tool {
-      width: var(--_h);
+    .fa-ai-composer-tool:not(.fa-ai-composer-model-pill):not(.fa-ai-composer-context-trigger) {
+      inline-size: var(--_h);
       --_px: 0;
     }
     .fa-ai-composer-tool .fa-ai-composer-tool-label,
     .fa-ai-composer-tool > .fa-icon:last-child:not(:first-child) {
+      display: none;
+    }
+    .fa-ai-composer-context-trigger:not(:has(.fa-ai-composer-context-count)) {
+      inline-size: var(--_h);
+      --_px: 0;
+    }
+    .fa-ai-model-pill-effort {
       display: none;
     }
     .fa-ai-composer-reason > span {
@@ -145,6 +217,10 @@
     .fa-ai-composer-model {
       display: none;
     }
+    .fa-ai-composer-model-pill {
+      max-inline-size: 8.5rem; /* tokens:allow narrow docked pane model pill */
+      padding-inline: var(--space-2);
+    }
   }
 
   /* Dictation level: five bars scaled by the live input level. */
@@ -153,26 +229,112 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-half);
-    height: var(--icon-md);
+    block-size: var(--icon-md);
   }
   /* Each bar is full height and scaled (compositor only); a floor keeps a dot at silence. */
   .fa-ai-level > span {
-    width: var(--space-half);
-    height: 100%;
+    inline-size: var(--space-half);
+    block-size: 100%;
     border-radius: var(--radius-full);
     background-color: var(--accent);
     transform: scaleY(max(0.12, calc(var(--_w) * var(--_level))));
     transition: transform var(--duration-instant) linear;
   }
 
-  /* Attachments */
+  /* ── Attachments: square image thumbnail cards ──────────────────────────── */
+  .fa-ai-attachment-card {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    inline-size: var(--space-16);
+    block-size: var(--space-16);
+    border-radius: var(--radius-tile);
+    border: var(--border-width) solid var(--glass-edge);
+    background-color: var(--fill-muted);
+    overflow: hidden;
+    transition-property: border-color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .fa-ai-attachment-card:hover {
+    border-color: var(--line-strong);
+  }
+  .fa-ai-attachment-card[data-state="rejected"] {
+    border-color: var(--danger-line);
+  }
+  .fa-ai-attachment-card-body {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .fa-ai-attachment-card-btn {
+    cursor: pointer;
+  }
+  .fa-ai-attachment-card-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-ai-attachment-card-img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .fa-ai-attachment-card-scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-color: var(--scrim);
+  }
+  .fa-ai-attachment-card-scrim[data-rejected] {
+    background-color: color-mix(in oklab, var(--danger) 28%, var(--scrim));
+  }
+  .fa-ai-attachment-card-remove {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--glass-fill-float);
+    color: var(--fg-inverse);
+    cursor: pointer;
+    opacity: 0.92;
+    transition-property: opacity, background-color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .fa-ai-attachment-card-remove .fa-icon {
+    inline-size: var(--icon-xs);
+    block-size: var(--icon-xs);
+  }
+  .fa-ai-attachment-card-remove:hover {
+    opacity: 1;
+    background-color: var(--fg);
+  }
+  .fa-ai-attachment-card-remove:focus-visible {
+    opacity: 1;
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* ── Attachments: compact file chips ────────────────────────────────────── */
   .fa-ai-attachment {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    max-width: 16rem; /* tokens:allow the longest attachment chip */
-    min-height: calc(var(--control-h-md) + var(--space-1));
-    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-1);
+    max-inline-size: 16rem; /* tokens:allow the longest attachment chip */
+    min-block-size: calc(var(--control-h-md) + var(--space-1));
+    padding: var(--space-1);
     border-radius: var(--radius-control);
   }
   .fa-ai-attachment[data-state="rejected"] {
@@ -181,8 +343,8 @@
   .fa-ai-attachment-thumb,
   .fa-ai-attachment-icon {
     flex: none;
-    width: var(--control-h-sm);
-    height: var(--control-h-sm);
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
     border-radius: var(--radius-media);
     object-fit: cover;
   }
@@ -193,17 +355,31 @@
     color: var(--fg-muted);
   }
   .fa-ai-attachment-icon .fa-icon {
-    width: var(--icon-md);
-    height: var(--icon-md);
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
   }
   .fa-ai-attachment-text {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    min-width: 0;
+    min-inline-size: 0;
+    text-align: start;
+  }
+  .fa-ai-attachment-preview-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-radius: var(--radius-control);
+  }
+  .fa-ai-attachment-preview-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: var(--focus-ring-offset);
   }
   .fa-ai-attachment-name {
-    min-width: 0;
+    min-inline-size: 0;
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
     font-weight: var(--weight-medium);
@@ -219,20 +395,19 @@
   }
   .fa-ai-attachment-warning {
     flex: none;
-    width: var(--icon-sm);
-    height: var(--icon-sm);
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
   }
   .fa-ai-attachment .fa-ai-chip-remove {
     --_h: var(--control-h-xs);
   }
 
-  /* Menus */
+  /* ── Menus & Read-only Model Popover ────────────────────────────────────── */
   .fa-ai-menu {
     --_w: 24rem;
-    width: min(var(--_w), calc(100vw - var(--space-4) * 2));
+    inline-size: min(var(--_w), calc(100vw - var(--space-4) * 2));
   }
 
-  /* Model popover */
   .fa-ai-model {
     display: flex;
     flex-direction: column;
@@ -240,29 +415,394 @@
     padding: calc(var(--inset-tile) - var(--inset-overlay));
   }
 
-  /* Context popover */
-  .fa-ai-context {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
   .fa-ai-context-head {
-    padding: var(--space-2) var(--space-2-5) 0;
+    padding-block: var(--space-2) var(--space-1);
+    padding-inline: var(--space-3);
   }
-  .fa-ai-context-list {
+
+  /* ── Multi-pane Model & Context Picker Popovers ─────────────────────────── */
+  .fa-ai-picker {
     display: flex;
     flex-direction: column;
-    margin: 0;
     padding: 0;
-    list-style: none;
+    overflow: hidden;
+    max-inline-size: calc(100vw - var(--space-4) * 2);
   }
-  .fa-ai-context-list .fa-ai-option {
-    padding-inline-end: var(--space-half);
+  .fa-ai-model-picker {
+    --_w: 23rem;
+    inline-size: min(var(--_w), calc(100vw - var(--space-4) * 2));
   }
-  .fa-ai-context-search {
+  .fa-ai-model-picker[data-has-rail] {
+    --_w: 26rem;
+  }
+  .fa-ai-model-picker[data-has-side] {
+    --_w: 34rem;
+  }
+  .fa-ai-model-picker[data-has-rail][data-has-side] {
+    --_w: 37rem;
+  }
+  .fa-ai-context-picker {
+    --_w: 22rem;
+    inline-size: min(var(--_w), calc(100vw - var(--space-4) * 2));
+  }
+  .fa-ai-context-picker[data-has-rail] {
+    --_w: 25.5rem;
+  }
+
+  .fa-ai-picker-body {
+    display: flex;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  /* Left icon rail (providers / favorites / entity kinds) */
+  .fa-ai-picker-rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    max-block-size: 22rem; /* tokens:allow match scrollable list cap */
+    padding-block: var(--space-2);
+    padding-inline: var(--space-1-5);
+    border-inline-end: var(--divider);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .fa-ai-picker-rail-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition-property: background-color, color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .fa-ai-picker-rail-btn .fa-icon,
+  .fa-ai-picker-rail-btn svg {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+  .fa-ai-picker-rail-mono {
+    font-size: var(--type-caption-size);
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+  }
+  .fa-ai-picker-rail-btn:hover {
+    background-color: var(--fill-hover);
+    color: var(--fg);
+  }
+  .fa-ai-picker-rail-btn[data-active] {
+    background-color: var(--accent-soft);
+    color: var(--fg);
+  }
+  .fa-ai-picker-rail-btn[data-active]::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-1-5);
+    inset-inline-end: calc(var(--space-1-5) * -1);
+    inline-size: var(--border-width-strong);
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+  }
+  .fa-ai-picker-rail-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  /* Center search + listbox pane */
+  .fa-ai-picker-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .fa-ai-picker-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3);
+    border-block-end: var(--divider);
+    transition-property: border-color;
+    transition-duration: var(--duration-fast);
+  }
+  .fa-ai-picker-search:focus-within {
+    border-block-end-color: var(--accent);
+  }
+  .fa-ai-picker-search-icon {
+    flex: none;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    color: var(--fg-subtle);
+  }
+  .fa-ai-picker-search-input {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: var(--space-half) 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    outline: none;
+  }
+  .fa-ai-picker-search-input::placeholder {
+    color: var(--fg-subtle);
+    opacity: 1;
+  }
+
+  .fa-ai-picker-list {
     display: flex;
     flex-direction: column;
+    gap: var(--space-half);
+    max-block-size: 19rem; /* tokens:allow scrollable picker list cap */
+    padding: var(--space-1-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .fa-ai-picker-group-label {
+    padding-block: var(--space-1-5) var(--space-half);
+    padding-inline: var(--space-2);
+    color: var(--fg-subtle);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+  }
+  .fa-ai-picker-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding-block: var(--space-1-5);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    user-select: none;
+  }
+  .fa-ai-picker-row[data-highlighted],
+  .fa-ai-picker-row:hover {
+    background-color: var(--fill-hover);
+  }
+  .fa-ai-picker-row[data-disabled] {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+  .fa-ai-picker-row-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    color: var(--fg-muted);
+  }
+  .fa-ai-picker-row-icon .fa-icon,
+  .fa-ai-picker-row-icon svg {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+  .fa-ai-picker-row-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .fa-ai-picker-row-name {
+    min-inline-size: 0;
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    font-weight: var(--weight-medium);
+  }
+  .fa-ai-picker-row-meta {
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+  .fa-ai-picker-row-badge {
+    flex: none;
+    padding-block: 0;
+    padding-inline: var(--space-1-5);
+    border-radius: var(--radius-full);
+    background-color: var(--fill-muted);
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+  .fa-ai-picker-row-check {
+    flex: none;
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+    color: var(--accent-text);
+  }
+  .fa-ai-picker-row-trail {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
     gap: var(--space-1);
-    padding: var(--space-2) var(--space-1) var(--space-1);
+    margin-inline-start: auto;
+  }
+  .fa-ai-picker-star {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--space-6);
+    block-size: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--fg-subtle);
+    cursor: pointer;
+    opacity: 0;
+    transition-property: opacity, color, background-color;
+    transition-duration: var(--duration-fast);
+  }
+  .fa-ai-picker-star .fa-icon {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+  .fa-ai-picker-row:is(:hover, [data-highlighted], :focus-within) .fa-ai-picker-star,
+  .fa-ai-picker-star[data-starred],
+  .fa-ai-picker-star:focus-visible {
+    opacity: 1;
+  }
+  .fa-ai-picker-star[data-starred] {
+    color: var(--warning-text);
+  }
+  .fa-ai-picker-star:hover {
+    background-color: var(--fill-hover);
+    color: var(--fg);
+  }
+  .fa-ai-picker-star:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  /* Right secondary pane (Thinking level / reasoning effort) */
+  .fa-ai-picker-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    inline-size: 11.5rem; /* tokens:allow secondary effort options column */
+    border-inline-start: var(--divider);
+  }
+  .fa-ai-picker-side-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-2-5);
+    padding-inline: var(--space-3);
+    border-block-end: var(--divider);
+  }
+  .fa-ai-picker-side-title {
+    flex: none;
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+  }
+  .fa-ai-picker-side-sub {
+    min-inline-size: 0;
+    color: var(--fg-subtle);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+  .fa-ai-picker-side-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-half);
+    padding: var(--space-1-5);
+  }
+  .fa-ai-picker-effort-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    inline-size: 100%;
+    padding-block: var(--space-1-5);
+    padding-inline: var(--space-2-5);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .fa-ai-picker-effort-row:hover {
+    background-color: var(--fill-hover);
+  }
+  .fa-ai-picker-effort-row[data-selected] {
+    background-color: var(--accent-soft);
+  }
+  .fa-ai-picker-effort-row:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-ai-picker-effort-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .fa-ai-picker-effort-desc {
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+
+  /* Picker footer (access mode / settings / attached count & clear) */
+  .fa-ai-picker-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-1-5);
+    padding-inline: var(--space-2-5);
+    border-block-start: var(--divider);
+  }
+  .fa-ai-picker-footer-summary {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+  }
+  .fa-ai-picker-mode-trigger[data-tone="warning"] {
+    color: var(--warning-text);
+  }
+  .fa-ai-picker-mode-trigger[data-tone="accent"] {
+    color: var(--accent-text);
+  }
+
+  /* Responsive stacking on narrow viewports / phones */
+  @media (width < 34rem) {
+    .fa-ai-model-picker[data-has-side] .fa-ai-picker-body {
+      flex-wrap: wrap;
+    }
+    .fa-ai-picker-side {
+      inline-size: 100%;
+      border-inline-start: 0;
+      border-block-start: var(--divider);
+    }
+    .fa-ai-picker-side-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+    .fa-ai-picker-effort-row {
+      inline-size: auto;
+      flex: 1 1 auto;
+    }
   }
 }

@@ -29,6 +29,8 @@ export interface SettingsDialogProps {
   subtitle?: ReactNode
   /** Section definitions in display order. */
   sections: SettingsSection[]
+  /** Default layout applied to sections that do not declare their own `layout`. */
+  defaultSectionLayout?: "form" | "wide" | "fill"
   /** Active section identifier. */
   section?: string
   /** Initially active section. */
@@ -63,6 +65,7 @@ export function SettingsDialog({
   title,
   subtitle,
   sections,
+  defaultSectionLayout,
   section,
   defaultSection,
   onSectionChange,
@@ -88,7 +91,14 @@ export function SettingsDialog({
       {trigger ? <Dialog.Trigger render={trigger} /> : null}
       <Dialog.Popup size={size} kind="settings" initialFocus={initialFocus}>
         <Dialog.Header icon={icon} title={title} subtitle={subtitle} />
-        <SettingsSections sections={sections} section={section} defaultSection={defaultSection} onSectionChange={onSectionChange} label={typeof title === "string" ? messages.sectionLabel(title) : messages.sections} />
+        <SettingsSections
+          sections={sections}
+          defaultSectionLayout={defaultSectionLayout}
+          section={section}
+          defaultSection={defaultSection}
+          onSectionChange={onSectionChange}
+          label={typeof title === "string" ? messages.sectionLabel(title) : messages.sections}
+        />
         <Dialog.Footer start={footerStart}>{footer}</Dialog.Footer>
         {guard.confirm}
       </Dialog.Popup>
@@ -99,6 +109,8 @@ export function SettingsDialog({
 interface SettingsSectionsProps {
   /** Section definitions in display order. */
   sections: SettingsSection[]
+  /** Default layout applied to sections that do not declare their own `layout`. */
+  defaultSectionLayout?: "form" | "wide" | "fill" | undefined
   /** Active section identifier. */
   section?: string | undefined
   /** Initially active section. */
@@ -111,7 +123,7 @@ interface SettingsSectionsProps {
 }
 
 /** The rail + pane body of a settings dialog. Usable inside any Dialog.Popup. */
-export function SettingsSections({ sections, section, defaultSection, onSectionChange, label, keepMounted = false }: SettingsSectionsProps) {
+export function SettingsSections({ sections, defaultSectionLayout, section, defaultSection, onSectionChange, label, keepMounted = false }: SettingsSectionsProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const paneRef = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -131,16 +143,19 @@ export function SettingsSections({ sections, section, defaultSection, onSectionC
         }}
         aria-label={label}
       >
-        {sections.map((item) => (
-          <VerticalTabs.Panel
-            key={item.value}
-            value={item.value}
-            layout={item.layout && item.layout !== "form" ? item.layout : "default"}
-            keepMounted={keepMounted}
-          >
-            {item.content}
-          </VerticalTabs.Panel>
-        ))}
+        {sections.map((item) => {
+          const layout = item.layout ?? defaultSectionLayout
+          return (
+            <VerticalTabs.Panel
+              key={item.value}
+              value={item.value}
+              layout={layout && layout !== "form" ? layout : "default"}
+              keepMounted={keepMounted}
+            >
+              {item.content}
+            </VerticalTabs.Panel>
+          )
+        })}
       </VerticalTabs.Root>
     </div>
   )

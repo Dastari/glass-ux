@@ -4,6 +4,38 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.26
+
+### Added
+
+- `ComposerModelPicker` (`glass-ux/ai`) and interactive model-picking props on `Composer`
+  (`models`, `modelProviders`, `selectedModel`, `onModelChange`, `selectedEffort`,
+  `onEffortChange`, `onToggleFavoriteModel`, `accessModes`, `accessMode`, `onAccessModeChange`):
+  multi-pane popover with a left provider/favorites icon rail, searchable keyboard-navigable
+  model listbox with optional `<Kbd>` shortcut hints (live inside the composer textarea too),
+  a secondary Thinking level / reasoning effort pane, and a footer bar for execution/access
+  modes and AI settings. Passing `model` without `models` keeps the read-only summary popover.
+- `ComposerContextPicker` (`glass-ux/ai`) and `contextGroups` / `onSearchContext` props on
+  `Composer`: unified multi-category popover with a left entity-kind rail, auto-focused inline
+  search (sync or async), Attached and Suggested toggleable rows with checkmarks, a `CountBadge`
+  on the toolbar trigger, and a footer showing the active count with a one-click Clear action.
+- Rich `Composer` attachment ergonomics: rounded square image thumbnail cards (`AttachmentChip`
+  `layout?: "auto" | "card" | "chip"` and `onPreview` / `onPreviewAttachment`), corner remove
+  button and upload/rejection scrims, clipboard paste-to-attach (`onPaste`), drag-and-drop onto
+  the composer with a drop overlay (`accept`-filtered), attachment-only send when ready files
+  are attached, and `toolbarStart` / `toolbarEnd` slots. All 11 language packs updated.
+- `EntitySettingsDialog` `defaultTabLayout?: "form" | "wide" | "fill"` and `SettingsDialog`
+  `defaultSectionLayout?: "form" | "wide" | "fill"` props (#65).
+
+### Changed
+
+- `EntitySettingsDialog` tabs now default to `defaultTabLayout="wide"` and preserve
+  `.fa-form-stack` row rhythm (`--_row-gap` between adjacent fields and setting rows,
+  `--gap-section` between `FormGroup`s) while spanning the full pane width (#65). Right-aligned
+  controls in `SettingRow` and `SwitchRow` now align with the trailing edge of `size="xl"`
+  dialogs without repeating `layout: "wide"` on every tab; pass `defaultTabLayout="form"` or
+  per-tab `layout: "form"` to cap at `--form-measure`.
+
 ## 0.19.25
 
 ### Changed

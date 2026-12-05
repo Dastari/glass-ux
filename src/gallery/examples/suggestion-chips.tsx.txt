@@ -1,7 +1,88 @@
-import { AiHero, Composer, SuggestionChips } from "glass-ux/ai";
+import {
+  AiHero,
+  Composer,
+  SuggestionChips,
+  type ComposerModelOption,
+  type ComposerModelProvider,
+} from "glass-ux/ai";
+import { IconAnthropic, IconCpu, IconGemini, IconSparkle } from "glass-ux/icons";
 import { SectionPage, Specimen } from "glass-ux/gallery/kit";
 import { E, MODEL, SCOPED_SUGGESTIONS, SUGGESTIONS } from "glass-ux/gallery/sections/ai.fixtures";
 import { AiGallery, DockedColumn } from "glass-ux/gallery/sections/ai.kit";
+
+const EFFORTS = [
+  { id: "low", label: "Low" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+  { id: "extra", label: "Extra" },
+];
+const PROVIDERS: ComposerModelProvider[] = [
+  { id: "aurora", label: "Aurora", icon: <IconGemini /> },
+  { id: "claude", label: "Anthropic", icon: <IconAnthropic /> },
+  { id: "local", label: "Local", icon: <IconCpu /> },
+  { id: "auto", label: "Router", icon: <IconSparkle /> },
+];
+const INITIAL_MODELS: ComposerModelOption[] = [
+  {
+    id: "aurora-pro",
+    name: "Aurora 4 Pro",
+    shortName: "4 Pro",
+    provider: "aurora",
+    efforts: EFFORTS,
+    defaultEffort: "high",
+    favorite: true,
+    shortcut: "Ctrl+1",
+  },
+  {
+    id: "aurora-fast",
+    name: "Aurora 4 Fast",
+    shortName: "4 Fast",
+    provider: "aurora",
+    efforts: EFFORTS.slice(0, 3),
+    defaultEffort: "medium",
+    badge: "Fast",
+    favorite: true,
+    shortcut: "Ctrl+2",
+  },
+  {
+    id: "aurora-mini",
+    name: "Aurora 4 Mini",
+    shortName: "4 Mini",
+    provider: "aurora",
+    favorite: false,
+    shortcut: "Ctrl+3",
+  },
+  {
+    id: "sonnet-4",
+    name: "Claude Sonnet 4",
+    shortName: "Sonnet 4",
+    provider: "claude",
+    efforts: EFFORTS,
+    defaultEffort: "high",
+    favorite: true,
+    shortcut: "Ctrl+4",
+  },
+  {
+    id: "opus-4",
+    name: "Claude Opus 4",
+    shortName: "Opus 4",
+    provider: "claude",
+    efforts: EFFORTS,
+    defaultEffort: "extra",
+    favorite: false,
+    shortcut: "Ctrl+5",
+  },
+  {
+    id: "local-coder",
+    name: "Local Coder 32B",
+    shortName: "Coder 32B",
+    provider: "local",
+    badge: "Offline",
+    favorite: false,
+    shortcut: "Ctrl+6",
+  },
+  { id: "auto-route", name: "Auto Router", shortName: "Auto", provider: "auto", favorite: false },
+];
 
 export default function AiComposerSection() {
   return (
@@ -27,12 +108,16 @@ export default function AiComposerSection() {
 
         <Specimen
           title="Docked width"
-          description="At 26rem the tools drop their labels and the model folds; at 20rem nothing else gives way."
+          description="At 26rem the tools drop their labels and compact controls adapt; at 20rem nothing else gives way."
           layout="bare"
         >
           <DockedColumn>
             <Composer
-              model={MODEL}
+              models={INITIAL_MODELS}
+              modelProviders={PROVIDERS}
+              selectedModel="aurora-pro"
+              selectedEffort="high"
+              onModelChange={() => {}}
               context={[E.c106Online]}
               onContextChange={() => {}}
               onAttach={() => {}}

@@ -15,6 +15,7 @@ resizes the dialog.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | defaultSection | `string \| undefined` | See type | no | — | Initially active section. |
+| defaultSectionLayout | `"form" \| "fill" \| "wide" \| undefined` | "form", "fill", "wide" | no | — | Default layout applied to sections that do not declare their own `layout`. |
 | dirty | `boolean \| undefined` | false, true | no | false | Guard closing while there are unsaved changes. |
 | footer | `ReactNode` | See type | no | — | Footer actions, primary last: Cancel, then an ActionButton "Save changes". |
 | footerStart | `ReactNode` | See type | no | — | Footer start slot (Reset to defaults). |

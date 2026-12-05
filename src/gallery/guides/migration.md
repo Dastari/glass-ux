@@ -3,6 +3,21 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.25 → 0.19.26
+
+No code edits are needed. Review:
+
+- `EntitySettingsDialog` tabs now default to `defaultTabLayout="wide"` (filling the pane width
+  while keeping `.fa-form-stack` row rhythm and section spacing) so `SettingRow` and `SwitchRow`
+  controls align with the trailing edge of `size="xl"` dialogs (#65). Pass
+  `defaultTabLayout="form"` on the dialog or `layout: "form"` on a tab to keep the `40rem`
+  `--form-measure` cap. `SettingsDialog` adds a matching `defaultSectionLayout` prop.
+- `Composer` now renders image attachments with `previewUrl` as square thumbnail cards by
+  default (`attachmentLayout="auto"`; pass `attachmentLayout="chip"` to keep compact chips),
+  supports clipboard paste and drag-and-drop when `onAttach` is supplied, upgrades the Context
+  popover to `ComposerContextPicker`, and adds optional interactive model/effort/access-mode
+  picking via `models` + `onModelChange` (`ComposerModelPicker`).
+
 ## 0.19.24 → 0.19.25
 
 No code edits are needed. Review:

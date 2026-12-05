@@ -331,3 +331,55 @@ describe("identity header loading, dialogs slot and aria-label (#59)", () => {
     expect(screen.getByTestId("nested-dialog")).toBeTruthy();
   });
 });
+
+describe("tab layout defaults and form rhythm (#65)", () => {
+  function LayoutHost({ defaultTabLayout }: { defaultTabLayout?: "form" | "wide" | "fill" }) {
+    const form = useAppForm({
+      defaultValues: { ports: "80, 443" },
+      onSubmit: async () => {},
+    });
+    return (
+      <TooltipProvider>
+        <EntitySettingsDialog
+          open
+          preview
+          size="xl"
+          defaultTabLayout={defaultTabLayout}
+          onOpenChange={() => {}}
+          form={form}
+          title="Scanner"
+          tabs={[
+            { value: "scanning", label: "Scanning", content: <p>Rows</p> },
+            { value: "narrow", label: "Narrow", layout: "form", content: <p>Form measure</p> },
+            { value: "table", label: "Table", layout: "fill", content: <p>Full height</p> },
+          ]}
+        />
+      </TooltipProvider>
+    );
+  }
+
+  it("defaults tabs to wide layout while preserving fa-form-stack row rhythm, and honours per-tab overrides", () => {
+    render(<LayoutHost />);
+    const scanning = document.querySelector<HTMLElement>('[data-settings-tab="scanning"]')!;
+    const narrow = document.querySelector<HTMLElement>('[data-settings-tab="narrow"]')!;
+    const table = document.querySelector<HTMLElement>('[data-settings-tab="table"]')!;
+
+    expect(scanning.dataset.layout).toBe("wide");
+    expect(scanning.classList.contains("fa-form-stack")).toBe(true);
+    expect(scanning.closest(".fa-vtabs-panel")?.getAttribute("data-panel-layout")).toBe("wide");
+
+    expect(narrow.dataset.layout).toBeUndefined();
+    expect(narrow.classList.contains("fa-form-stack")).toBe(true);
+
+    expect(table.dataset.layout).toBe("fill");
+    expect(table.classList.contains("fa-form-stack")).toBe(false);
+    expect(table.closest(".fa-vtabs-panel")?.getAttribute("data-panel-layout")).toBe("fill");
+  });
+
+  it("allows defaultTabLayout='form' to cap unspecified tabs at --form-measure", () => {
+    render(<LayoutHost defaultTabLayout="form" />);
+    const scanning = document.querySelector<HTMLElement>('[data-settings-tab="scanning"]')!;
+    expect(scanning.dataset.layout).toBeUndefined();
+    expect(scanning.classList.contains("fa-form-stack")).toBe(true);
+  });
+});

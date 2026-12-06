@@ -40,6 +40,7 @@ Width  container-aware down to the docked pane: labels drop to icons, compact co
 | maxRows | `number \| undefined` | See type | no | 10 | Rows before the composer scrolls. |
 | minRows | `number \| undefined` | See type | no | 1 | Rows shown when empty (the landing composer uses 2). |
 | model | `ComposerModel \| undefined` | See type | no | — | The workspace's read-only model summary (used when `models` is not supplied). |
+| modelDisabledReason | `string \| null \| undefined` | See type | no | — | Why the model picker is disabled, independent of `disabledReason` (e.g. a conversation whose model is locked on the server while sending stays enabled). Defaults to `disabledReason` when omitted; pass `null` or `""` to keep model selection interactive while `disabledReason` is set. |
 | modelProviders | `ComposerModelProvider[] \| undefined` | See type | no | — | Optional provider groups shown on the model picker's left rail. |
 | models | `ComposerModelOption[] \| undefined` | See type | no | — | Selectable models for the interactive multi-pane model & thinking-level picker. |
 | onAccessModeChange | `((modeId: string) => void) \| undefined` | See type | no | — | Called when the person changes the access mode. |

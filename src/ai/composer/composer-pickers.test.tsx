@@ -177,6 +177,101 @@ describe("Composer model picker", () => {
     fireEvent.keyDown(box, { key: "2", ctrlKey: true })
     expect(onModelChange).toHaveBeenCalledWith("sonnet-4", "medium")
   })
+
+  it("supports disabledReason on models and efforts, and independent modelDisabledReason (#66)", async () => {
+    const onModelChange = vi.fn()
+    const onEffortChange = vi.fn()
+    const onSend = vi.fn()
+    const restrictedModels: ComposerModelOption[] = [
+      {
+        id: "aurora-pro",
+        name: "Aurora 4 Pro",
+        shortName: "4 Pro",
+        provider: "aurora",
+        efforts: [
+          { id: "low", label: "Low" },
+          { id: "high", label: "High", disabledReason: "Restricted by workspace policy" },
+          { id: "extra", label: "Extra", disabled: true },
+        ],
+        defaultEffort: "high",
+        shortcut: "Ctrl+1",
+      },
+      {
+        id: "local-coder",
+        name: "Local Coder 32B",
+        shortName: "Coder 32B",
+        provider: "aurora",
+        disabledReason: "Local runtime is not installed on this host",
+        shortcut: "Ctrl+2",
+      },
+    ]
+
+    const { rerender } = render(
+      <Composer
+        defaultValue="Hello"
+        models={restrictedModels}
+        modelProviders={PROVIDERS}
+        selectedModel="aurora-pro"
+        selectedEffort="low"
+        onModelChange={onModelChange}
+        onEffortChange={onEffortChange}
+        onSend={onSend}
+        disabledReason="Preview mode — sending is disabled"
+        modelDisabledReason={null}
+      />,
+    )
+
+    // Sending is disabled, but modelDisabledReason={null} keeps the model picker interactive.
+    expect(screen.getByRole("button", { name: "Send" })).toHaveAttribute("aria-disabled", "true")
+    const trigger = screen.getByRole("button", { name: "Model: 4 Pro Low" })
+    expect(trigger).not.toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(trigger)
+
+    // Disabled model row exposes aria-disabled & aria-description and ignores clicks.
+    const localOption = await screen.findByRole("option", { name: /Local Coder 32B/ })
+    expect(localOption).toHaveAttribute("aria-disabled", "true")
+    expect(localOption).toHaveAttribute("aria-description", "Local runtime is not installed on this host")
+    fireEvent.click(localOption)
+    expect(onModelChange).not.toHaveBeenCalled()
+
+    // Disabled effort radios expose aria-disabled & aria-description and ignore clicks.
+    const highRadio = screen.getByRole("radio", { name: "High" })
+    const extraRadio = screen.getByRole("radio", { name: "Extra" })
+    expect(highRadio).toHaveAttribute("aria-disabled", "true")
+    expect(highRadio).toHaveAttribute("aria-description", "Restricted by workspace policy")
+    expect(extraRadio).toHaveAttribute("aria-disabled", "true")
+    fireEvent.click(highRadio)
+    fireEvent.click(extraRadio)
+    expect(onEffortChange).not.toHaveBeenCalled()
+
+    // Keyboard shortcut for a disabledReason model is ignored.
+    const search = screen.getByRole("searchbox", { name: "Search models…" })
+    fireEvent.keyDown(search, { key: "2", ctrlKey: true })
+    expect(onModelChange).not.toHaveBeenCalled()
+
+    // Close popover and lock only the model picker while sending remains enabled.
+    fireEvent.keyDown(search, { key: "Escape" })
+    rerender(
+      <Composer
+        defaultValue="Hello"
+        models={MODELS}
+        modelProviders={PROVIDERS}
+        selectedModel="aurora-pro"
+        selectedEffort="high"
+        onModelChange={onModelChange}
+        onSend={onSend}
+        modelDisabledReason="Start a new conversation to change model"
+      />,
+    )
+    const lockedTrigger = screen.getByRole("button", { name: "Model: 4 Pro High" })
+    expect(lockedTrigger).toHaveAttribute("aria-disabled", "true")
+    expect(lockedTrigger).toHaveAttribute("aria-description", "Start a new conversation to change model")
+    expect(screen.getByRole("button", { name: "Send" })).not.toHaveAttribute("aria-disabled", "true")
+
+    // Shortcut switching is blocked while modelDisabledReason is set.
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "2", ctrlKey: true })
+    expect(onModelChange).not.toHaveBeenCalled()
+  })
 })
 
 describe("Composer context picker", () => {

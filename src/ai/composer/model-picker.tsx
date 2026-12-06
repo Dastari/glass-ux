@@ -42,6 +42,10 @@ export interface ComposerModelEffort {
   label: string
   /** Short explanation shown under the label when provided. */
   description?: string
+  /** Disables selecting this effort level. */
+  disabled?: boolean
+  /** Why this effort level is disabled; implies `disabled` and shows a tooltip on hover and focus. */
+  disabledReason?: string
 }
 
 /** One selectable model option in the interactive multi-pane model picker. */
@@ -69,7 +73,10 @@ export interface ComposerModelOption {
   favorite?: boolean
   /** Optional shortcut hint displayed at the row's trailing edge (e.g. "Ctrl+1"). */
   shortcut?: string
+  /** Disables selecting this model. */
   disabled?: boolean
+  /** Why this model is disabled; implies `disabled` and shows a tooltip on hover and focus. */
+  disabledReason?: string
 }
 
 /** One execution or access mode shown in the picker's footer bar (e.g. "Full access", "Plan"). */
@@ -113,6 +120,16 @@ export interface ComposerModelPickerProps {
 
 const FAVORITES_TAB = "__favorites__"
 const ALL_TAB = "__all__"
+
+/** True when a model option is disabled directly or via a disabledReason. */
+export function isModelOptionDisabled(option: Pick<ComposerModelOption, "disabled" | "disabledReason">): boolean {
+  return Boolean(option.disabled || option.disabledReason)
+}
+
+/** True when an effort option is disabled directly or via a disabledReason. */
+function isEffortOptionDisabled(option: Pick<ComposerModelEffort, "disabled" | "disabledReason">): boolean {
+  return Boolean(option.disabled || option.disabledReason)
+}
 
 /** Parse a simple modifier+key chord such as "Ctrl+1" or "Alt+2" and test a KeyboardEvent. */
 export function matchesModelShortcut(event: KeyboardEvent | globalThis.KeyboardEvent, shortcut: string | undefined): boolean {
@@ -238,11 +255,16 @@ export function ComposerModelPicker({
     item?.icon ?? (item?.provider ? providerMap.get(item.provider)?.icon : undefined)
 
   const selectModel = (item: ComposerModelOption) => {
-    if (item.disabled) return
-    const nextEffort =
-      item.efforts?.some((option) => option.id === effort)
-        ? effort
-        : (item.defaultEffort ?? item.efforts?.[0]?.id)
+    if (isModelOptionDisabled(item)) return
+    const currentOk = item.efforts?.some((option) => option.id === effort && !isEffortOptionDisabled(option))
+    const defaultOk =
+      item.defaultEffort &&
+      item.efforts?.some((option) => option.id === item.defaultEffort && !isEffortOptionDisabled(option))
+    const nextEffort = currentOk
+      ? effort
+      : defaultOk
+        ? item.defaultEffort
+        : (item.efforts?.find((option) => !isEffortOptionDisabled(option))?.id ?? item.defaultEffort ?? item.efforts?.[0]?.id)
     onValueChange(item.id, nextEffort)
     if (!item.efforts?.length) setOpen(false)
   }
@@ -250,7 +272,7 @@ export function ComposerModelPicker({
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return
     for (const item of models) {
-      if (!item.disabled && matchesModelShortcut(event, item.shortcut)) {
+      if (!isModelOptionDisabled(item) && matchesModelShortcut(event, item.shortcut)) {
         event.preventDefault()
         selectModel(item)
         return
@@ -269,7 +291,7 @@ export function ComposerModelPicker({
     }
     if (event.key === "Enter") {
       const target = filtered[activeIndex]
-      if (target && !target.disabled) {
+      if (target && !isModelOptionDisabled(target)) {
         event.preventDefault()
         selectModel(target)
       }
@@ -277,9 +299,10 @@ export function ComposerModelPicker({
     }
     const forwardKey = isRtl(event.currentTarget) ? "ArrowLeft" : "ArrowRight"
     if (event.key === forwardKey && !query && effortModel?.efforts?.length) {
-      const firstEffort = event.currentTarget
-        .closest(".fa-ai-picker")
-        ?.querySelector<HTMLButtonElement>(".fa-ai-picker-side button")
+      const side = event.currentTarget.closest(".fa-ai-picker")?.querySelector(".fa-ai-picker-side")
+      const firstEffort =
+        side?.querySelector<HTMLButtonElement>("button:not([data-disabled])") ??
+        side?.querySelector<HTMLButtonElement>("button")
       if (firstEffort) {
         event.preventDefault()
         firstEffort.focus()
@@ -426,17 +449,19 @@ export function ComposerModelPicker({
                 {filtered.map((item, index) => {
                   const isSelected = item.id === selectedModel?.id
                   const isHighlighted = index === activeIndex
+                  const itemDisabled = isModelOptionDisabled(item)
                   const itemIcon = iconFor(item)
-                  return (
+                  const row = (
                     <div
                       key={item.id}
                       id={`${listId}-${index}`}
                       role="option"
                       aria-selected={isSelected}
-                      aria-disabled={item.disabled || undefined}
+                      aria-disabled={itemDisabled || undefined}
+                      aria-description={item.disabledReason || undefined}
                       data-selected={isSelected ? "" : undefined}
                       data-highlighted={isHighlighted ? "" : undefined}
-                      data-disabled={item.disabled ? "" : undefined}
+                      data-disabled={itemDisabled ? "" : undefined}
                       className="fa-item fa-ai-picker-row"
                       onMouseEnter={() => setActiveIndex(index)}
                       onMouseDown={(event) => {
@@ -486,6 +511,13 @@ export function ComposerModelPicker({
                       </span>
                     </div>
                   )
+                  return item.disabledReason ? (
+                    <Tooltip key={item.id} content={item.disabledReason}>
+                      {row}
+                    </Tooltip>
+                  ) : (
+                    row
+                  )
                 })}
               </div>
             ) : (
@@ -510,15 +542,20 @@ export function ComposerModelPicker({
               <div className="fa-ai-picker-side-list">
                 {effortModel.efforts.map((option) => {
                   const checked = option.id === activeEffortId
-                  return (
+                  const effortDisabled = isEffortOptionDisabled(option)
+                  const radio = (
                     <button
                       key={option.id}
                       type="button"
                       role="radio"
                       aria-checked={checked}
+                      aria-disabled={effortDisabled || undefined}
+                      aria-description={option.disabledReason || undefined}
                       data-selected={checked ? "" : undefined}
+                      data-disabled={effortDisabled ? "" : undefined}
                       className="fa-item fa-ai-picker-effort-row"
                       onClick={() => {
+                        if (effortDisabled) return
                         if (effortModel.id !== selectedModel?.id) {
                           onValueChange(effortModel.id, option.id)
                         } else {
@@ -534,6 +571,13 @@ export function ComposerModelPicker({
                       </span>
                       {checked ? <IconCheck className="fa-ai-picker-row-check" aria-hidden /> : null}
                     </button>
+                  )
+                  return option.disabledReason ? (
+                    <Tooltip key={option.id} content={option.disabledReason}>
+                      {radio}
+                    </Tooltip>
+                  ) : (
+                    radio
                   )
                 })}
               </div>

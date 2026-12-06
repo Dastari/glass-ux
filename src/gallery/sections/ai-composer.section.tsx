@@ -54,7 +54,7 @@ const INITIAL_MODELS: ComposerModelOption[] = [
   { id: "aurora-mini", name: "Aurora 4 Mini", shortName: "4 Mini", provider: "aurora", favorite: false, shortcut: "Ctrl+3" },
   { id: "sonnet-4", name: "Claude Sonnet 4", shortName: "Sonnet 4", provider: "claude", efforts: EFFORTS, defaultEffort: "high", favorite: true, shortcut: "Ctrl+4" },
   { id: "opus-4", name: "Claude Opus 4", shortName: "Opus 4", provider: "claude", efforts: EFFORTS, defaultEffort: "extra", favorite: false, shortcut: "Ctrl+5" },
-  { id: "local-coder", name: "Local Coder 32B", shortName: "Coder 32B", provider: "local", badge: "Offline", favorite: false, shortcut: "Ctrl+6" },
+  { id: "local-coder", name: "Local Coder 32B", shortName: "Coder 32B", provider: "local", badge: "Offline", favorite: false, shortcut: "Ctrl+6", disabledReason: "Local runtime is not installed on this host" },
   { id: "auto-route", name: "Auto Router", shortName: "Auto", provider: "auto", favorite: false },
 ]
 

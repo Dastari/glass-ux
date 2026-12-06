@@ -4,6 +4,24 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.27
+
+### Added
+
+- `ComposerModelOption.disabledReason`, `ComposerModelEffort.disabled`,
+  `ComposerModelEffort.disabledReason`, and `Composer.modelDisabledReason` (#66):
+  - Disabled model and reasoning-effort options now show Glass UX's disabled-reason tooltip on
+    hover and focus (`aria-disabled` + `aria-description`) and ignore selection and shortcuts.
+  - `Composer.modelDisabledReason` lets hosts lock model selection independently of sending
+    (or pass `null` / `""` to keep the model picker interactive while `disabledReason` gates
+    sending).
+
+### Fixed
+
+- `ComposerModelPicker` trigger pill now lays out `.fa-btn-label` as an inline flex row with
+  `var(--space-1-5)` gap so the leading provider icon no longer sits flush against the model name
+  (#66).
+
 ## 0.19.26
 
 ### Added

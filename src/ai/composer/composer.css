@@ -165,6 +165,12 @@
     padding-inline: var(--space-2-5);
     background-color: var(--fill-muted);
   }
+  .fa-ai-composer-model-pill > .fa-btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-inline-size: 0;
+  }
   .fa-ai-model-pill-icon {
     display: inline-grid;
     place-items: center;
@@ -739,8 +745,12 @@
     text-align: start;
     cursor: pointer;
   }
-  .fa-ai-picker-effort-row:hover {
+  .fa-ai-picker-effort-row:hover:not([data-disabled]) {
     background-color: var(--fill-hover);
+  }
+  .fa-ai-picker-effort-row[data-disabled] {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
   }
   .fa-ai-picker-effort-row[data-selected] {
     background-color: var(--accent-soft);

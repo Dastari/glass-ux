@@ -48,6 +48,7 @@ import { ComposerContextPicker, type ComposerContextGroup } from "./context-pick
 import { composerMessages } from "./messages.js"
 import {
   ComposerModelPicker,
+  isModelOptionDisabled,
   matchesModelShortcut,
   type ComposerAccessMode,
   type ComposerModelOption,
@@ -143,6 +144,12 @@ export interface ComposerProps {
   toolbarEnd?: ReactNode
   /** Why nothing can be sent (budget used, provider unavailable). Keeps the box, disables it. */
   disabledReason?: string
+  /**
+   * Why the model picker is disabled, independent of `disabledReason` (e.g. a conversation whose
+   * model is locked on the server while sending stays enabled). Defaults to `disabledReason` when
+   * omitted; pass `null` or `""` to keep model selection interactive while `disabledReason` is set.
+   */
+  modelDisabledReason?: string | null
   /** Gallery: show the dictation state with this input level (0–1). */
   dictationPreview?: number
   /** Focus the text on mount. */
@@ -582,6 +589,7 @@ export function Composer({
   toolbarStart,
   toolbarEnd,
   disabledReason,
+  modelDisabledReason,
   dictationPreview,
   autoFocus = false,
   size = "md",
@@ -605,6 +613,8 @@ export function Composer({
   const [menu, setMenu] = useState<Menu>(null)
   const [dragging, setDragging] = useState(false)
   const disabled = Boolean(disabledReason)
+  const effectiveModelDisabledReason =
+    modelDisabledReason === undefined ? disabledReason : (modelDisabledReason || undefined)
   const busy = run === "running" || run === "stopping"
   const interactiveModelPicker = Boolean(models?.length && onModelChange)
 
@@ -757,13 +767,19 @@ export function Composer({
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing) return
-    if (models?.length && onModelChange) {
+    if (models?.length && onModelChange && !effectiveModelDisabledReason) {
       for (const option of models) {
-        if (!option.disabled && matchesModelShortcut(event, option.shortcut)) {
+        if (!isModelOptionDisabled(option) && matchesModelShortcut(event, option.shortcut)) {
           event.preventDefault()
-          const nextEffort = option.efforts?.some((e) => e.id === selectedEffort)
+          const currentOk = option.efforts?.some((e) => e.id === selectedEffort && !e.disabled && !e.disabledReason)
+          const defaultOk =
+            option.defaultEffort &&
+            option.efforts?.some((e) => e.id === option.defaultEffort && !e.disabled && !e.disabledReason)
+          const nextEffort = currentOk
             ? selectedEffort
-            : (option.defaultEffort ?? option.efforts?.[0]?.id)
+            : defaultOk
+              ? option.defaultEffort
+              : (option.efforts?.find((e) => !e.disabled && !e.disabledReason)?.id ?? option.defaultEffort ?? option.efforts?.[0]?.id)
           onModelChange(option.id, nextEffort)
           return
         }
@@ -991,7 +1007,7 @@ export function Composer({
               accessMode={accessMode}
               onAccessModeChange={onAccessModeChange}
               onOpenSettings={onOpenSettings}
-              disabledReason={disabledReason}
+              disabledReason={effectiveModelDisabledReason}
             />
           ) : null}
           {listening ? (

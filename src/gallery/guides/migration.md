@@ -3,6 +3,17 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.26 → 0.19.27
+
+No code edits are needed. Review:
+
+- `ComposerModelOption` accepts `disabledReason?: string` and `ComposerModelEffort` accepts
+  `disabled?: boolean` and `disabledReason?: string`, rendering standard Glass UX disabled
+  tooltips on hover/focus (#66).
+- `Composer` adds `modelDisabledReason?: string | null` (defaulting to `disabledReason` when
+  omitted, or pass `null` / `""` to keep the model picker interactive while `disabledReason` is
+  set).
+
 ## 0.19.25 → 0.19.26
 
 No code edits are needed. Review:

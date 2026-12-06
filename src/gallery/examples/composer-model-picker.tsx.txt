@@ -91,6 +91,7 @@ const INITIAL_MODELS: ComposerModelOption[] = [
     badge: "Offline",
     favorite: false,
     shortcut: "Ctrl+6",
+    disabledReason: "Local runtime is not installed on this host",
   },
   { id: "auto-route", name: "Auto Router", shortName: "Auto", provider: "auto", favorite: false },
 ];

@@ -63,7 +63,37 @@ export default function DatePickerSection() {
         <DateTimeInput size="lg" defaultValue={`${today}T09:30`} aria-label="Large date and time" />
       </Specimen>
 
-      <Specimen title="Over glass and imagery" backdrop specimenKey="date-picker:default:8">
+      <Specimen
+        title="Inline range pair"
+        description='width="short" caps DateTimeInput at its typed date, time, optional zone and trigger button so start and end pickers sit side by side in a toolbar or pane without dead space.'
+        wide
+        specimenKey="date-picker:default:8"
+      >
+        <div
+          className="flex w-full max-w-150 flex-wrap items-center gap-2"
+          data-testid="date-time-short-pair"
+        >
+          <DateTimeInput
+            size="sm"
+            width="short"
+            timeZone={SYDNEY}
+            defaultValue="2026-10-30T09:00"
+            aria-label="Window starts"
+          />
+          <span className="fa-date-range-dash" aria-hidden="true">
+            –
+          </span>
+          <DateTimeInput
+            size="sm"
+            width="short"
+            timeZone={SYDNEY}
+            defaultValue="2026-10-30T17:30"
+            aria-label="Window ends"
+          />
+        </div>
+      </Specimen>
+
+      <Specimen title="Over glass and imagery" backdrop specimenKey="date-picker:default:9">
         <DateField defaultValue={today} aria-label="Date over imagery" />
         <TimeInput defaultValue="18:00" aria-label="Time over imagery" />
         <DateTimeInput
@@ -77,7 +107,7 @@ export default function DatePickerSection() {
         />
       </Specimen>
 
-      <ContainerLab specimenKey="date-picker:default:9">
+      <ContainerLab specimenKey="date-picker:default:10">
         {(preset) =>
           preset?.id === "row" || preset?.id === "header" ? (
             <div className="flex h-full items-center gap-2 px-1">

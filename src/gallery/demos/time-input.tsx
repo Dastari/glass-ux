@@ -63,7 +63,7 @@ export default function DatePickerSection() {
         <DateTimeInput size="lg" defaultValue={`${today}T09:30`} aria-label="Large date and time" />
       </Specimen>
 
-      <Specimen title="Over glass and imagery" backdrop specimenKey="date-picker:default:8">
+      <Specimen title="Over glass and imagery" backdrop specimenKey="date-picker:default:9">
         <DateField defaultValue={today} aria-label="Date over imagery" />
         <TimeInput defaultValue="18:00" aria-label="Time over imagery" />
         <DateTimeInput
@@ -77,7 +77,7 @@ export default function DatePickerSection() {
         />
       </Specimen>
 
-      <ContainerLab specimenKey="date-picker:default:9">
+      <ContainerLab specimenKey="date-picker:default:10">
         {(preset) =>
           preset?.id === "row" || preset?.id === "header" ? (
             <div className="flex h-full items-center gap-2 px-1">

@@ -4,6 +4,17 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.29
+
+### Fixed
+
+- `DateTimeInput` with `width="short"` now caps at its typed parts (`--_date-w` + `--_time-w` +
+  optional `--_zone-w`), gaps, padding and trigger button instead of `--field-short` (`8rem`), so
+  paired start/end date-time range pickers fit side by side on one line without dead space or
+  clipping (#67).
+- `ActivityFeed` with `variant="strip"` no longer overhangs its container horizontally by 4px on
+  narrow screens (removed the negative inline/block margin on `.fa-activity-feed[data-variant="strip"]`).
+
 ## 0.19.28
 
 ### Added

@@ -39,4 +39,4 @@ Each part is one tab stop; the time part steps with the arrow keys like TimeInpu
 | timeLabel | `string \| undefined` | See type | no | — | Accessible name of the time part (default "Time"). |
 | timeZone | `string \| undefined` | See type | no | — | IANA zone the wall clock is read in ("Australia/Sydney"). Shown in the box as its abbreviation or offset on that date; the list leaves out times a daylight-saving change skips. The value never converts: use `resolveWallClock` for the instant. |
 | value | `string \| null \| undefined` | See type | no | — | A wall-clock date and time (`2026-10-21T09:30`) with no offset, or null when empty. |
-| width | `FieldWidth \| undefined` | "full", "short", "medium" | no | "medium" | Content width (R15.6). Default medium. |
+| width | `FieldWidth \| undefined` | "full", "short", "medium" | no | "medium" | Content width (R15.6). `short` sizes to the date, time, optional zone and trigger button for inline range pairs. Default medium. |

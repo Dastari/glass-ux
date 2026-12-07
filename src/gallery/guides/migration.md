@@ -3,6 +3,14 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.28 → 0.19.29
+
+No code edits are needed. Review:
+
+- `DateTimeInput` with `width="short"` now sizes to its date, time, optional time-zone
+  abbreviation and trigger button so paired start/end range pickers fit on one line without
+  clipping or dead space (#67).
+
 ## 0.19.27 → 0.19.28
 
 No code edits are needed. Review:

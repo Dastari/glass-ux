@@ -357,3 +357,21 @@ describe("dateSchema", () => {
     expect(message(dateSchema({ min: "2026-10-01", max: "2026-10-31", locale: "en-AU" }), "2026-11-01")).toBe("Enter a date from 01/10/2026 to 31/10/2026")
   })
 })
+
+describe("DateTimeInput short width (#67)", () => {
+  it("sets data-width=short and data-zone on the control box for content sizing", () => {
+    const { container } = render(
+      <DateTimeInput
+        size="sm"
+        width="short"
+        timeZone="Australia/Sydney"
+        defaultValue="2026-10-30T09:00"
+        aria-label="Window starts"
+      />,
+    )
+    const field = container.querySelector(".fa-date-time-field")
+    expect(field).toHaveAttribute("data-width", "short")
+    expect(field).toHaveAttribute("data-size", "sm")
+    expect(field).toHaveAttribute("data-zone", "")
+  })
+})

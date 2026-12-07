@@ -229,10 +229,27 @@
 
   /* ── Date and time in one box ─────────────────────────────────────────────── */
   .fa-date-time-field {
-    /* component tokens: the typed parts */
+    /* component tokens: the typed parts and trigger button */
     --_date-w: 11ch;
     --_time-w: 8.5ch;
     --_zone-w: 0ch;
+    --_btn-w: var(--control-h-sm);
+    --_parts-gaps: 2;
+  }
+  .fa-date-time-field[data-size="sm"] {
+    --_btn-w: var(--control-h-xs);
+  }
+  /* A short date-time box caps at its typed parts, optional zone and trigger button so paired
+     inline range pickers fit on one line without dead space or clipping (#67). */
+  .fa-control.fa-date-time-field[data-width="short"] {
+    max-inline-size: min(
+      100%,
+      calc(
+        var(--_date-w) + var(--_time-w) + var(--_zone-w) +
+          var(--space-2) * var(--_parts-gaps) + var(--_px) +
+          (var(--_h) + var(--_btn-w)) / 2 + var(--border-width) * 2
+      )
+    );
   }
   /* The parts share the box's gap. As a size container the zone can give way first in a narrow
      box (it is also in the hint and the description); `width` keeps the box's intrinsic size. */
@@ -248,6 +265,7 @@
   .fa-date-time-field[data-zone] {
     /* component token: room for the zone's abbreviation */
     --_zone-w: 7ch;
+    --_parts-gaps: 3;
   }
   @container (width < 12rem) {
     .fa-date-time-zone {

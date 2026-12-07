@@ -331,8 +331,7 @@
     overflow-y: visible;
     padding-block: var(--space-1) var(--space-2);
     padding-inline: var(--space-1);
-    margin-block: calc(var(--space-1) * -1) 0;
-    margin-inline: calc(var(--space-1) * -1);
+    scroll-padding-inline: var(--space-1);
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
     min-inline-size: 0;

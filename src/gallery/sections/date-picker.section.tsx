@@ -261,6 +261,35 @@ export default function DatePickerSection() {
         <DateTimeInput size="lg" defaultValue={`${today}T09:30`} aria-label="Large date and time" />
       </Specimen>
 
+      <Specimen
+        title="Inline range pair"
+        description="width=&quot;short&quot; caps DateTimeInput at its typed date, time, optional zone and trigger button so start and end pickers sit side by side in a toolbar or pane without dead space."
+        wide
+      >
+        <div
+          className="flex w-full max-w-150 flex-wrap items-center gap-2"
+          data-testid="date-time-short-pair"
+        >
+          <DateTimeInput
+            size="sm"
+            width="short"
+            timeZone={SYDNEY}
+            defaultValue="2026-10-30T09:00"
+            aria-label="Window starts"
+          />
+          <span className="fa-date-range-dash" aria-hidden="true">
+            –
+          </span>
+          <DateTimeInput
+            size="sm"
+            width="short"
+            timeZone={SYDNEY}
+            defaultValue="2026-10-30T17:30"
+            aria-label="Window ends"
+          />
+        </div>
+      </Specimen>
+
       <Specimen title="Over glass and imagery" backdrop>
         <DateField defaultValue={today} aria-label="Date over imagery" />
         <TimeInput defaultValue="18:00" aria-label="Time over imagery" />

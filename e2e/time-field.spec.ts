@@ -285,3 +285,47 @@ test("DateTimeAsk takes an exact time in the ask's zone and answers with an inst
   const schedule = card.getByRole("button", { name: "Schedule" });
   await expect(schedule).toBeEnabled();
 });
+
+test("DateTimeInput width=short fits paired range inputs on one line without dead space or clipping (#67) @responsive", async ({
+  page,
+}, testInfo) => {
+  await settle(page);
+  await page.goto("/components/date-field");
+  const pair = page.getByTestId("date-time-short-pair");
+  const starts = pair.getByRole("group", { name: "Window starts" });
+  const ends = pair.getByRole("group", { name: "Window ends" });
+  await expect(starts).toBeVisible();
+  await expect(ends).toBeVisible();
+
+  const startBox = (await starts.boundingBox())!;
+  const endBox = (await ends.boundingBox())!;
+
+  // Short width caps well below --field-medium (384px) while leaving room for date, time, zone and button.
+  expect(startBox.width).toBeGreaterThan(210);
+  expect(startBox.width).toBeLessThan(300);
+  expect(endBox.width).toBeLessThan(300);
+
+  // Date, time and zone stay visible without clipping in both boxes.
+  const startDate = starts.getByRole("textbox", { name: "Date" });
+  const startTime = starts.getByRole("textbox", { name: "Time" });
+  await expect(startDate).toHaveValue("30/10/2026");
+  await expect(startTime).toHaveValue("9:00 am");
+  await expect(starts.locator(".fa-date-time-zone")).toBeVisible();
+  const clipped = await starts.evaluate((el) => {
+    const inputs = Array.from(el.querySelectorAll<HTMLInputElement>("input"));
+    return inputs.some((input) => input.scrollWidth > input.clientWidth + 1);
+  });
+  expect(clipped).toBe(false);
+
+  if (testInfo.project.name === "desktop") {
+    // Inside a 600px row, both pickers sit side by side on one line.
+    expect(Math.abs(startBox.y - endBox.y)).toBeLessThanOrEqual(2);
+    expect(endBox.x).toBeGreaterThan(startBox.x + startBox.width);
+  } else {
+    // On phones, the row wraps cleanly with zero horizontal overflow.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+  }
+});

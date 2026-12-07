@@ -98,7 +98,7 @@ export interface DateTimeInputProps {
   defaultTime?: TimeValue
   /** The box height, matching DateField. */
   size?: DateFieldSize
-  /** Content width (R15.6). Default medium. */
+  /** Content width (R15.6). `short` sizes to the date, time, optional zone and trigger button for inline range pairs. Default medium. */
   width?: FieldWidth
   disabled?: boolean
   readOnly?: boolean

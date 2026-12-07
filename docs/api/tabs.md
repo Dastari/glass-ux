@@ -45,6 +45,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | onTabMove | `((move: TabMove) => void) \| undefined` | See type | no | — | Makes tabs reorderable: by drag on a pointer that hovers, Shift with the arrow keys (in reading direction), Shift+Home and Shift+End, and Move rows in the context menu, the single-pointer route (WCAG 2.5.7). The strip owns no list: each move reports here, once, on the strip it lands on, and `items` changes when you change it. A keyboard move selects the tab, so it stays visible (R6.6). Dragging is off where nothing hovers (touch). |
 | panelId | `((value: string) => string \| undefined) \| undefined` | See type | no | — | The id of a tab's panel when panels render outside `Tabs.Panel`: sets the tab's `aria-controls`. Return undefined for a panel that is not in the document, since the attribute must name an element that exists. |
 | ref | `Ref<TabListHandle> \| undefined` | See type | no | — | The strip's handle: {@link TabListHandle}. |
+| variant | `TabStripVariant \| undefined` | "underline", "pill" | no | — | Active tab treatment: `"underline"` (default) or `"pill"` (filled accent pill for primary navigation). |
 | zoneId | `string \| undefined` | See type | no | — | This strip's id in the drag system, and `from` and `to` in {@link TabMove}. Default generated. |
 
 ## Tabs.Panel

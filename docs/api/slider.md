@@ -33,6 +33,6 @@ Arrow keys step, Shift/Page keys take large steps, Home/End jump to the ends.
 | size | `ChoiceSize \| undefined` | "sm", "md", "lg" | no | "md" | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
 | step | `number \| undefined` | See type | no | 1 | Increment used by keyboard and stepper interaction. |
 | thumbLabels | `string[] \| undefined` | See type | no | — | Names each thumb of a range ("Minimum", "Maximum"). |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | The range colour. Status tones only when the value is a status threshold (R3.3). |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | The range colour. Status tones only when the value is a status threshold (R3.3). |
 | unit | `string \| undefined` | See type | no | — | Unit after the number, joined with a thin space ("Mbps", "%"). |
 | value | `number \| number[] \| undefined` | See type | no | — | A number for one thumb, a pair for a range. |

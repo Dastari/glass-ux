@@ -2,6 +2,7 @@ import "./messages.js"
 export {
   Badge,
   CountBadge,
+  FreshnessChip,
   NotificationDot,
   STATUS,
   StatusBadge,
@@ -11,6 +12,7 @@ export {
   type BadgeSize,
   type BadgeTone,
   type CountBadgeProps,
+  type FreshnessChipProps,
   type NotificationDotProps,
   type StatusBadgeProps,
   type StatusDotProps,

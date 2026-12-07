@@ -28,13 +28,13 @@ Present a host-defined entity with its glyph or avatar, readable name and suppor
 | portrait | `EntityPortrait \| undefined` | See type | no | — | A person in the icon slot at every tier, with the glyph as a corner mark. Beats `image`. |
 | preview | `boolean \| undefined` | false, true | no | — | Chip only: open the preview card on hover and focus (default true). |
 | secondary | `ReactNode` | See type | no | — | A row's second line. Defaults to the facts. |
-| size | `EntitySize \| undefined` | "sm", "md", "lg", "inline" | no | — | Chip and row. Chip: `inline` (default) sits in a prose line box (20px), `sm` suits rows and the composer (24px). Row: `sm` (default) draws a 20px glyph or portrait beside the name and second line; `md` a 32px one, and `lg` a 40px one with larger text, for lane headings and people lists with photos. A tier draws a size it lacks as its `sm`. |
+| size | `EntitySize \| undefined` | "inline", "sm", "md", "lg" | no | — | Chip and row. Chip: `inline` (default) sits in a prose line box (20px), `sm` suits rows and the composer (24px). Row: `sm` (default) draws a 20px glyph or portrait beside the name and second line; `md` a 32px one, and `lg` a 40px one with larger text, for lane headings and people lists with photos. A tier draws a size it lacks as its `sm`. |
 | slots | `EntitySlots \| undefined` | See type | no | — | Overrides for named content slots. |
 | state | `EntityState \| undefined` | See type | no | — | Controlled view state, including loading, empty and error states. |
 | tabs | `ReactNode` | See type | no | — | L2 tabs, header only. |
 | tags | `readonly (string \| EntityTag)[] \| undefined` | See type | no | — | Labels on the title line before the state badge, such as the device's type ("Router"): header and compact tiers, drawn as badges in the state's size and gap. A string is a neutral badge. Rows and chips leave them out. |
 | target | `T \| undefined` | See type | no | — | The entity the actions run against. |
-| tier | `EntityTierProp \| undefined` | "header", "compact", "icon", "auto", "row", "chip" | no | "auto" | A tier, or `auto` (default) to let the container decide on both axes (see tier.ts). |
+| tier | `EntityTierProp \| undefined` | "header", "icon", "row", "auto", "compact", "chip" | no | "auto" | A tier, or `auto` (default) to let the container decide on both axes (see tier.ts). |
 | title | `ReactNode` | See type | no | — | Rendered instead of the name (search highlights). The name stays the accessible text. |
 
 Inherited properties:

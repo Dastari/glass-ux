@@ -60,6 +60,13 @@ export default defineMessagePack("nl", {
     maintenance: "Onderhoud",
     connecting: "Verbinden",
     live: "Live",
+    updated: "Bijgewerkt",
+  },
+  milestoneTrack: {
+    progressLabel: "Voortgang mijlpalen",
+    reached: "Bereikt",
+    upcoming: "Aankomend",
+    markerAnnouncement: ({ label, value }) => `${label}: ${value}`,
   },
   dataTable: {
     sparkSummary: ({ label, current, low, high }) => `${label}: nu ${current}, laagste ${low}, hoogste ${high}`,

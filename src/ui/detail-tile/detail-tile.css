@@ -84,6 +84,22 @@
     white-space: nowrap;
   }
 
+  /* Compact summary stat tile: prominent figure first, quiet caption below. */
+  .fa-detail-tile[data-layout="value-first"] .fa-detail-tile-inner {
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+  .fa-detail-tile[data-layout="value-first"] .fa-detail-tile-text {
+    gap: var(--space-half);
+  }
+  .fa-detail-tile[data-layout="value-first"] .fa-detail-tile-value {
+    order: -1;
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--type-title-tracking);
+  }
+
   /* Narrow tiles: the value needs the room more than the icon does. */
   @container fa-detail-tile (width < 13rem) {
     .fa-detail-tile-icon {

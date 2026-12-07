@@ -29,7 +29,7 @@ typing jumps within a column. On phones the columns become one list with a Back 
 | id | `string \| undefined` | See type | no | — | A stable element or component identifier. |
 | invalid | `boolean \| undefined` | false, true | no | — | Marks the control invalid outside a Field. |
 | labels | `Partial<{ placeholder: string; options: string; search: string; separator: string; noMatch: (query: string) => string; moreMatches: (shown: number, total: number) => string; matches: (count: number) => string; back: string; selected: (count: number) => string; more: (count: number, labels: string) => string; clear: string; loading: string; loadFailed: string; retry: string; }> \| undefined` | See type | no | — | Wording for this instance, over the language pack and `MessagesProvider`. |
-| layout | `"auto" \| "list" \| "columns" \| undefined` | "auto", "list", "columns" | no | "auto" | columns: levels side by side. list: one level at a time with a Back button, in a popup as wide as the screen allows. auto (default): list on phone-sized viewports. |
+| layout | `"list" \| "auto" \| "columns" \| undefined` | "list", "auto", "columns" | no | "auto" | columns: levels side by side. list: one level at a time with a Back button, in a popup as wide as the screen allows. auto (default): list on phone-sized viewports. |
 | locale | `string \| undefined` | See type | no | — | BCP 47 locale for search matching and wording. Default: the nearest `LocaleProvider`. |
 | multiple | `boolean \| undefined` | false, true | no | false | Several paths, with checkboxes. |
 | name | `string \| undefined` | See type | no | — | Native form field name: one hidden input per chosen path, its values joined with "/". |

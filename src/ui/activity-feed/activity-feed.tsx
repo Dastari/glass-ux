@@ -2,6 +2,7 @@ import { useMessages } from "../../lib/i18n/index.js"
 import { activityFeedMessages } from "./messages.js"
 import { useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { cx } from "../../lib/cx.js";
+import { readingKey } from "../../lib/direction.js";
 import { useSelectedId, type SelectedIdChangeHandler } from "../../lib/use-selected-id.js";
 import type { BadgeTone } from "../badge/index.js";
 import { RelativeTime } from "../data-table/cells/relative-time.js";
@@ -58,9 +59,15 @@ export interface ActivityFeedProps extends Omit<
    * in one column on the reading-start side, joined by a rail from the first event to the last,
    * with a small gap around each marker; events without an icon or tone get a node on the rail,
    * and avatars and icons are sized to the column. Branches take a rail of their own. The time
-   * reserves its width there, so the clock's ticks do not re-wrap a row.
+   * reserves its width there, so the clock's ticks do not re-wrap a row. `strip` lays events out
+   * in a single horizontally scrollable row of compact cards (optionally beside a pinned `heading`).
    */
-  variant?: "feed" | "timeline";
+  variant?: "feed" | "timeline" | "strip";
+  /**
+   * Optional pinned leading heading for `variant="strip"` (for example `"What changed"`).
+   * Ignored in vertical `feed` and `timeline` variants.
+   */
+  heading?: ReactNode;
   /**
    * Sorts the events by `at`: `newest` or `oldest` first. `given` (the default) keeps the
    * application's order. The sort is stable, so events at the same time keep their given order;
@@ -83,16 +90,22 @@ export interface ActivityFeedProps extends Omit<
 
 interface Layout {
   timeline: boolean;
+  strip: boolean;
   inline: boolean;
   detailSurface: ActivityDetailSurface;
 }
 
-const FEED: Layout = { timeline: false, inline: false, detailSurface: "inset" };
+const FEED: Layout = { timeline: false, strip: false, inline: false, detailSurface: "inset" };
 
-function marker({ icon, tone, toneLabel }: ActivityItem, timeline = false) {
+function marker({ icon, tone, toneLabel }: ActivityItem, timeline = false, strip = false) {
   if (!icon && !tone)
     // A timeline keeps every event on the rail, so an event without a marker gets a plain node.
-    return timeline ? <span className="fa-activity-icon" aria-hidden="true"><span className="fa-activity-node" /></span> : null;
+    // A strip card keeps a quiet leading dot so every card aligns vertically.
+    return timeline || strip ? (
+      <span className="fa-activity-icon" aria-hidden="true">
+        {strip ? <ToneDot tone="accent" /> : <span className="fa-activity-node" />}
+      </span>
+    ) : null;
   return (
     <span
       className="fa-activity-icon"
@@ -184,11 +197,27 @@ function PlainFeed({
   return (
     <ol {...rest}>
       {items.map((item) => (
-        <li key={item.id} data-marker={layout.timeline ? markerKind(item) : undefined} data-new={item.isNew ? "" : undefined}>
-          {marker(item, layout.timeline)}
-          <Line item={item} layout={layout} />
-          <Detail item={item} layout={layout} />
-          {item.children?.length ? <PlainFeed items={item.children} layout={layout} className="fa-activity-branch" /> : null}
+        <li
+          key={item.id}
+          className={layout.strip ? "glass-control fa-activity-strip-card" : undefined}
+          data-marker={layout.timeline ? markerKind(item) : undefined}
+          data-new={item.isNew ? "" : undefined}
+        >
+          {marker(item, layout.timeline, layout.strip)}
+          {layout.strip ? (
+            <div className="fa-activity-strip-body">
+              <span className="fa-activity-strip-time">
+                <RelativeTime value={item.at} />
+              </span>
+              <Content item={item} />
+            </div>
+          ) : (
+            <>
+              <Line item={item} layout={layout} />
+              <Detail item={item} layout={layout} />
+              {item.children?.length ? <PlainFeed items={item.children} layout={layout} className="fa-activity-branch" /> : null}
+            </>
+          )}
         </li>
       ))}
     </ol>
@@ -207,7 +236,7 @@ function SelectableFeed({
   onSelectedIdChange,
   onKeyDown,
   ...rest
-}: Omit<ActivityFeedProps, "empty" | "variant" | "order" | "timePlacement" | "detailSurface"> & { layout: Layout }) {
+}: Omit<ActivityFeedProps, "empty" | "variant" | "heading" | "order" | "timePlacement" | "detailSurface"> & { layout: Layout }) {
   const prefix = useId();
   const listRef = useRef<HTMLOListElement>(null);
   const [selected, select] = useSelectedId(selectedId, defaultSelectedId, onSelectedIdChange);
@@ -227,11 +256,14 @@ function SelectableFeed({
     const index = option ? flat.findIndex((_, at) => elementId(at) === option.id) : -1;
     const item = flat[index];
     if (!item) return;
-    if (event.key === "ArrowDown") move(Math.min(flat.length - 1, index + 1));
-    else if (event.key === "ArrowUp") move(Math.max(0, index - 1));
-    else if (event.key === "Home") move(0);
-    else if (event.key === "End") move(flat.length - 1);
-    else if (event.key === "Enter" || event.key === " ")
+    const key = layout.strip && listRef.current ? readingKey(event.key, listRef.current) : event.key;
+    if (key === "ArrowDown" || (layout.strip && key === "ArrowRight"))
+      move(Math.min(flat.length - 1, index + 1));
+    else if (key === "ArrowUp" || (layout.strip && key === "ArrowLeft"))
+      move(Math.max(0, index - 1));
+    else if (key === "Home") move(0);
+    else if (key === "End") move(flat.length - 1);
+    else if (key === "Enter" || key === " ")
       select(item.id, { reason: "item-press", event: event.nativeEvent, item });
     else return;
     event.preventDefault();
@@ -256,13 +288,24 @@ function SelectableFeed({
         data-selected={isSelected ? "" : undefined}
         data-new={item.isNew ? "" : undefined}
         tabIndex={item.id === stop ? 0 : -1}
-        className="fa-item fa-activity-row"
+        className={cx("fa-item fa-activity-row", layout.strip && "glass-control fa-activity-strip-card")}
         onFocus={() => setFocused(item.id)}
         onClick={(event: MouseEvent) => select(item.id, { reason: "item-press", event: event.nativeEvent, item })}
       >
-        {marker(item, layout.timeline)}
-        <Line item={item} layout={layout} id={detail ? `${id}-line` : undefined} />
-        <Detail item={item} layout={layout} id={detail ? `${id}-detail` : undefined} />
+        {marker(item, layout.timeline, layout.strip)}
+        {layout.strip ? (
+          <div className="fa-activity-strip-body">
+            <span className="fa-activity-strip-time">
+              <RelativeTime value={item.at} />
+            </span>
+            <Content item={item} />
+          </div>
+        ) : (
+          <>
+            <Line item={item} layout={layout} id={detail ? `${id}-line` : undefined} />
+            <Detail item={item} layout={layout} id={detail ? `${id}-detail` : undefined} />
+          </>
+        )}
       </div>
     );
   };
@@ -325,6 +368,7 @@ export function ActivityFeed({
   defaultSelectedId,
   onSelectedIdChange,
   variant = "feed",
+  heading,
   order = "given",
   timePlacement = "end",
   detailSurface = "inset",
@@ -335,18 +379,21 @@ export function ActivityFeed({
   const selectable = selectedId !== undefined || defaultSelectedId !== undefined || onSelectedIdChange !== undefined;
   const items = useMemo(() => orderActivity(given, order), [given, order]);
   const timeline = variant === "timeline";
+  const strip = variant === "strip";
   const inline = timePlacement === "inline";
   const layout = useMemo<Layout>(
-    () => (!timeline && !inline && detailSurface === "inset" ? FEED : { timeline, inline, detailSurface }),
-    [timeline, inline, detailSurface]
+    () => (!timeline && !strip && !inline && detailSurface === "inset" ? FEED : { timeline, strip, inline, detailSurface }),
+    [timeline, strip, inline, detailSurface]
   );
-  const variantAttribute = timeline ? "timeline" : undefined;
+  const variantAttribute = timeline ? "timeline" : strip ? "strip" : undefined;
 
-  if (items.length && selectable)
-    return (
+  const list = items.length ? (
+    selectable ? (
       <SelectableFeed
         {...rest}
+        aria-orientation={strip ? "horizontal" : undefined}
         data-variant={variantAttribute}
+        data-scroll-container={strip ? "" : undefined}
         className={cx("fa-activity-feed", className)}
         items={items}
         layout={layout}
@@ -354,14 +401,31 @@ export function ActivityFeed({
         defaultSelectedId={defaultSelectedId}
         onSelectedIdChange={onSelectedIdChange}
       />
-    );
-  if (items.length)
-    return <PlainFeed {...rest} data-variant={variantAttribute} className={cx("fa-activity-feed", className)} items={items} layout={layout} />;
-  return (
+    ) : (
+      <PlainFeed
+        {...rest}
+        data-variant={variantAttribute}
+        data-scroll-container={strip ? "" : undefined}
+        className={cx("fa-activity-feed", className)}
+        items={items}
+        layout={layout}
+      />
+    )
+  ) : (
     <ol {...rest} className={cx("fa-activity-feed", className)}>
       <li>
         <EmptyState icon={null}>{empty}</EmptyState>
       </li>
     </ol>
   );
+
+  if (strip && heading) {
+    return (
+      <div className="fa-activity-strip-frame">
+        <div className="fa-activity-strip-heading">{heading}</div>
+        {list}
+      </div>
+    );
+  }
+  return list;
 }

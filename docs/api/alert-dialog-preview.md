@@ -14,6 +14,6 @@ The alert surface in the page flow, for documentation. Real parts, non-modal.
 | confirmLabel | `string` | See type | yes | — | Visible label naming the outcome of the confirmation. |
 | description | `ReactNode` | See type | no | — | Additional content describing the value, state, or consequence. |
 | pendingLabel | `string \| undefined` | See type | no | — | Label shown while the asynchronous action runs. Its width is reserved with the other feedback labels. |
-| status | `ButtonStatus \| undefined` | "idle", "pending", "success", "error" | no | "idle" | Current operation or connection status. |
+| status | `ButtonStatus \| undefined` | "success", "idle", "pending", "error" | no | "idle" | Current operation or connection status. |
 | title | `ReactNode` | See type | yes | — | The heading or title content. |
-| tone | `AlertTone \| undefined` | "danger", "warning", "default" | no | "danger" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `AlertTone \| undefined` | "warning", "danger", "default" | no | "danger" | The semantic tone. Use danger and warning for consequences and states. |

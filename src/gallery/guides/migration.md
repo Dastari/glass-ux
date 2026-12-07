@@ -3,6 +3,16 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.27 → 0.19.28
+
+No code edits are needed. Review:
+
+- New standalone entries `glass-ux/milestone-track` (`MilestoneTrack`, `MilestoneTrackSkeleton`)
+  and `glass-ux/action-tile` (`ActionTile`, `ActionTileSkeleton`).
+- Additive extensions on existing entries: `ActivityFeed` `variant="strip"` + `heading`,
+  `HeroMetric` / `HeroMetricSkeleton` from `glass-ux/metric`, `DetailTile` `layout="value-first"`,
+  `Tabs.List` / `TabNav` `variant="pill"`, and `FreshnessChip` from `glass-ux/badge`.
+
 ## 0.19.26 → 0.19.27
 
 No code edits are needed. Review:

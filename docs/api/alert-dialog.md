@@ -24,5 +24,5 @@ cancels; outside presses do nothing. While the action runs, it cannot be dismiss
 | open | `boolean \| undefined` | false, true | no | — | Controls whether the overlay is open. |
 | pendingLabel | `string \| undefined` | See type | no | — | Label shown while the asynchronous action runs. Its width is reserved with the other feedback labels. |
 | title | `ReactNode` | See type | yes | — | Names the target: "Remove NST-C106 from Northstar Studio?" (R12.4). |
-| tone | `AlertTone \| undefined` | "danger", "warning", "default" | no | "danger" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `AlertTone \| undefined` | "warning", "danger", "default" | no | "danger" | The semantic tone. Use danger and warning for consequences and states. |
 | trigger | `ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | The element that opens it. Omit when controlling `open`. |

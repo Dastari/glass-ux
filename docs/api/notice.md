@@ -15,7 +15,7 @@ For transient outcomes use a toast; for connection state use the status bar.
 | action | `ReactNode` | See type | no | — | One trailing control: a small Button or a link. |
 | compact | `boolean \| undefined` | false, true | no | false | One line that truncates; the full text is available on hover and keyboard focus. |
 | title | `ReactNode` | See type | no | — | A short bold lead-in. Optional: most notices are one sentence. |
-| tone | `NoticeTone \| undefined` | "danger", "warning", "success", "info" | no | "info" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `NoticeTone \| undefined` | "success", "warning", "danger", "info" | no | "info" | The semantic tone. Use danger and warning for consequences and states. |
 
 Inherited properties:
 

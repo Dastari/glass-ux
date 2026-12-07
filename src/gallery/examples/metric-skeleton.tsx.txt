@@ -1,5 +1,11 @@
 import { SectionPage, Specimen, SwapSlot, tierBoxClass } from "glass-ux/gallery/kit";
-import { Metric, MetricSkeleton, type MetricProps } from "glass-ux/metric";
+import {
+  HeroMetric,
+  HeroMetricSkeleton,
+  Metric,
+  MetricSkeleton,
+  type MetricProps,
+} from "glass-ux/metric";
 import { clockTimes, series } from "glass-ux/gallery/sections/nav.fixtures";
 
 const CPU = series(60, 1.3, 34, 30);
@@ -113,6 +119,20 @@ export default function MetricSection() {
             className={tierBoxClass("micro")}
             skeleton={<MetricSkeleton />}
             loaded={<Metric {...cpu} />}
+          />
+        </div>
+        <div className="mt-4 w-full">
+          <SwapSlot
+            id="hero-metric"
+            skeleton={<HeroMetricSkeleton stats />}
+            loaded={
+              <HeroMetric
+                eyebrow="Overall progress"
+                value={64.9}
+                unit="%"
+                subtitle="Leader: foxhound"
+              />
+            }
           />
         </div>
       </Specimen>

@@ -17,7 +17,7 @@ device"). Chosen = accent-soft fill with an accent edge.
 | icon | `ReactNode` | See type | no | — | Optional icon tile. Pass the icon without a size. |
 | size | `"md" \| "lg" \| undefined` | "md", "lg" | no | "md" | `lg` suits questionnaires and consent on touch screens, where the answer is the main text: a subtitle-size title, body-size description and a larger circle. Default md. Titles and descriptions wrap at every size. |
 | title | `ReactNode` | See type | yes | — | The heading or title content. |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | The semantic tone. Use danger and warning for consequences and states. |
 
 Inherited properties:
 

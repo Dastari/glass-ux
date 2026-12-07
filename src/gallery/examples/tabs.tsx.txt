@@ -22,6 +22,22 @@ const STATES: TabItem[] = [
   { value: "activity", label: "Activity", icon: <IconActivity />, count: 3 },
 ];
 
+function PillTabs() {
+  const [active, setActive] = useState("lab");
+  const items: TabItem[] = [
+    { value: "race", label: "Race" },
+    { value: "news", label: "News" },
+    { value: "watchlist", label: "Watchlist" },
+    { value: "scoring", label: "Scoring" },
+    { value: "lab", label: "Lab" },
+  ];
+  return (
+    <Tabs.Root value={active} onValueChange={setActive}>
+      <Tabs.List items={items} variant="pill" aria-label="Primary sections" />
+    </Tabs.Root>
+  );
+}
+
 function LocalTabs({
   initial = "overview",
   items = ENDPOINT_TABS,
@@ -252,6 +268,15 @@ export default function TabsSection() {
         description="Under one DragDropProvider, strips with the same dragType exchange tabs, and a DropZone can take one. The first strip overflows: Contacts stays visible, and a drop past its last tab lands at the very end."
       >
         <SharedStrips />
+      </Specimen>
+
+      <Specimen
+        title="Pill active tabs"
+        description='Use variant="pill" on Tabs.List or TabNav when primary navigation calls for a filled accent pill instead of a bottom underline.'
+      >
+        <div className="w-full">
+          <PillTabs />
+        </div>
       </Specimen>
 
       <Specimen

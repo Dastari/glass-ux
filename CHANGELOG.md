@@ -4,6 +4,32 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.19.28
+
+### Added
+
+- `MilestoneTrack` and `MilestoneTrackSkeleton` (`glass-ux/milestone-track`): continuous segmented
+  progress bar with proportional milestone dividers, deterministic 2-row staggered threshold labels
+  below the bar (reflowing to a grid under `34rem`), optional phase/range captions, and tethered
+  entity marker pins above the bar with collision-avoiding curved SVG stems, interactive tooltips,
+  leader callout badge, and full i18n coverage across all 11 language packs.
+- `ActionTile` and `ActionTileSkeleton` (`glass-ux/action-tile`): compact pressable action and
+  offer tiles with caption label, prominent value, optional inline badge, palette-gradient `accent`
+  and semantic tones, router `render` support, and a circular trailing directional arrow cue.
+- `ActivityFeed` `variant="strip"` and `heading` (`glass-ux/activity-feed`): low-height horizontally
+  scrollable row of recessed event cards beside a pinned overline heading, with reading-direction
+  `ArrowRight` / `ArrowLeft` keyboard navigation when selectable.
+- `HeroMetric` and `HeroMetricSkeleton` (`glass-ux/metric`): intrinsic-height display KPI readout
+  with eyebrow, palette-gradient figure, superscript `%` unit, subtitle, and responsive side-by-side
+  `stats` slot.
+- `DetailTile` and `DetailTileSkeleton` `layout="value-first"` (`glass-ux/detail-tile`): prominent
+  value-above-caption stat tile layout preserving valid `<dl>` (`<dt>` / `<dd>`) semantics.
+- `Tabs.List` and `TabNav` `variant="pill"` (`glass-ux/tabs`): filled accent pill active tab
+  treatment for primary navigation bars alongside the default underline indicator.
+- `FreshnessChip` (`glass-ux/badge`): compact header/status freshness indicator combining a status
+  dot, localized default `"Updated"` prefix (all 11 language packs), and a live ticking
+  `RelativeTime` with an absolute-time tooltip.
+
 ## 0.19.27
 
 ### Added

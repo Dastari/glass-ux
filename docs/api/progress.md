@@ -20,5 +20,5 @@ sweeping through it (still under reduced motion).
 | meta | `ReactNode` | See type | no | — | Data under the bar: "1 of 3 devices completed". |
 | showValue | `boolean \| undefined` | false, true | no | value !== null | Show the percentage at the end of the label line (default when determinate). |
 | size | `ProgressSize \| undefined` | "sm", "md" | no | "md" | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
-| tone | `ProgressTone \| undefined` | "danger", "success", "accent" | no | "accent" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `ProgressTone \| undefined` | "accent", "success", "danger" | no | "accent" | The semantic tone. Use danger and warning for consequences and states. |
 | value | `number \| null` | See type | yes | — | 0–max, or null while the amount of work is unknown (indeterminate). |

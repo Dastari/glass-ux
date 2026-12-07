@@ -2,7 +2,13 @@
 // oxlint-disable no-unused-vars -- the scoped specimen preserves hook ordering from its source
 import { ContainerLab, SectionPage, Specimen, SwapSlot, tierBoxClass, TierRow } from "../kit.js";
 import { DetailGrid } from "../../ui/detail-tile/index.js";
-import { Metric, MetricSkeleton, type MetricProps } from "../../ui/metric/index.js";
+import {
+  HeroMetric,
+  HeroMetricSkeleton,
+  Metric,
+  MetricSkeleton,
+  type MetricProps,
+} from "../../ui/metric/index.js";
 import { clockTimes, series } from "../sections/nav.fixtures.js";
 
 const CPU = series(60, 1.3, 34, 30);
@@ -167,7 +173,7 @@ export default function MetricSection() {
         title="Loading"
         description="The skeleton takes the same rows in every tier. Swap in place to compare."
         wide
-        specimenKey="metric:default:6"
+        specimenKey="metric:default:7"
       >
         <div className="gallery-tiers">
           <SwapSlot
@@ -189,11 +195,25 @@ export default function MetricSection() {
             loaded={<Metric {...cpu} />}
           />
         </div>
+        <div className="mt-4 w-full">
+          <SwapSlot
+            id="hero-metric"
+            skeleton={<HeroMetricSkeleton stats />}
+            loaded={
+              <HeroMetric
+                eyebrow="Overall progress"
+                value={64.9}
+                unit="%"
+                subtitle="Leader: foxhound"
+              />
+            }
+          />
+        </div>
       </Specimen>
 
       <ContainerLab
         description="micro in the row and header, compact in the tile and tall-narrow column, full in the pane and the free frame."
-        specimenKey="metric:default:7"
+        specimenKey="metric:default:8"
       >
         {() => <Metric {...cpu} />}
       </ContainerLab>

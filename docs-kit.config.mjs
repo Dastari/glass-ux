@@ -89,6 +89,7 @@ function sectionFor(component) {
 // Independent controls stay discoverable even when they compose the same primitive.
 const families = {
   actions: "action-bar",
+  "action-tile": "action-tile",
   "address-field": "address-field",
   "alert-dialog": "alert-dialog",
   appearance: "appearance-provider",
@@ -135,6 +136,7 @@ const families = {
   menubar: "menubar",
   meter: "meter",
   metric: "metric",
+  "milestone-track": "milestone-track",
   "money-field": "money-field",
   "on-screen-keyboard": "on-screen-keyboard",
   "otp-field": "otp-field",
@@ -174,10 +176,12 @@ const familyMembers = {
   badge: [
     "status-badge",
     "count-badge",
+    "freshness-chip",
     "status-dot",
     "tone-dot",
     "notification-dot",
   ],
+  metric: ["hero-metric", "hero-metric-skeleton"],
   breadcrumb: ["route-breadcrumb"],
   button: ["button-group", "action-button", "button-link", "copy-button"],
   checkbox: ["checkbox-group"],

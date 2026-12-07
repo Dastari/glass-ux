@@ -386,3 +386,49 @@ describe("ActivityFeed new events", () => {
     expect(container.textContent).not.toContain("New:")
   })
 })
+
+describe("ActivityFeed horizontal strip", () => {
+  const stripItems: ActivityItem[] = [
+    { id: "c1", content: "Scout spotted gitlab.example/percy-stars (build 44).", at: NOW, tone: "accent" },
+    { id: "c2", content: "Scout spotted gitlab.example/open-scarlett (build 39).", at: NOW, tone: "info" },
+    { id: "c3", content: "Benchmark harness switched to 1440p upscaled baseline.", at: NOW, tone: "success" },
+  ]
+
+  it("renders a horizontal strip with pinned heading and cards", () => {
+    const { container } = render(
+      <ActivityFeed
+        aria-label="Recent changes"
+        variant="strip"
+        heading="What changed"
+        items={stripItems}
+      />,
+    )
+    expect(screen.getByText("What changed")).toBeTruthy()
+    const list = screen.getByRole("list", { name: "Recent changes" })
+    expect(list.getAttribute("data-variant")).toBe("strip")
+    expect(container.querySelectorAll(".fa-activity-strip-card")).toHaveLength(3)
+  })
+
+  it("moves between cards with ArrowRight and ArrowLeft when selectable", () => {
+    const onSelect = vi.fn()
+    render(
+      <ActivityFeed
+        aria-label="Selectable changes"
+        variant="strip"
+        heading="What changed"
+        items={stripItems}
+        defaultSelectedId="c1"
+        onSelectedIdChange={onSelect}
+      />,
+    )
+    const options = screen.getAllByRole("option")
+    expect(screen.getByRole("listbox").getAttribute("aria-orientation")).toBe("horizontal")
+    options[0]!.focus()
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" })
+    expect(document.activeElement).toBe(options[1])
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" })
+    expect(onSelect).toHaveBeenCalledWith("c2", expect.objectContaining({ reason: "item-press" }))
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" })
+    expect(document.activeElement).toBe(options[0])
+  })
+})

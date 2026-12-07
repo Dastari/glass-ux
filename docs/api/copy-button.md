@@ -26,7 +26,7 @@ button keeps its size throughout. Inside an Input's box, give it `className="fa-
 | successLabel | `ReactNode` | See type | no | — | Label shown after a successful action before returning to the resting state. |
 | tooltip | `ReactNode` | See type | no | — | Tooltip content. Icon-only buttons always get a tooltip (R20.7): this prop overrides the default, which is the button's aria-label. Pass `false` only when a visible label sits right next to the button. |
 | value | `string \| (() => string)` | See type | yes | — | The text to copy, or a function that returns it when pressed. |
-| variant | `ButtonVariant \| undefined` | "danger", "warning", "success", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "ghost" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
+| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "ghost" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
 
 Inherited properties:
 

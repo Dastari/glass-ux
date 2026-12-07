@@ -301,4 +301,42 @@
   .fa-notify-dot[data-tone="danger"] {
     background-color: var(--danger);
   }
+
+  /* ── Freshness chip ("● Updated 2 h ago") ──────────────────────────────── */
+  .fa-freshness-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-inline-size: 0;
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .fa-freshness-chip[data-size="md"] {
+    padding-block: var(--space-1);
+    padding-inline: var(--space-2-5);
+    border-radius: var(--radius-full);
+    background-color: var(--fill-muted);
+    border: var(--border-width) solid var(--line);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+  }
+  .fa-freshness-chip .fa-status-dot {
+    --_dot: 0.4375rem;
+  }
+  .fa-freshness-chip-text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fa-freshness-chip-text .fa-dt-text {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
 }

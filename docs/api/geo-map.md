@@ -31,5 +31,5 @@ list view in the same box. It shows the region silhouette while loading.
 | renderClusterPopup | `((cluster: MapCluster<T>, context: MapClusterPopupContext) => ReactNode) \| undefined` | See type | no | — | Renders details for an aggregate map cluster. |
 | renderPopup | `(point: MapPoint<T>, context: MapPopupContext) => ReactNode` | See type | yes | — | Renders details for an individual map point. |
 | selectedId | `string \| null \| undefined` | See type | no | — | The selected point's id, or null for none. Controlled while defined; leave it undefined to use `defaultSelectedId`. |
-| statusLabels | `Readonly<Record<"danger" \| "warning" \| "healthy" \| "unknown", string>> \| undefined` | See type | no | — | Display and accessible labels for the supported statuses. |
+| statusLabels | `Readonly<Record<"warning" \| "danger" \| "healthy" \| "unknown", string>> \| undefined` | See type | no | — | Display and accessible labels for the supported statuses. |
 | view | `"map" \| "list" \| undefined` | "map", "list" | no | "map" | "map" (default) or "list": the list replaces the map in the same box. |

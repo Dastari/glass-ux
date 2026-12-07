@@ -43,7 +43,7 @@ thumb already announces its value text. Use `Slider` directly for a range.
 | showValue | `boolean \| undefined` | false, true | no | true | Show the current value at the end of the row. Default true. When false the bubble shows while dragging unless `bubble` says otherwise. |
 | size | `ChoiceSize \| undefined` | "sm", "md", "lg" | no | — | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
 | step | `number \| undefined` | See type | no | 1 | Increment used by keyboard and stepper interaction. |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | The range colour. Status tones only when the value is a status threshold (R3.3). |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | The range colour. Status tones only when the value is a status threshold (R3.3). |
 | unit | `string \| undefined` | See type | no | — | Unit after the number, joined with a thin space ("Mbps", "%"). |
 | value | `number \| undefined` | See type | no | — | The value, in the slider's units. Pair with `onValueChange` to control it. |
 | warning | `ReactNode` | See type | no | — | Non-blocking warning in the reserved message slot; errors take precedence. |

@@ -27,7 +27,7 @@ Width  container-aware down to the docked pane: labels drop to icons, compact co
 | accessMode | `string \| undefined` | See type | no | — | Currently active access mode id. |
 | accessModes | `ComposerAccessMode[] \| undefined` | See type | no | — | Execution / permission modes shown in the model picker's footer (e.g. "Full access", "Plan"). |
 | aria-label | `string \| undefined` | See type | no | — | Accessible name when a visible label does not name the control. |
-| attachmentLayout | `"card" \| "auto" \| "chip" \| undefined` | "card", "auto", "chip" | no | "auto" | How attachments render above the text: `"auto"` (default) shows square thumbnail cards for image previews and chips for files; `"card"` or `"chip"` forces one form. |
+| attachmentLayout | `"auto" \| "card" \| "chip" \| undefined` | "auto", "card", "chip" | no | "auto" | How attachments render above the text: `"auto"` (default) shows square thumbnail cards for image previews and chips for files; `"card"` or `"chip"` forces one form. |
 | attachments | `AiAttachment[] \| undefined` | See type | no | [] | Attachments selected for the message. |
 | autoFocus | `boolean \| undefined` | false, true | no | false | Focus the text on mount. |
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |

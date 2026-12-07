@@ -279,4 +279,123 @@
       display: inline;
     }
   }
+
+  /* ── HeroMetric (intrinsic-height display KPI readout) ─────────────────── */
+  .fa-hero-metric {
+    --_hero-size-min: var(--type-display-size);
+    --_hero-size-max: 3.75rem; /* hero KPI numeral ceiling on wide cards */
+    --_hero-sup-min: 1.25rem; /* superscript unit floor */
+    --_hero-sup-max: 1.75rem; /* superscript unit ceiling */
+    --_hero-stats-basis: 24rem; /* companion stats grid flex basis when beside figure */
+    --_hero-stats-max: 38rem; /* companion stats grid max width */
+    --_hero-skel-val-w: 9rem;
+    --_hero-skel-val-h: 3.25rem;
+    --_hero-skel-stats-h: 4.25rem;
+    container: fa-hero-metric / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .fa-hero-metric-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-inline-size: 0;
+  }
+  .fa-hero-metric-eyebrow {
+    color: var(--fg-muted);
+    font-size: var(--type-overline-size);
+    line-height: var(--type-overline-line);
+    font-weight: var(--type-overline-weight);
+    letter-spacing: var(--type-overline-tracking);
+    text-transform: uppercase;
+  }
+  .fa-hero-metric-figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+  .fa-hero-metric-value {
+    color: var(--fg);
+    font-family: var(--font-display, var(--font-sans));
+    font-size: clamp(var(--_hero-size-min), 6cqi, var(--_hero-size-max));
+    line-height: 1;
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--type-display-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+  .fa-hero-metric-unit {
+    color: var(--fg-muted);
+    font-family: var(--font-display, var(--font-sans));
+    font-size: var(--type-headline-size);
+    line-height: 1;
+    font-weight: var(--weight-bold);
+  }
+  .fa-hero-metric-unit[data-sup] {
+    align-self: flex-start;
+    margin-block-start: var(--space-1);
+    font-size: clamp(var(--_hero-sup-min), 2.8cqi, var(--_hero-sup-max));
+  }
+  .fa-hero-metric[data-accent="solid"] .fa-hero-metric-value,
+  .fa-hero-metric[data-accent="solid"] .fa-hero-metric-unit {
+    color: var(--accent-text);
+  }
+  .fa-hero-metric[data-accent="gradient"] .fa-hero-metric-value,
+  .fa-hero-metric[data-accent="gradient"] .fa-hero-metric-unit {
+    background: linear-gradient(100deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .fa-hero-metric-subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--fg-muted);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    min-inline-size: 0;
+  }
+  .fa-hero-metric-stats {
+    min-inline-size: 0;
+  }
+
+  @container fa-hero-metric (inline-size >= 44rem) {
+    .fa-hero-metric[data-has-stats] {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+    }
+    .fa-hero-metric[data-has-stats] .fa-hero-metric-main {
+      flex: 0 1 auto;
+    }
+    .fa-hero-metric[data-has-stats] .fa-hero-metric-stats {
+      flex: 1 1 var(--_hero-stats-basis);
+      max-inline-size: var(--_hero-stats-max);
+    }
+  }
+
+  .fa-hero-metric-skel-val {
+    inline-size: var(--_hero-skel-val-w);
+    block-size: var(--_hero-skel-val-h);
+  }
+  .fa-hero-metric-skel-stats {
+    inline-size: 100%;
+    block-size: var(--_hero-skel-stats-h);
+  }
+
+  @media (forced-colors: active) {
+    .fa-hero-metric[data-accent="gradient"] .fa-hero-metric-value,
+    .fa-hero-metric[data-accent="gradient"] .fa-hero-metric-unit {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: CanvasText;
+    }
+  }
 }

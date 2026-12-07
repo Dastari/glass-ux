@@ -1,0 +1,55 @@
+import { SectionPage, Specimen, SwapSlot } from "glass-ux/gallery/kit";
+import {
+  MilestoneTrack,
+  MilestoneTrackSkeleton,
+  type MilestoneSegment,
+} from "glass-ux/milestone-track";
+import { Surface } from "glass-ux/surface";
+
+const MILESTONES: MilestoneSegment[] = [
+  { id: "boot", value: 6, label: "Exe runs" },
+  { id: "frame", value: 12, label: "First frame" },
+  { id: "menu", value: 18, label: "Main menu" },
+  { id: "world", value: 24, label: "In the world" },
+  { id: "playable", value: 30, label: "Playable" },
+  { id: "complete", value: 100, label: "Complete" },
+];
+const RANGES = [
+  {
+    id: "quality",
+    from: 30,
+    to: 100,
+    label: "Frame rate · Graphical fidelity · Memory use",
+  },
+];
+
+export default function MilestoneTrackSection() {
+  return (
+    <SectionPage>
+      <Specimen
+        title="Loading"
+        description="Skeleton reserves the bar, optional markers and label rows."
+        wide
+      >
+        <SwapSlot
+          id="milestone-track"
+          skeleton={
+            <Surface padding="panel" radius="surface" className="w-full">
+              <MilestoneTrackSkeleton markers milestones={6} />
+            </Surface>
+          }
+          loaded={
+            <Surface padding="panel" radius="surface" className="w-full">
+              <MilestoneTrack
+                aria-label="Loaded progress"
+                value={64.9}
+                milestones={MILESTONES}
+                ranges={RANGES}
+              />
+            </Surface>
+          }
+        />
+      </Specimen>
+    </SectionPage>
+  );
+}

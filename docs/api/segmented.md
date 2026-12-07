@@ -31,5 +31,5 @@ onValueChange and the group's accessible name are the same in every form.
 | options | `SegmentedOption<V>[]` | See type | yes | — | The available choices, including their values and visible labels. |
 | readOnly | `boolean \| undefined` | false, true | no | false | Shows a recorded answer: full contrast, the chosen option marked, one tab stop that announces the value as read-only (a radio group with `aria-readonly`). Pointer and keyboard change nothing and there is no hover or press feedback, in every form. |
 | size | `SegmentedSize \| undefined` | "sm", "md", "lg" | no | "md" | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | The chosen segment's tint. Status tones only when the modes are statuses (R3.3). |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | The chosen segment's tint. Status tones only when the modes are statuses (R3.3). |
 | value | `V \| undefined` | See type | no | — | The controlled value. Keep it in application state and update it in the change callback. |

@@ -15,6 +15,6 @@ Loading placeholder with the same boxes as the loaded identity at each tier; wit
 | facts | `boolean \| undefined` | false, true | no | — | Reserve the facts line (header, compact) or the second line (row). Default true. |
 | fill | `boolean \| undefined` | false, true | no | — | Lets the component fill a box with a definite size. |
 | metric | `boolean \| undefined` | false, true | no | — | Reserve the live metric's box (header). |
-| size | `EntitySize \| undefined` | "sm", "md", "lg", "inline" | no | — | Chip or row size, as on EntityIdentity. |
+| size | `EntitySize \| undefined` | "inline", "sm", "md", "lg" | no | — | Chip or row size, as on EntityIdentity. |
 | tabs | `boolean \| undefined` | false, true | no | — | Tab definitions in display order. |
-| tier | `EntityTierProp \| undefined` | "header", "compact", "icon", "auto", "row", "chip" | no | "auto" | Named size tier or automatic container-based tier selection. |
+| tier | `EntityTierProp \| undefined` | "header", "icon", "row", "auto", "compact", "chip" | no | "auto" | Named size tier or automatic container-based tier selection. |

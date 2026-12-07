@@ -22,12 +22,12 @@ keyboard" or "Hide keyboard" tooltip. Outside a provider it renders nothing.
 | shape | `"circle" \| "default" \| undefined` | "circle", "default" | no | — | Circular instead of the control radius (send buttons, avatars-as-buttons). |
 | shortcut | `string \| undefined` | See type | no | — | Keyboard shortcut shown in the tooltip, e.g. "mod+k". |
 | size | `ButtonSize \| undefined` | "xs", "sm", "md", "lg" | no | — | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
-| status | `ButtonStatus \| undefined` | "idle", "pending", "success", "error" | no | — | Opt in to in-place feedback. The button reserves the width of its widest face, so moving between idle → pending → success/error never moves anything around it. |
+| status | `ButtonStatus \| undefined` | "success", "idle", "pending", "error" | no | — | Opt in to in-place feedback. The button reserves the width of its widest face, so moving between idle → pending → success/error never moves anything around it. |
 | statusAnnouncement | `false \| { success?: ReactNode; error?: ReactNode; } \| undefined` | See type | no | — | Polite screen-reader announcement made when `status` settles from `pending` to `success` or `error`. Defaults to `successLabel`/`errorLabel`, then "Done"/"Failed". Pass `false` when the host announces the outcome itself. While `status` is set the visually hidden live region stays mounted beside the button and adds no geometry. |
 | successLabel | `ReactNode` | See type | no | — | Label shown after a successful action before returning to the resting state. |
 | target | `OnScreenKeyboardTarget \| undefined` | See type | no | — | The input to open the keyboard for. Default: the focused linked input; else, when the toggle sits in a KeyboardTarget, that target's last focused input or its first; else the last linked input that had focus, else the first linked input. |
 | tooltip | `ReactNode` | See type | no | — | Tooltip content. Icon-only buttons always get a tooltip (R20.7): this prop overrides the default, which is the button's aria-label. Pass `false` only when a visible label sits right next to the button. |
-| variant | `ButtonVariant \| undefined` | "danger", "warning", "success", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "ghost" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
+| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "ghost" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
 
 Inherited properties:
 

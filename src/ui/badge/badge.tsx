@@ -5,6 +5,7 @@ import { IconSpinner } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
 import { numberFormat } from "../../lib/locale/intl.js"
 import { useLocale } from "../../lib/locale/use-locale.js"
+import { RelativeTime } from "../data-table/cells/relative-time.js"
 
 export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info"
 export type BadgeSize = "sm" | "md"
@@ -183,4 +184,51 @@ export interface NotificationDotProps extends Omit<ComponentProps<"span">, "chil
  *  positioned. */
 export function NotificationDot({ label, tone = "accent", className, ...rest }: NotificationDotProps) {
   return <span role="img" aria-label={label} {...rest} className={cx("fa-notify-dot", className)} data-tone={tone} />
+}
+
+// ── Freshness chip ──────────────────────────────────────────────────────────
+
+export interface FreshnessChipProps extends Omit<ComponentProps<"span">, "children"> {
+  /** Timestamp of the latest sync or calculation; ticks on the shared clock with an absolute tooltip. */
+  at: Date | number | string | null | undefined
+  /** Leading word before the relative time. Defaults to localized `"Updated"`; pass `null` or `""` for time only. */
+  label?: ReactNode
+  /** Operational status dot shown before the text. Default: `"online"` (solid green dot); use `"live"` for pulsing. */
+  status?: StatusKind
+  /** Chip height and text scale. Default: `"sm"`. */
+  size?: BadgeSize
+}
+
+/**
+ * Compact header/status freshness indicator combining a status dot with a live ticking
+ * relative timestamp ("● Updated 2 h ago").
+ */
+export function FreshnessChip({
+  at,
+  label,
+  status = "online",
+  size = "sm",
+  className,
+  ...rest
+}: FreshnessChipProps) {
+  const messages = useMessages(badgeMessages)
+  const prefix = label === undefined ? messages.updated : label
+  return (
+    <span
+      {...rest}
+      className={cx("fa-freshness-chip", className)}
+      data-size={size}
+      data-status={status}
+    >
+      <StatusDot status={status} />
+      <span className="fa-freshness-chip-text" data-numeric="">
+        {prefix ? (
+          <>
+            <span>{prefix}</span>{" "}
+          </>
+        ) : null}
+        <RelativeTime value={at} />
+      </span>
+    </span>
+  )
 }

@@ -1,0 +1,31 @@
+import { SectionPage, Specimen, SwapSlot } from "glass-ux/gallery/kit";
+import { ActionTile, ActionTileSkeleton } from "glass-ux/action-tile";
+import { DetailGrid } from "glass-ux/detail-tile";
+
+export default function ActionTileSection() {
+  return (
+    <SectionPage>
+      <Specimen
+        title="Loading"
+        description="Skeleton reserves the exact tile height, badge pill and circular cue."
+        wide
+      >
+        <SwapSlot
+          id="action-tile"
+          skeleton={
+            <DetailGrid min="md">
+              <ActionTileSkeleton />
+              <ActionTileSkeleton detail />
+            </DetailGrid>
+          }
+          loaded={
+            <DetailGrid min="md">
+              <ActionTile label="Edition A" value="€60.99" badge="-24%" numeric />
+              <ActionTile label="Benchmark suite" value="Test a build" detail="4 profiles" />
+            </DetailGrid>
+          }
+        />
+      </Specimen>
+    </SectionPage>
+  );
+}

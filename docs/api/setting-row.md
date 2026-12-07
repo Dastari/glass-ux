@@ -19,7 +19,7 @@ setting rows (R15.4).
 | disabled | `boolean \| undefined` | false, true | no | — | Disables interaction while retaining the component’s disabled appearance. |
 | error | `ReactNode` | See type | no | — | Error text in place of the description while `status` is "error". |
 | label | `ReactNode` | See type | yes | — | Names the setting ("Keep agent up to date"). It labels the control. |
-| status | `ButtonStatus \| undefined` | "idle", "pending", "success", "error" | no | — | In-place save feedback for settings that apply immediately (R15.11): a spinner while saving, a drawn ✓ on success, ✕ on failure. It sits beside the control and never moves it. Drive it with `useActionFeedback()` from Button. |
+| status | `ButtonStatus \| undefined` | "success", "idle", "pending", "error" | no | — | In-place save feedback for settings that apply immediately (R15.11): a spinner while saving, a drawn ✓ on success, ✕ on failure. It sits beside the control and never moves it. Drive it with `useActionFeedback()` from Button. |
 | value | `ReactNode` | See type | no | — | A read-only current value shown beside the label ("SuperGrok", "1979"). |
 
 Inherited properties:

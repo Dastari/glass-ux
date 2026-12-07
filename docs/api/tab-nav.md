@@ -20,3 +20,4 @@ every tab inline, so a container such as TopBar can give way before the tabs do.
 | items | `T[]` | See type | yes | — | The collection rendered by the component. Stable identifiers preserve selection and keyboard focus. |
 | renderLink | `RenderTabLink<T>` | See type | yes | — | Renders a tab or More-menu row as a link, spreading the props given. |
 | value | `string \| null` | See type | yes | — | The active tab's value — derived from the location by the route adapter. |
+| variant | `TabStripVariant \| undefined` | "underline", "pill" | no | — | Active tab treatment: `"underline"` (default) or `"pill"` (filled accent pill). |

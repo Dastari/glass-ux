@@ -1,6 +1,7 @@
 {
   "roots": {
     "actions": "action-bar",
+    "action-tile": "action-tile",
     "address-field": "address-field",
     "alert-dialog": "alert-dialog",
     "appearance": "appearance-provider",
@@ -47,6 +48,7 @@
     "menubar": "menubar",
     "meter": "meter",
     "metric": "metric",
+    "milestone-track": "milestone-track",
     "money-field": "money-field",
     "on-screen-keyboard": "on-screen-keyboard",
     "otp-field": "otp-field",
@@ -87,9 +89,14 @@
     "badge": [
       "status-badge",
       "count-badge",
+      "freshness-chip",
       "status-dot",
       "tone-dot",
       "notification-dot"
+    ],
+    "metric": [
+      "hero-metric",
+      "hero-metric-skeleton"
     ],
     "breadcrumb": [
       "route-breadcrumb"

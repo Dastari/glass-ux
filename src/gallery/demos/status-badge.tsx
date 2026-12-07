@@ -59,7 +59,7 @@ export default function BadgeSection() {
 
       <ContainerLab
         description="Badges never wrap; when the row runs out of room a long label truncates inside its pill."
-        specimenKey="badge:default:4"
+        specimenKey="badge:default:5"
       >
         {() => (
           <div className="flex min-w-0 items-center gap-2 p-2">

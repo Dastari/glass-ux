@@ -60,6 +60,13 @@ export default defineMessagePack("zh-Hans", {
     maintenance: "维护",
     connecting: "连接",
     live: "实时",
+    updated: "已更新",
+  },
+  milestoneTrack: {
+    progressLabel: "里程碑进度",
+    reached: "已达成",
+    upcoming: "待达成",
+    markerAnnouncement: ({ label, value }) => `${label}：${value}`,
   },
   dataTable: {
     sparkSummary: ({ label, current, low, high }) => `${label}：当前 ${current}，最低 ${low}，最高 ${high}`,

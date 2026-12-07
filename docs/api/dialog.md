@@ -61,7 +61,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
 | finalFocus | `boolean \| RefObject<HTMLElement \| null> \| ((closeType: import("@base-ui/utils/useEnhancedClickHandler").InteractionType) => boolean \| HTMLElement \| null \| void) \| undefined` | See type | no | — | The element or behaviour to focus when the overlay closes. |
 | initialFocus | `boolean \| RefObject<HTMLElement \| null> \| ((openType: import("@base-ui/utils/useEnhancedClickHandler").InteractionType) => boolean \| HTMLElement \| null \| void) \| undefined` | See type | no | — | The element or behaviour to focus when the overlay opens. By default a keyboard open focuses the first control outside the header close button (or the popup), and a touch open focuses the popup. |
-| kind | `DialogKind \| undefined` | "dialog", "palette", "alert", "side", "settings" | no | — | `settings` fixes the height so switching sections never resizes the dialog. |
+| kind | `DialogKind \| undefined` | "dialog", "alert", "palette", "side", "settings" | no | — | `settings` fixes the height so switching sections never resizes the dialog. |
 | size | `DialogSize \| undefined` | "full", "sm", "md", "lg", "xl" | no | — | sm 400 · md 560 · lg 760 · xl 1040 · full. Ignored by phone sheets (full width). |
 
 ## Dialog.Header
@@ -77,7 +77,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | media | `ReactNode` | See type | no | — | Replaces the icon tile with the caller's own: an entity's identity tile (its photo, state). |
 | subtitle | `ReactNode` | See type | no | — | Data only: the target's identifier or context (R2.2), never a restatement. |
 | title | `ReactNode` | See type | no | — | The heading. Required unless `identity` takes its place. |
-| tone | `DialogTone \| undefined` | "danger", "warning", "default", "success", "accent", "info" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `DialogTone \| undefined` | "accent", "success", "warning", "danger", "info", "default" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
 
 Inherited properties:
 
@@ -176,6 +176,6 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | --- | --- | --- | --- | --- | --- |
 | children | `ReactNode` | See type | yes | — | The content or component slots rendered inside the component. |
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
-| height | `"short" \| "auto" \| undefined` | "short", "auto" | no | "auto" | `short` fixes a low frame so the body scrolls (to show the scroll edges). |
-| kind | `DialogKind \| undefined` | "dialog", "palette", "alert", "side", "settings" | no | "dialog" | Semantic entity or content kind, used to choose labels and rendering. |
+| height | `"auto" \| "short" \| undefined` | "auto", "short" | no | "auto" | `short` fixes a low frame so the body scrolls (to show the scroll edges). |
+| kind | `DialogKind \| undefined` | "dialog", "alert", "palette", "side", "settings" | no | "dialog" | Semantic entity or content kind, used to choose labels and rendering. |
 | size | `DialogSize \| undefined` | "full", "sm", "md", "lg", "xl" | no | "md" | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |

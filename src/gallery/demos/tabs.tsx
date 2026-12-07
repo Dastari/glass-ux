@@ -29,6 +29,22 @@ const STATES: TabItem[] = [
   { value: "activity", label: "Activity", icon: <IconActivity />, count: 3 },
 ];
 
+function PillTabs() {
+  const [active, setActive] = useState("lab");
+  const items: TabItem[] = [
+    { value: "race", label: "Race" },
+    { value: "news", label: "News" },
+    { value: "watchlist", label: "Watchlist" },
+    { value: "scoring", label: "Scoring" },
+    { value: "lab", label: "Lab" },
+  ];
+  return (
+    <Tabs.Root value={active} onValueChange={setActive}>
+      <Tabs.List items={items} variant="pill" aria-label="Primary sections" />
+    </Tabs.Root>
+  );
+}
+
 function LocalTabs({
   initial = "overview",
   items = ENDPOINT_TABS,
@@ -266,9 +282,19 @@ export default function TabsSection() {
       </Specimen>
 
       <Specimen
+        title="Pill active tabs"
+        description='Use variant="pill" on Tabs.List or TabNav when primary navigation calls for a filled accent pill instead of a bottom underline.'
+        specimenKey="tabs:default:7"
+      >
+        <div className="w-full">
+          <PillTabs />
+        </div>
+      </Specimen>
+
+      <Specimen
         title="States"
         description="Counts use tabular figures. A disabled tab stays in place and is skipped by the arrow keys."
-        specimenKey="tabs:default:7"
+        specimenKey="tabs:default:8"
       >
         <div className="w-full">
           <LocalTabs items={STATES} initial="software" />
@@ -278,7 +304,7 @@ export default function TabsSection() {
       <Specimen
         title="Loading"
         description="The skeleton strip occupies the same height and rhythm as the loaded strip. Swap them in place to compare."
-        specimenKey="tabs:default:8"
+        specimenKey="tabs:default:9"
       >
         <div className="w-105 max-w-full">
           <SwapSlot
@@ -293,7 +319,7 @@ export default function TabsSection() {
         title="Over imagery"
         description="On a card over busy content the underline and text keep their contrast."
         backdrop
-        specimenKey="tabs:default:9"
+        specimenKey="tabs:default:10"
       >
         <div className="glass-control w-130 max-w-full rounded-surface px-3">
           <LocalTabs items={SHORT} initial="software" />
@@ -302,7 +328,7 @@ export default function TabsSection() {
 
       <ContainerLab
         description="Row, header, tile, pane and tall-narrow (local mode, so each box can hold its own active tab). The strip shows what fits plus More; in the narrowest boxes only the active tab and More remain."
-        specimenKey="tabs:default:10"
+        specimenKey="tabs:default:11"
       >
         {() => <LocalTabs initial="activity" />}
       </ContainerLab>

@@ -66,7 +66,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | giveWay | `number \| undefined` | See type | no | — | Moves into the More popup when the box is too narrow, lowest rank first. Leave it unset for an item that stays in the bar and truncates instead. |
 | onClick | `MouseEventHandler<HTMLElement> \| undefined` | See type | no | — | Makes the item a button. |
 | ref | `Ref<HTMLElement> \| undefined` | See type | no | — | The element, for a menu or popover that this item opens. |
-| tone | `WindowStatusTone \| undefined` | "danger", "warning", "success", "neutral", "info" | no | — | Draws a status dot before the label. |
+| tone | `WindowStatusTone \| undefined` | "neutral", "success", "warning", "danger", "info" | no | — | Draws a status dot before the label. |
 
 Inherited properties:
 

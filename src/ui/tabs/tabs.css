@@ -111,6 +111,45 @@
     --_bg: var(--accent-soft);
     --_fg: var(--accent-text);
   }
+
+  /* Filled accent pill variant (for highlighted primary navigation such as TopBar nav). */
+  .fa-tabs-bar[data-variant="pill"] .fa-tabs-indicator {
+    display: none;
+  }
+  .fa-tabs-bar[data-variant="pill"] .fa-tab::before {
+    border-radius: var(--radius-full);
+  }
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active],
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active]:hover {
+    color: var(--accent-fg);
+  }
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active] > .fa-icon,
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active]:hover > .fa-icon {
+    color: var(--accent-fg);
+  }
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active]::before {
+    background-color: var(--accent);
+    background-image:
+      var(--sheen-solid),
+      linear-gradient(100deg, var(--accent), var(--accent-2));
+    box-shadow:
+      inset 0 var(--border-width) 0 0 var(--rim-light),
+      var(--shadow-accent);
+  }
+  .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active] .fa-count {
+    --_bg: color-mix(in oklch, var(--accent-fg) 22%, transparent);
+    --_fg: var(--accent-fg);
+  }
+  @media (forced-colors: active) {
+    .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active]::before {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+    .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active],
+    .fa-tabs-bar[data-variant="pill"] .fa-tab[data-active] > .fa-icon {
+      color: HighlightText;
+    }
+  }
   .fa-tab[data-disabled] {
     cursor: not-allowed;
     opacity: var(--disabled-opacity);

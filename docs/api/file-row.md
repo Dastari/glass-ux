@@ -15,7 +15,7 @@ One file in a FileList: name, size and state, a progress bar of fixed height, re
 | onRemove | `(() => void) \| undefined` | See type | no | — | Called when the row's remove button is pressed. Without it the row has no remove button. |
 | progress | `number \| null \| undefined` | See type | no | — | 0–100 while uploading; null for unknown. |
 | size | `number` | See type | yes | — | Bytes. |
-| status | `FileStatus \| undefined` | "error", "done", "queued", "uploading" | no | "done" | Current operation or connection status. |
+| status | `FileStatus \| undefined` | "done", "error", "queued", "uploading" | no | "done" | Current operation or connection status. |
 
 Inherited properties:
 

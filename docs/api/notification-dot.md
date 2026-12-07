@@ -12,7 +12,7 @@ positioned.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | label | `string` | See type | yes | — | Accessible name, e.g. "3 unread notifications". |
-| tone | `"danger" \| "accent" \| undefined` | "danger", "accent" | no | "accent" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `"accent" \| "danger" \| undefined` | "accent", "danger" | no | "accent" | The semantic tone. Use danger and warning for consequences and states. |
 
 Inherited properties:
 

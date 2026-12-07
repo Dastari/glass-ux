@@ -117,6 +117,17 @@ export default function DetailTileSection() {
         </div>
       </Specimen>
 
+      <Specimen title="Value-first summary tiles" description="Use layout=&quot;value-first&quot; for compact KPI summary rows where the prominent figure leads and the caption sits underneath." wide>
+        <div className="w-full">
+          <DetailGrid min="sm">
+            <DetailTile layout="value-first" label="Furthest milestone" value="Playable" />
+            <DetailTile layout="value-first" label="Top-3 average" value="61.7%" numeric />
+            <DetailTile layout="value-first" label="Testers" value="946" numeric />
+            <DetailTile layout="value-first" label="Builds ranked" value="4" numeric />
+          </DetailGrid>
+        </div>
+      </Specimen>
+
       <Specimen title="Without icons" description="Tiles narrower than 13rem drop the icon box. A list of plain facts can omit icons everywhere.">
         <div className="w-110 max-w-full">
           <Facts facts={FACTS.slice(0, 6).map((fact) => ({ ...fact, icon: undefined }))} min="sm" />

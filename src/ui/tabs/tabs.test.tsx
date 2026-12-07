@@ -151,4 +151,13 @@ describe("the layout contract", () => {
     // One provider: the strip brought none of its own.
     expect(document.querySelectorAll(".fa-dnd-announcer")).toHaveLength(1)
   })
+
+  it("applies data-variant=pill on Tabs.List when variant is pill", () => {
+    const { container } = render(
+      <Tabs.Root defaultValue="a">
+        <Tabs.List items={ITEMS} variant="pill" aria-label="Pill sections" />
+      </Tabs.Root>,
+    )
+    expect(container.querySelector(".fa-tabs-bar")?.getAttribute("data-variant")).toBe("pill")
+  })
 })

@@ -13,3 +13,4 @@ The exact box of a one-line DetailTile (plus its detail line when `detail`).
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
 | detail | `boolean \| undefined` | false, true | no | false | Additional detail for this value or request. |
 | icon | `boolean \| undefined` | false, true | no | true | An icon element without an explicit size; the component sizes it through its tokens. |
+| layout | `DetailTileLayout \| undefined` | "label-first", "value-first" | no | "label-first" | Matches `DetailTile`'s `layout` prop. Default: `"label-first"`. |

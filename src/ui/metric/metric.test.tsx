@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { Metric, MetricSkeleton } from "./metric.js"
+import { HeroMetric, HeroMetricSkeleton, Metric, MetricSkeleton } from "./metric.js"
 
 afterEach(cleanup)
 
@@ -40,5 +40,33 @@ describe("Metric as a link (#29)", () => {
     const link = getByRole("link", { name: /^Overdue: 3\sitems$/ })
     expect(link).toHaveAttribute("data-router")
     expect(link.querySelector(".fa-metric-value")?.textContent).toMatch(/^3\sitems$/)
+  })
+})
+
+describe("HeroMetric", () => {
+  it("renders eyebrow, formatted figure with superscript percent unit, subtitle and stats", () => {
+    const { container, getByText } = render(
+      <HeroMetric
+        eyebrow="Overall progress"
+        value={64.9}
+        unit="%"
+        subtitle="Leader: foxhound"
+        stats={<div data-testid="stats">4 tiles</div>}
+      />,
+    )
+    expect(getByText("Overall progress")).toBeTruthy()
+    expect(container.querySelector(".fa-hero-metric-value")?.textContent).toBe("64.9")
+    const unit = container.querySelector(".fa-hero-metric-unit")
+    expect(unit?.textContent).toBe("%")
+    expect(unit?.hasAttribute("data-sup")).toBe(true)
+    expect(getByText("Leader: foxhound")).toBeTruthy()
+    expect(container.querySelector("[data-has-stats]")).toBeTruthy()
+  })
+
+  it("renders em-dash for null value and skeleton placeholder", () => {
+    const { container } = render(<HeroMetric value={null} />)
+    expect(container.querySelector(".fa-hero-metric-value")?.textContent).toBe("—")
+    const skel = render(<HeroMetricSkeleton stats />)
+    expect(skel.container.querySelector("[data-skeleton]")).toBeTruthy()
   })
 })

@@ -1,6 +1,6 @@
 import { ContainerLab, Example, Matrix, Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
 import { IconBell, IconShield } from "../../icons/generated/icons.js"
-import { Badge, CountBadge, NotificationDot, STATUS, StatusBadge, StatusDot, type BadgeTone, type StatusKind } from "../../ui/badge/index.js"
+import { Badge, CountBadge, FreshnessChip, NotificationDot, STATUS, StatusBadge, StatusDot, type BadgeTone, type StatusKind } from "../../ui/badge/index.js"
 import { Button } from "../../ui/button/index.js"
 
 const TONES: BadgeTone[] = ["neutral", "accent", "success", "warning", "danger", "info"]
@@ -90,6 +90,14 @@ export default function BadgeSection() {
             <StatusBadge key={status} status={status} />
           ))}
           <CountBadge value={12} />
+        </div>
+      </Specimen>
+
+      <Specimen title="Freshness chip" description="Compact header indicator pairing a status dot with a live ticking relative timestamp and absolute tooltip.">
+        <div className="flex flex-wrap items-center gap-4">
+          <FreshnessChip at={Date.now() - 2 * 3_600_000} />
+          <FreshnessChip at={Date.now() - 45_000} status="live" size="md" label="Synced" />
+          <FreshnessChip at={Date.now() - 18 * 3_600_000} status="warning" label="Last checked" />
         </div>
       </Specimen>
 

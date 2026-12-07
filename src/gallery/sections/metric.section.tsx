@@ -1,6 +1,7 @@
 import { ContainerLab, Example, Rules, SectionPage, Specimen, SwapSlot, tierBoxClass, TierRow, TokenTable } from "../kit.js"
-import { DetailGrid } from "../../ui/detail-tile/index.js"
-import { Metric, MetricSkeleton, type MetricProps } from "../../ui/metric/index.js"
+import { DetailGrid, DetailTile } from "../../ui/detail-tile/index.js"
+import { HeroMetric, HeroMetricSkeleton, Metric, MetricSkeleton, type MetricProps } from "../../ui/metric/index.js"
+import { Badge } from "../../ui/badge/index.js"
 import { Sparkline } from "../../ui/sparkline/index.js"
 import { clockTimes, series } from "./nav.fixtures.js"
 
@@ -126,6 +127,31 @@ export default function MetricSection() {
         </div>
       </Specimen>
 
+      <Specimen title="Hero KPI readout" description="HeroMetric is intrinsic-height for summary headers: overline eyebrow, display figure with superscript percent unit, inline subtitle metadata and an optional companion stats grid." wide>
+        <div className="w-full">
+          <HeroMetric
+            eyebrow="Overall progress · Community-tested"
+            value={64.9}
+            unit="%"
+            subtitle={
+              <>
+                <span>Leader: <strong>foxhound</strong> by harbour-lab.</span>
+                <Badge size="sm">RT off</Badge>
+                <span>Has reached “Playable”.</span>
+              </>
+            }
+            stats={
+              <DetailGrid min="sm">
+                <DetailTile layout="value-first" label="Furthest milestone" value="Playable" />
+                <DetailTile layout="value-first" label="Top-3 average" value="61.7%" numeric />
+                <DetailTile layout="value-first" label="Testers" value="946" numeric />
+                <DetailTile layout="value-first" label="Builds ranked" value="4" numeric />
+              </DetailGrid>
+            }
+          />
+        </div>
+      </Specimen>
+
       <Specimen title="Sparkline" description="Usable alone: 2px line in the data colour, a wash under it and a ringed dot on the latest sample. Status tones only when the series is in that state. thresholds draw hairlines at values: a status tone for a limit, dashed for a soft reference.">
         {(["data", "success", "warning", "danger", "neutral"] as const).map((tone, index) => (
           <Example key={tone} label={tone}>
@@ -146,6 +172,20 @@ export default function MetricSection() {
           <SwapSlot id="metric-compact" className={tierBoxClass("compact")} skeleton={<MetricSkeleton />} loaded={<Metric {...cpu} />} />
           <SwapSlot id="metric-full" className={tierBoxClass("full")} skeleton={<MetricSkeleton range axis />} loaded={<Metric {...cpu} />} />
           <SwapSlot id="metric-micro" className={tierBoxClass("micro")} skeleton={<MetricSkeleton />} loaded={<Metric {...cpu} />} />
+        </div>
+        <div className="mt-4 w-full">
+          <SwapSlot
+            id="hero-metric"
+            skeleton={<HeroMetricSkeleton stats />}
+            loaded={
+              <HeroMetric
+                eyebrow="Overall progress"
+                value={64.9}
+                unit="%"
+                subtitle="Leader: foxhound"
+              />
+            }
+          />
         </div>
       </Specimen>
 

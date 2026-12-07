@@ -356,8 +356,13 @@ function TabsRoot({ value, defaultValue, onValueChange, className, children, ...
   )
 }
 
+/** Active indicator treatment for a tab strip: gliding bottom underline or filled accent pill. */
+export type TabStripVariant = "underline" | "pill"
+
 export interface TabsListProps {
   items: TabItem[]
+  /** Active tab treatment: `"underline"` (default) or `"pill"` (filled accent pill for primary navigation). */
+  variant?: TabStripVariant
   /** Names the tab list for assistive tech, e.g. "NST-C106 sections". */
   "aria-label"?: string
   className?: string
@@ -398,7 +403,7 @@ export interface TabsListProps {
 }
 
 /** A tab strip inside a Base UI Tabs root, told its value and how to select. */
-export interface TabStripProps<T extends TabItem> extends StripFaces<T>, Pick<TabsListProps, "onClose" | "onKeep" | "onTabMove" | "dragType" | "zoneId" | "panelId" | "ref"> {
+export interface TabStripProps<T extends TabItem> extends StripFaces<T>, Pick<TabsListProps, "variant" | "onClose" | "onKeep" | "onTabMove" | "dragType" | "zoneId" | "panelId" | "ref"> {
   items: T[]
   value: string
   select: (value: string) => void
@@ -456,7 +461,7 @@ interface StripBodyProps<T extends TabItem> extends TabStripProps<T> {
   tabMenu?: (props: TabMenuProps) => ReactNode
 }
 
-function StripBody<T extends TabItem>({ items, value, select, className, content = defaultContent, menuContent = defaultMenuContent, onClose, onKeep, onTabMove, panelId, ref, stripId, extended, dropHandler, handOver, wrapTab, zoneRef, tabMenu, ...rest }: StripBodyProps<T>) {
+function StripBody<T extends TabItem>({ items, value, select, variant, className, content = defaultContent, menuContent = defaultMenuContent, onClose, onKeep, onTabMove, panelId, ref, stripId, extended, dropHandler, handOver, wrapTab, zoneRef, tabMenu, ...rest }: StripBodyProps<T>) {
   const messages = useMessages(tabsMessages)
   const locale = useLocale()
 
@@ -639,6 +644,7 @@ function StripBody<T extends TabItem>({ items, value, select, className, content
     <div
       ref={attachBar}
       className={cx("fa-tabs-bar", className)}
+      data-variant={variant === "pill" ? "pill" : undefined}
     >
       <BaseTabs.List className="fa-tabs-list" aria-label={rest["aria-label"]} data-solo={solo ? "" : undefined}>
         {items.map((item, index) => (visible.has(index) ? <Fragment key={item.value}>{wrapTab(item, (ref_) => tabElement(item, ref_))}</Fragment> : null))}
@@ -733,6 +739,8 @@ export interface TabNavProps<T extends TabItem> {
   value: string | null
   /** Renders a tab or More-menu row as a link, spreading the props given. */
   renderLink: RenderTabLink<T>
+  /** Active tab treatment: `"underline"` (default) or `"pill"` (filled accent pill). */
+  variant?: TabStripVariant
   /** Accessible name when a visible label does not name the control. */
   "aria-label": string
   className?: string
@@ -755,6 +763,7 @@ export function TabNavStrip<T extends TabItem>({
   items,
   value,
   renderLink,
+  variant = "underline",
   className,
   content = defaultContent,
   menuContent = defaultMenuContent,
@@ -772,8 +781,8 @@ export function TabNavStrip<T extends TabItem>({
   const placed = useGlide(indicatorRef, "[data-active]", "x", [value, activeIndex, visible.size, solo])
 
   return (
-    <nav aria-label={rest["aria-label"]} className={cx("fa-tabs", className)} data-natural-width={natural}>
-      <div ref={barRef} className="fa-tabs-bar">
+    <nav aria-label={rest["aria-label"]} className={cx("fa-tabs", className)} data-variant={variant === "pill" ? "pill" : undefined} data-natural-width={natural}>
+      <div ref={barRef} className="fa-tabs-bar" data-variant={variant === "pill" ? "pill" : undefined}>
         <div ref={listRef} className="fa-tabs-list" data-solo={solo ? "" : undefined} data-roving-group="">
           {items.map((item, index) => {
             if (!visible.has(index)) return null

@@ -84,7 +84,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | media | `ReactNode` | See type | no | — | Replaces the icon tile with the caller's own: an entity's identity tile (its photo, state). |
 | subtitle | `ReactNode` | See type | no | — | Data only: the target's identifier or context (R2.2), never a restatement. |
 | title | `ReactNode` | See type | no | — | The heading. Required unless `identity` takes its place. |
-| tone | `DialogTone \| undefined` | "danger", "warning", "default", "success", "accent", "info" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `DialogTone \| undefined` | "accent", "success", "warning", "danger", "info", "default" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
 
 Inherited properties:
 

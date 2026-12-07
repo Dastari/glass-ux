@@ -13,7 +13,7 @@ A composable assistant card with header, body and footer slots. Its material fol
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | breakout | `boolean \| undefined` | false, true | no | false | A wide block (tables, charts, code, images): in a conversation it may break out wider than the text (R5.4). |
-| tone | `AiCardTone \| undefined` | "danger", "warning", "default", "success", "accent", "info" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `AiCardTone \| undefined` | "accent", "success", "warning", "danger", "info", "default" | no | "default" | The semantic tone. Use danger and warning for consequences and states. |
 | well | `boolean \| undefined` | false, true | no | false | A recessed well inside panels (code, logs, JSON) instead of a raised card. On the canvas every card is a glass layer. |
 
 Inherited properties:

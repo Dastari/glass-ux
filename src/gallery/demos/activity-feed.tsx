@@ -346,9 +346,49 @@ export default function ActivityFeedSection() {
         <NewEvents />
       </Specimen>
       <Specimen
+        title="Horizontal change strip"
+        description="A low-height scrollable row of compact event cards beside a pinned heading for dashboard changelogs and live updates."
+        wide
+        specimenKey="activity-feed:default:6"
+      >
+        <div className="w-full">
+          <ActivityFeed
+            aria-label="What changed"
+            variant="strip"
+            heading="What changed"
+            items={[
+              {
+                id: "s1",
+                content: "Scout spotted gitlab.example/harbour-runtime (build 44).",
+                at: now - 2 * 3600000,
+                tone: "accent",
+              },
+              {
+                id: "s2",
+                content: "Scout spotted gitlab.example/open-kestrel (build 39).",
+                at: now - 5 * 3600000,
+                tone: "accent",
+              },
+              {
+                id: "s3",
+                content: "Nightly benchmark promoted foxhound to Playable tier.",
+                at: now - 14 * 3600000,
+                tone: "success",
+              },
+              {
+                id: "s4",
+                content: "Memory telemetry added to all 1440p community runs.",
+                at: now - 26 * 3600000,
+                tone: "info",
+              },
+            ]}
+          />
+        </div>
+      </Specimen>
+      <Specimen
         title="Empty feed"
         description="The named list keeps its place when there are no events."
-        specimenKey="activity-feed:default:6"
+        specimenKey="activity-feed:default:7"
       >
         <ActivityFeed aria-label="Document activity" items={[]} empty="No document activity" />
       </Specimen>

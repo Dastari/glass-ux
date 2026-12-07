@@ -1,0 +1,19 @@
+import { SectionPage, Specimen } from "glass-ux/gallery/kit";
+import { FreshnessChip } from "glass-ux/badge";
+
+export default function BadgeSection() {
+  return (
+    <SectionPage>
+      <Specimen
+        title="Freshness chip"
+        description="Compact header indicator pairing a status dot with a live ticking relative timestamp and absolute tooltip."
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <FreshnessChip at={Date.now() - 2 * 3600000} />
+          <FreshnessChip at={Date.now() - 45000} status="live" size="md" label="Synced" />
+          <FreshnessChip at={Date.now() - 18 * 3600000} status="warning" label="Last checked" />
+        </div>
+      </Specimen>
+    </SectionPage>
+  );
+}

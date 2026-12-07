@@ -14,7 +14,7 @@ A number or short status overlay beside a navigation item or on a corner (avatar
 | label | `string \| undefined` | See type | no | — | Short non-numeric text (such as `"14m"` for a countdown). Takes precedence over `value` when set. |
 | max | `number \| undefined` | See type | no | 999 | Above this, show "max+". |
 | overlay | `boolean \| undefined` | false, true | no | false | It sits on another element's corner (an avatar, a rail or dock icon, an entity tile): a solid fill and a ring in the colour beneath, never the soft tint. Position it from the outside. |
-| tone | `"danger" \| "warning" \| "success" \| "accent" \| "neutral" \| undefined` | "danger", "warning", "success", "accent", "neutral" | no | "neutral" | The semantic tone. Use danger and warning for consequences and states. |
+| tone | `"neutral" \| "accent" \| "success" \| "warning" \| "danger" \| undefined` | "neutral", "accent", "success", "warning", "danger" | no | "neutral" | The semantic tone. Use danger and warning for consequences and states. |
 | value | `number \| undefined` | See type | no | — | Numeric count. Omit when passing a short non-numeric `label` (such as `"14m"`) or `icon` alone. |
 
 Inherited properties:

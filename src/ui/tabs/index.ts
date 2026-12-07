@@ -12,6 +12,7 @@ export {
   type TabListHandle,
   type TabMove,
   type TabNavProps,
+  type TabStripVariant,
   type TabsListProps,
   type TabsRootProps,
   type TabsSkeletonProps,

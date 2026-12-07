@@ -17,7 +17,7 @@ horizontal Field for a label, description and message line.
 | invalid | `boolean \| undefined` | false, true | no | — | Invalid outside a Field. |
 | label | `ReactNode` | See type | no | — | Label beside the box. Omit when a Field (or an aria-label) names it. |
 | size | `ChoiceSize \| undefined` | "sm", "md", "lg" | no | — | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | The ticked colour. Status tones only when the choice is a status (R3.3). |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | The ticked colour. Status tones only when the choice is a status (R3.3). |
 
 Inherited properties:
 

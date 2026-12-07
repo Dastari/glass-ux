@@ -52,6 +52,22 @@ function Outlet() {
   return <div className="glass-inset mt-3 h-20 rounded-tile p-tile type-caption text-fg-muted">{label} · /endpoints/nst-c106/{search.tab ?? ""}</div>
 }
 
+function PillTabs() {
+  const [active, setActive] = useState("lab")
+  const items: TabItem[] = [
+    { value: "race", label: "Race" },
+    { value: "news", label: "News" },
+    { value: "watchlist", label: "Watchlist" },
+    { value: "scoring", label: "Scoring" },
+    { value: "lab", label: "Lab" },
+  ]
+  return (
+    <Tabs.Root value={active} onValueChange={setActive}>
+      <Tabs.List items={items} variant="pill" aria-label="Primary sections" />
+    </Tabs.Root>
+  )
+}
+
 function LocalTabs({ initial = "overview", items = ENDPOINT_TABS, label = "NST-C106" }: { initial?: string; items?: TabItem[]; label?: string }) {
   return (
     <Tabs.Root defaultValue={initial}>
@@ -230,6 +246,12 @@ export default function TabsSection() {
 
       <Specimen title="Tabs between strips" description="Under one DragDropProvider, strips with the same dragType exchange tabs, and a DropZone can take one. The first strip overflows: Contacts stays visible, and a drop past its last tab lands at the very end.">
         <SharedStrips />
+      </Specimen>
+
+      <Specimen title="Pill active tabs" description="Use variant=&quot;pill&quot; on Tabs.List or TabNav when primary navigation calls for a filled accent pill instead of a bottom underline.">
+        <div className="w-full">
+          <PillTabs />
+        </div>
       </Specimen>
 
       <Specimen title="States" description="Counts use tabular figures. A disabled tab stays in place and is skipped by the arrow keys.">

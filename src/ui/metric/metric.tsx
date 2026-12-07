@@ -245,3 +245,122 @@ export function MetricSkeleton({ range = false, delta = true, stats = true, axis
     </div>
   )
 }
+
+// ── HeroMetric ──────────────────────────────────────────────────────────────
+
+export type HeroMetricAccent = "gradient" | "solid" | "none"
+
+export interface HeroMetricProps extends Omit<ComponentProps<"div">, "children"> {
+  /** Uppercase overline context above the hero figure ("Overall progress · Community-tested"). */
+  eyebrow?: ReactNode
+  /** Prominent display figure (`64.9`, `"Playable"`, or `null` while unknown). */
+  value: number | string | null
+  /** Optional unit rendered optically beside or superscripted next to the value (`"%"`, `"ms"`). */
+  unit?: string
+  /** Optional custom numeric formatter; defaults to up to one decimal in `locale`. */
+  format?: (value: number) => string
+  /** Colour treatment for the display figure: `"gradient"` (accent→accent-2), `"solid"`, or `"none"`. Default: `"gradient"`. */
+  accent?: HeroMetricAccent
+  /** Supporting line beneath the hero figure (inline links, badges or status text). */
+  subtitle?: ReactNode
+  /** Optional trailing stats cluster (such as a `DetailGrid` of `DetailTile`s) placed beside the figure on wide containers. */
+  stats?: ReactNode
+  /** BCP 47 locale for numeric formatting. */
+  locale?: string
+}
+
+/**
+ * Intrinsic-height hero KPI readout for dashboard summary headers: overline eyebrow, large
+ * tabular display numeral with optical unit styling, inline subtitle metadata, and an optional
+ * companion stats grid that sits beside the figure when wide and stacks underneath when narrow.
+ */
+export function HeroMetric({
+  eyebrow,
+  value,
+  unit,
+  format,
+  accent = "gradient",
+  subtitle,
+  stats,
+  locale: localeProp,
+  className,
+  ...rest
+}: HeroMetricProps) {
+  const inheritedLocale = useLocale()
+  const locale = localeProp ?? inheritedLocale
+  const formatted =
+    value === null
+      ? "—"
+      : typeof value === "number"
+        ? format
+          ? format(value)
+          : numberFormat(locale, ONE_DECIMAL).format(value)
+        : value
+  const isPercent = unit === "%"
+
+  return (
+    <div
+      {...rest}
+      className={cx("fa-hero-metric", className)}
+      data-accent={accent}
+      data-has-stats={stats ? "" : undefined}
+    >
+      <div className="fa-hero-metric-main">
+        {eyebrow ? <div className="fa-hero-metric-eyebrow">{eyebrow}</div> : null}
+        <div className="fa-hero-metric-figure">
+          <span className="fa-hero-metric-value" data-numeric="">
+            {formatted}
+          </span>
+          {unit ? (
+            <span
+              className="fa-hero-metric-unit"
+              data-sup={isPercent ? "" : undefined}
+            >
+              {unit}
+            </span>
+          ) : null}
+        </div>
+        {subtitle ? <div className="fa-hero-metric-subtitle">{subtitle}</div> : null}
+      </div>
+      {stats ? <div className="fa-hero-metric-stats">{stats}</div> : null}
+    </div>
+  )
+}
+
+export interface HeroMetricSkeletonProps {
+  /** Reserve space for the eyebrow line above the display figure. Default: `true`. */
+  eyebrow?: boolean
+  /** Reserve space for the subtitle line below the display figure. Default: `true`. */
+  subtitle?: boolean
+  /** Reserve space for the companion stats cluster beside/below the figure. Default: `false`. */
+  stats?: boolean
+  className?: string
+}
+
+/** Matching placeholder for `HeroMetric`. */
+export function HeroMetricSkeleton({
+  eyebrow = true,
+  subtitle = true,
+  stats = false,
+  className,
+}: HeroMetricSkeletonProps) {
+  return (
+    <div
+      className={cx("fa-hero-metric", className)}
+      data-skeleton=""
+      data-has-stats={stats ? "" : undefined}
+      aria-hidden="true"
+    >
+      <div className="fa-hero-metric-main">
+        {eyebrow ? <Skeleton.Text type="caption" width="55%" /> : null}
+        <Skeleton.Block className="fa-hero-metric-skel-val" radius="item" />
+        {subtitle ? <Skeleton.Text type="body" width="75%" /> : null}
+      </div>
+      {stats ? (
+        <div className="fa-hero-metric-stats">
+          <Skeleton.Block className="fa-hero-metric-skel-stats" radius="tile" />
+        </div>
+      ) : null}
+    </div>
+  )
+}

@@ -11,8 +11,8 @@ A cluster's contents: the status breakdown and its points, worst first.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | cluster | `MapCluster<T>` | See type | yes | — | Aggregate cluster represented by the marker. |
-| counts | `Readonly<Record<"danger" \| "warning" \| "healthy" \| "unknown", number>>` | See type | yes | — | Counts grouped by category or status. |
-| labels | `Readonly<Record<"danger" \| "warning" \| "healthy" \| "unknown", string>>` | See type | yes | — | Display and accessibility labels supplied by the application. |
+| counts | `Readonly<Record<"warning" \| "danger" \| "healthy" \| "unknown", number>>` | See type | yes | — | Counts grouped by category or status. |
+| labels | `Readonly<Record<"warning" \| "danger" \| "healthy" \| "unknown", string>>` | See type | yes | — | Display and accessibility labels supplied by the application. |
 | noun | `MapNoun` | See type | yes | — | Names for the points by plural category of the locale, used in counts and accessible labels. |
 | onOpen | `(point: MapPoint<T>) => void` | See type | yes | — | Called with the point the person chooses from the list (the first eight points); the map flies to it and opens its popup. |
 | onZoom | `() => void` | See type | yes | — | Called with no arguments when the person presses Zoom in; the map zooms until the cluster splits. |

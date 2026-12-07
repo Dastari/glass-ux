@@ -15,7 +15,7 @@ clears the rest and shows the mixed state when only some are ticked (pass `allVa
 | className | `string \| undefined` | See type | no | — | Classes applied to the outer element for layout. Use the component props and theme tokens for its appearance. |
 | legend | `ReactNode` | See type | no | — | Names the group (rendered as a fieldset legend in the field-label style). |
 | orientation | `"horizontal" \| "vertical" \| undefined` | "horizontal", "vertical" | no | "vertical" | Direction of layout and keyboard navigation. |
-| tone | `ChoiceTone \| undefined` | "danger", "warning", "success", "accent" | no | — | Tone for every checkbox in the group. |
+| tone | `ChoiceTone \| undefined` | "accent", "success", "warning", "danger" | no | — | Tone for every checkbox in the group. |
 
 Inherited properties:
 

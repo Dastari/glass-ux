@@ -1,0 +1,213 @@
+/*
+ * ActionTile — compact pressable metric / offer / CTA card with prominent figure, optional
+ * inline badge and a circular trailing arrow cue.
+ */
+@layer components {
+  .fa-action-tile {
+    --_press: 0.985;
+    --_fg: var(--fg);
+    --_muted: var(--fg-muted);
+    --_cue-bg: var(--fill-hover);
+    --_cue-fg: var(--fg);
+    --_badge-bg: var(--fill-press);
+    --_badge-fg: var(--fg);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-tile);
+    color: var(--_fg);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    outline-offset: var(--focus-ring-offset);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .fa-action-tile[data-tone="neutral"]:hover:not([data-disabled], [data-skeleton]) {
+    background-color: var(--glass-fill-control-hover);
+    border-color: var(--line-strong);
+  }
+
+  .fa-action-tile[data-tone="accent"] {
+    --_fg: var(--accent-fg);
+    --_muted: color-mix(in oklch, var(--accent-fg) 84%, transparent);
+    --_cue-bg: color-mix(in oklch, var(--accent-fg) 18%, transparent);
+    --_cue-fg: var(--accent-fg);
+    --_badge-bg: color-mix(in oklch, var(--canvas) 38%, transparent);
+    --_badge-fg: var(--accent-fg);
+    background-color: var(--accent);
+    background-image:
+      var(--sheen-solid),
+      linear-gradient(100deg, var(--accent), var(--accent-2));
+    border: var(--border-width) solid oklch(from var(--accent) calc(l - 0.07) c h);
+    box-shadow:
+      inset 0 var(--border-width) 0 0 var(--rim-light),
+      inset 0 calc(var(--border-width) * -1) 0 0 var(--rim-shade),
+      var(--shadow-accent);
+  }
+  .fa-action-tile[data-tone="accent"]:hover:not([data-disabled], [data-skeleton]) {
+    background-image:
+      var(--sheen-solid),
+      linear-gradient(100deg, var(--accent-hover), oklch(from var(--accent-2) calc(l - 0.035) c h));
+  }
+
+  .fa-action-tile[data-tone="success"] {
+    --_fg: var(--success-text);
+    --_muted: var(--fg-muted);
+    --_cue-bg: var(--success-soft);
+    --_cue-fg: var(--success-text);
+    background-color: var(--success-soft);
+    border: var(--border-width) solid color-mix(in oklch, var(--success) 32%, transparent);
+  }
+  .fa-action-tile[data-tone="warning"] {
+    --_fg: var(--warning-text);
+    --_muted: var(--fg-muted);
+    --_cue-bg: var(--warning-soft);
+    --_cue-fg: var(--warning-text);
+    background-color: var(--warning-soft);
+    border: var(--border-width) solid color-mix(in oklch, var(--warning) 32%, transparent);
+  }
+  .fa-action-tile[data-tone="danger"] {
+    --_fg: var(--danger-text);
+    --_muted: var(--fg-muted);
+    --_cue-bg: var(--danger-soft);
+    --_cue-fg: var(--danger-text);
+    background-color: var(--danger-soft);
+    border: var(--border-width) solid color-mix(in oklch, var(--danger) 32%, transparent);
+  }
+  .fa-action-tile[data-tone="info"] {
+    --_fg: var(--info-text);
+    --_muted: var(--fg-muted);
+    --_cue-bg: var(--info-soft);
+    --_cue-fg: var(--info-text);
+    background-color: var(--info-soft);
+    border: var(--border-width) solid color-mix(in oklch, var(--info) 32%, transparent);
+  }
+
+  .fa-action-tile[data-disabled] {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+  }
+
+  .fa-action-tile-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--_fg);
+  }
+  .fa-action-tile-icon > .fa-icon {
+    inline-size: var(--icon-lg);
+    block-size: var(--icon-lg);
+  }
+
+  .fa-action-tile-text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-half);
+    min-inline-size: 0;
+  }
+  .fa-action-tile-label {
+    color: var(--_muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fa-action-tile-value {
+    color: var(--_fg);
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--type-title-tracking);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fa-action-tile-detail {
+    color: var(--_muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fa-action-tile-end {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .fa-action-tile-badge {
+    display: inline-flex;
+    align-items: center;
+    padding-block: var(--space-half);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--_badge-bg);
+    color: var(--_badge-fg);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fa-action-tile-cue {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
+    border-radius: var(--radius-full);
+    background-color: var(--_cue-bg);
+    color: var(--_cue-fg);
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+  .fa-action-tile-cue > .fa-icon {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+  :dir(rtl) .fa-action-tile-cue > .fa-icon {
+    transform: scaleX(-1);
+  }
+  .fa-action-tile:hover:not([data-disabled], [data-skeleton]) .fa-action-tile-cue {
+    transform: translateX(var(--space-half));
+  }
+  :dir(rtl) .fa-action-tile:hover:not([data-disabled], [data-skeleton]) .fa-action-tile-cue {
+    transform: translateX(calc(var(--space-half) * -1));
+  }
+
+  .fa-action-tile-skel-badge {
+    inline-size: var(--space-12);
+    block-size: var(--control-h-xs);
+  }
+  .fa-action-tile-skel-cue {
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
+  }
+
+  @media (forced-colors: active) {
+    .fa-action-tile {
+      border-color: ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+    }
+    .fa-action-tile-cue {
+      border: var(--border-width) solid ButtonText;
+    }
+  }
+}

@@ -11,6 +11,7 @@ export const badgeMessages = defineMessages("badge", {
   maintenance: "Maintenance",
   connecting: "Connecting",
   live: "Live",
+  updated: "Updated",
 })
 
 declare module "../../lib/i18n/catalog.js" {

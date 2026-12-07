@@ -32,7 +32,7 @@ It fills its box (container-type: size), so the parent must give it a definite h
 | render | `ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | Render your router's link instead: `render={<Link to="/jobs" search={{ view: "open" }} />}`. |
 | sparklineFill | `boolean \| undefined` | false, true | no | false | In the micro tier, let the inline sparkline take the rest of the row instead of stopping at its usual width (8rem). The tiers are still the box's choice; the others ignore this. Pass the same value to `MetricSkeleton`. Default false. |
 | times | `readonly string[] \| undefined` | See type | no | — | A label per data point for the hover readout ("10:32"). |
-| tone | `SparklineTone \| undefined` | "data", "danger", "warning", "success", "accent", "neutral", "info" | no | "data" | The series' state, when it has one (warning when a threshold is crossed). |
+| tone | `SparklineTone \| undefined` | "data", "neutral", "accent", "success", "warning", "danger", "info" | no | "data" | The series' state, when it has one (warning when a threshold is crossed). |
 | unit | `string \| undefined` | See type | no | "" | Unit displayed with a numeric value. |
 | value | `number \| null` | See type | yes | — | The current value; null while unknown. |
 

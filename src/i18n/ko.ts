@@ -60,6 +60,13 @@ export default defineMessagePack("ko", {
     maintenance: "유지보수",
     connecting: "연결",
     live: "실시간",
+    updated: "업데이트됨",
+  },
+  milestoneTrack: {
+    progressLabel: "마일스톤 진행률",
+    reached: "달성",
+    upcoming: "예정",
+    markerAnnouncement: ({ label, value }) => `${label}: ${value}`,
   },
   dataTable: {
     sparkSummary: ({ label, current, low, high }) => `${label}: 현재 ${current}, 최저 ${low}, 최고 ${high}`,

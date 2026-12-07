@@ -1,0 +1,421 @@
+/*
+ * MilestoneTrack — proportional segmented progress bar with staggered milestone labels,
+ * optional phase ranges and tethered entity marker pins above the track.
+ *
+ * Adapts to its own container width: at >= 34rem milestone labels anchor under their exact
+ * positions in up to two staggered rows; below 34rem they reflow into a readable wrapped grid
+ * so labels never collide on narrow phones.
+ */
+@layer components {
+  .fa-milestone-track {
+    --_track-h: 1.125rem;
+    --_pin-size: 2rem;
+    --_stem-h: var(--space-8);
+    --_markers-extra: 3.25rem; /* vertical room for leader callout + stems */
+    --_scale-row-h: 2.75rem; /* height of one staggered milestone label row */
+    --_label-max: 10rem;
+    --_dot-size: 0.4375rem;
+    --_grid-min: 8.5rem;
+    --_callout-max: 9rem;
+    --_skel-col-min: 5rem;
+    --_fill-from: var(--accent);
+    --_fill-to: var(--accent-2);
+    --_fill: linear-gradient(90deg, var(--_fill-from), var(--_fill-to));
+    --_dot-color: var(--accent);
+    container: fa-milestone-track / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+  .fa-milestone-track[data-fill="solid"] {
+    --_fill: var(--_fill-from);
+  }
+  .fa-milestone-track[data-tone="success"] {
+    --_fill-from: var(--success);
+    --_fill-to: var(--success);
+    --_dot-color: var(--success);
+  }
+  .fa-milestone-track[data-tone="warning"] {
+    --_fill-from: var(--warning);
+    --_fill-to: var(--warning);
+    --_dot-color: var(--warning);
+  }
+  .fa-milestone-track[data-tone="danger"] {
+    --_fill-from: var(--danger);
+    --_fill-to: var(--danger);
+    --_dot-color: var(--danger);
+  }
+  .fa-milestone-track[data-tone="info"] {
+    --_fill-from: var(--info);
+    --_fill-to: var(--info);
+    --_dot-color: var(--info);
+  }
+
+  /* ── Tethered marker pins above the track ──────────────────────────────── */
+  .fa-milestone-markers {
+    position: relative;
+    block-size: calc(var(--_pin-size) + var(--_markers-extra));
+    margin-block-end: var(--space-1);
+    min-inline-size: 0;
+  }
+  .fa-milestone-stems {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: 100%;
+    block-size: var(--_stem-h);
+    overflow: visible;
+    pointer-events: none;
+  }
+  :dir(rtl) .fa-milestone-stems {
+    transform: scaleX(-1);
+  }
+  .fa-milestone-stem {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: var(--border-width-strong);
+    stroke-linecap: round;
+  }
+  .fa-milestone-anchor-dot {
+    fill: var(--line-strong);
+  }
+  .fa-milestone-stems g[data-highlighted] .fa-milestone-stem {
+    stroke: var(--_dot-color);
+    stroke-width: var(--focus-ring-width);
+  }
+  .fa-milestone-stems g[data-highlighted] .fa-milestone-anchor-dot {
+    fill: var(--_dot-color);
+  }
+
+  .fa-milestone-pins {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    inset-block-end: var(--_stem-h);
+    pointer-events: none;
+  }
+  .fa-milestone-pin {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--_pin-pct, 0%);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1-5);
+    pointer-events: auto;
+    z-index: 1;
+  }
+  :dir(rtl) .fa-milestone-pin {
+    transform: translateX(50%);
+  }
+  .fa-milestone-pin[data-highlighted] {
+    z-index: 2;
+  }
+
+  .fa-milestone-callout {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-block: var(--space-half);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--glass-fill-control);
+    border: var(--border-width) solid var(--line-strong);
+    box-shadow: var(--shadow-1);
+    color: var(--fg);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .fa-milestone-callout-sep {
+    color: var(--fg-subtle);
+  }
+  .fa-milestone-callout-val {
+    color: var(--fg-muted);
+  }
+
+  .fa-milestone-pin-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--_pin-size);
+    block-size: var(--_pin-size);
+    padding: 0;
+    border-radius: var(--radius-full);
+    border: var(--border-width-strong) solid var(--line-strong);
+    background-color: var(--canvas-solid);
+    color: var(--fg);
+    cursor: pointer;
+    text-decoration: none;
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--shadow-1);
+    transition:
+      transform var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+  .fa-milestone-pin-trigger[data-highlighted] {
+    border-color: var(--_dot-color);
+    box-shadow:
+      0 0 0 var(--focus-ring-width) color-mix(in oklch, var(--_dot-color) 25%, transparent),
+      var(--shadow-1);
+  }
+  .fa-milestone-pin-trigger:hover {
+    transform: translateY(-1px);
+    border-color: var(--_dot-color);
+  }
+  .fa-milestone-pin-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+  .fa-milestone-pin-circle > img,
+  .fa-milestone-pin-circle > .fa-avatar {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .fa-milestone-pin-initials {
+    font-size: var(--type-overline-size);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--type-overline-tracking);
+  }
+
+  .fa-milestone-tooltip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-1);
+  }
+  .fa-milestone-tooltip-detail {
+    flex: 1 0 100%;
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+  }
+
+  /* ── Segmented progress bar ────────────────────────────────────────────── */
+  .fa-milestone-bar {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--_track-h);
+    border-radius: var(--radius-full);
+    background-color: var(--fill-muted);
+    border: var(--border-width) solid var(--line);
+    overflow: hidden;
+  }
+  .fa-milestone-fill {
+    position: relative;
+    block-size: 100%;
+    border-radius: var(--radius-full);
+    background: var(--_fill);
+    transition: inline-size var(--duration-base) var(--ease-standard);
+  }
+  .fa-milestone-tick {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--_tick-pct, 0%);
+    inline-size: var(--border-width);
+    background-color: color-mix(in oklch, var(--canvas) 45%, transparent);
+    pointer-events: none;
+  }
+
+  /* ── Scale: staggered milestone labels & range captions ────────────────── */
+  .fa-milestone-scale {
+    position: relative;
+    margin-block-start: var(--space-2);
+    min-block-size: var(--_scale-row-h);
+  }
+  .fa-milestone-track[data-staggered] .fa-milestone-scale {
+    min-block-size: calc(var(--_scale-row-h) * 2);
+  }
+  .fa-milestone-range {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-start: var(--_range-start, 0%);
+    inline-size: var(--_range-size, 0%);
+    padding-inline: var(--space-2);
+    color: var(--fg-subtle);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .fa-milestone-labels {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fa-milestone-item {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--_ms-pct, 0%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-half);
+    max-inline-size: var(--_label-max);
+  }
+  .fa-milestone-item[data-row="1"] {
+    inset-block-start: var(--_scale-row-h);
+  }
+  .fa-milestone-item[data-align="end"] {
+    transform: translateX(-100%);
+    align-items: flex-end;
+    text-align: end;
+  }
+  :dir(rtl) .fa-milestone-item[data-align="end"] {
+    transform: translateX(100%);
+  }
+
+  .fa-milestone-item-value {
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .fa-milestone-item[data-reached] .fa-milestone-item-value {
+    color: var(--fg-muted);
+  }
+  .fa-milestone-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+  .fa-milestone-item[data-reached] .fa-milestone-item-label {
+    color: var(--fg);
+  }
+
+  .fa-milestone-item-dot {
+    inline-size: var(--_dot-size);
+    block-size: var(--_dot-size);
+    flex: none;
+    border-radius: var(--radius-full);
+    border: var(--border-width-strong) solid var(--line-strong);
+    background-color: transparent;
+  }
+  .fa-milestone-item[data-reached] .fa-milestone-item-dot {
+    border-color: var(--_dot-color);
+    background-color: var(--_dot-color);
+  }
+  .fa-milestone-item[data-tone="success"][data-reached] .fa-milestone-item-dot {
+    border-color: var(--success);
+    background-color: var(--success);
+  }
+  .fa-milestone-item[data-tone="warning"][data-reached] .fa-milestone-item-dot {
+    border-color: var(--warning);
+    background-color: var(--warning);
+  }
+  .fa-milestone-item[data-tone="danger"][data-reached] .fa-milestone-item-dot {
+    border-color: var(--danger);
+    background-color: var(--danger);
+  }
+  .fa-milestone-item[data-tone="info"][data-reached] .fa-milestone-item-dot {
+    border-color: var(--info);
+    background-color: var(--info);
+  }
+
+  /* ── Narrow container (phones): reflow labels cleanly without overlap ──── */
+  @container fa-milestone-track (inline-size < 34rem) {
+    .fa-milestone-scale,
+    .fa-milestone-track[data-staggered] .fa-milestone-scale {
+      min-block-size: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .fa-milestone-range {
+      position: static;
+      inline-size: auto;
+      padding-inline: 0;
+      text-align: start;
+      white-space: normal;
+      order: 2;
+    }
+    .fa-milestone-labels {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--_grid-min), 1fr));
+      gap: var(--space-2) var(--space-3);
+      order: 1;
+    }
+    .fa-milestone-item,
+    .fa-milestone-item[data-row="1"],
+    .fa-milestone-item[data-align="end"] {
+      position: static;
+      transform: none;
+      align-items: flex-start;
+      text-align: start;
+      max-inline-size: none;
+    }
+    .fa-milestone-callout {
+      max-inline-size: var(--_callout-max);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  /* ── Skeleton ──────────────────────────────────────────────────────────── */
+  .fa-milestone-skel-markers {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    margin-block-end: var(--space-3);
+  }
+  .fa-milestone-skel-pin {
+    inline-size: var(--_pin-size);
+    block-size: var(--_pin-size);
+  }
+  .fa-milestone-skel-bar {
+    inline-size: 100%;
+    block-size: var(--_track-h);
+  }
+  .fa-milestone-skel-labels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--_skel-col-min), 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+  .fa-milestone-skel-label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  @media (forced-colors: active) {
+    .fa-milestone-bar {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .fa-milestone-fill {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+    .fa-milestone-tick {
+      background: CanvasText;
+    }
+    .fa-milestone-item[data-reached] .fa-milestone-item-dot {
+      border-color: Highlight;
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+    .fa-milestone-stems g[data-highlighted] .fa-milestone-stem {
+      stroke: Highlight;
+    }
+  }
+}

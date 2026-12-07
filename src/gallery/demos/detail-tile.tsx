@@ -150,9 +150,25 @@ export default function DetailTileSection() {
       </Specimen>
 
       <Specimen
+        title="Value-first summary tiles"
+        description='Use layout="value-first" for compact KPI summary rows where the prominent figure leads and the caption sits underneath.'
+        wide
+        specimenKey="detail-tile:default:3"
+      >
+        <div className="w-full">
+          <DetailGrid min="sm">
+            <DetailTile layout="value-first" label="Furthest milestone" value="Playable" />
+            <DetailTile layout="value-first" label="Top-3 average" value="61.7%" numeric />
+            <DetailTile layout="value-first" label="Testers" value="946" numeric />
+            <DetailTile layout="value-first" label="Builds ranked" value="4" numeric />
+          </DetailGrid>
+        </div>
+      </Specimen>
+
+      <Specimen
         title="Without icons"
         description="Tiles narrower than 13rem drop the icon box. A list of plain facts can omit icons everywhere."
-        specimenKey="detail-tile:default:3"
+        specimenKey="detail-tile:default:4"
       >
         <div className="w-110 max-w-full">
           <Facts facts={FACTS.slice(0, 6).map((fact) => ({ ...fact, icon: undefined }))} min="sm" />
@@ -163,7 +179,7 @@ export default function DetailTileSection() {
         title="Over imagery"
         description="Tiles are a fill material, so they sit inside any pane without stacking blur."
         backdrop
-        specimenKey="detail-tile:default:4"
+        specimenKey="detail-tile:default:5"
       >
         <div className="w-full">
           <Facts facts={FACTS.slice(0, 4)} />
@@ -172,7 +188,7 @@ export default function DetailTileSection() {
 
       <ContainerLab
         description="Columns reflow with the box; narrow tiles drop the icon; the pane and tall-narrow boxes scroll the grid inside themselves."
-        specimenKey="detail-tile:default:5"
+        specimenKey="detail-tile:default:6"
       >
         {() => (
           <ScrollArea aria-label="NST-C106 details">

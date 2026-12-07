@@ -60,6 +60,13 @@ export default defineMessagePack("he", {
     maintenance: "תחזוקה",
     connecting: "מתחבר",
     live: "בזמן אמת",
+    updated: "עודכן",
+  },
+  milestoneTrack: {
+    progressLabel: "התקדמות אבני דרך",
+    reached: "הושג",
+    upcoming: "קרוב",
+    markerAnnouncement: ({ label, value }) => `${label}: ${value}`,
   },
   dataTable: {
     sparkSummary: ({ label, current, low, high }) => `${label}: כעת ${current}, מינימום ${low}, מקסימום ${high}`,

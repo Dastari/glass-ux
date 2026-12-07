@@ -3,6 +3,16 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.19.29 → 0.20.0
+
+No code edits are needed. Review:
+
+- New `glass-ux/messaging` entry providing `MessengerLayout`, `ConversationList`,
+  `ConversationListSkeleton`, `MessageHeader`, `MessageList`, `MessageListSkeleton`,
+  `MessageBubble`, `MessageComposer`, `MessageDetails`, `TypingIndicator`, and burst clustering
+  helpers (`clusterMessages`, `isEmojiOnly`), with full 11-language i18n and a new `Messaging`
+  page template.
+
 ## 0.19.28 → 0.19.29
 
 No code edits are needed. Review:

@@ -1,6 +1,6 @@
 {
   "name": "glass-ux",
-  "version": "0.19.29",
+  "version": "0.20.0",
   "description": "A typed React design system for glass interfaces, data applications and assistant experiences.",
   "type": "module",
   "license": "MIT",
@@ -265,6 +265,10 @@
     "./milestone-track": {
       "types": "./dist/ui/milestone-track/index.d.ts",
       "import": "./dist/ui/milestone-track/index.js"
+    },
+    "./messaging": {
+      "types": "./dist/ui/messaging/index.d.ts",
+      "import": "./dist/ui/messaging/index.js"
     },
     "./percent-field": {
       "types": "./dist/ui/percent-field/index.d.ts",

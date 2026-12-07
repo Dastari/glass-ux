@@ -134,6 +134,7 @@ const families = {
   map: "geo-map",
   menu: "menu",
   menubar: "menubar",
+  messaging: "messenger-layout",
   meter: "meter",
   metric: "metric",
   "milestone-track": "milestone-track",

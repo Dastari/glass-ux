@@ -4,6 +4,40 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.20.0
+
+### Added
+
+- `glass-ux/messaging`: full instant messaging suite with logical RTL layout and 11-language i18n:
+  - `MessengerLayout`: adaptive 3-region container-queried shell (start conversation rail, centre
+    transcript & composer stage, end details inspector that switches to an end-edge `Sheet` below
+    `68rem` and collapses to single-pane mobile drill-down below `50rem`).
+  - `ConversationList` and `ConversationListSkeleton`: search, filter pills, iMessage-style pinned
+    avatar strip or pinned section, `Avatar`/`AvatarGroup` with corner channel badges, draft /
+    typing / failed previews, unread `CountBadge`, hover/focus overflow `Menu`, right-click
+    `ContextMenu`, and arrow-key navigation.
+  - `MessageHeader`: floating glass thread header with responsive back button, participant
+    identity, channel badge, in-thread search toggle, and details inspector toggle.
+  - `MessageList`, `MessageListSkeleton`, and `clusterMessages`: automatic 5-minute sender-burst
+    clustering, floating glass date pills (`Today`, `Yesterday`, localized dates), `"New messages"`
+    unread divider, system events, single-line outgoing operator attribution above bursts for
+    shared/team inboxes, smart bottom-pinning + jump-to-latest pill, scroll-anchored `onLoadEarlier`,
+    in-thread search with match stepping, lazy `Lightbox` image viewing, drag-and-drop overlay, and
+    `TypingIndicator`.
+  - `MessageBubble`: burst-aware asymmetric corner radii (`--radius-tile` / `--radius-tail`) plus
+    optional `tails` prop, clickable reply quotes, emoji-only unboxed display, image collage +
+    audio + file attachments, link previews, overlapping tapback reactions, anchored failed-send
+    `Retry`/`Discard` recovery, and unified hover toolbar / `ContextMenu` / touch bottom `Sheet`
+    action menus.
+  - `MessageComposer`: floating Liquid Glass capsule with auto-growing input (`resize: none`),
+    inline pre-send notice/warning banner, reply/edit context banners, staged image/file
+    attachments with paste & drag-drop, `+` attachment/action menu, `EmojiPopover` cursor
+    insertion, circular Send button with `disabledReason` tooltip, channel selector/indicator
+    footer, and optional SMS segment counter.
+  - `MessageDetails`: thread inspector with contact/group hero, quick actions, metadata rows,
+    participants roster, shared media grid, and shared files list.
+- `Messaging` page template (`src/gallery/templates/messaging.tsx`) and catalogue documentation.
+
 ## 0.19.29
 
 ### Fixed

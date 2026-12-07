@@ -1,0 +1,23 @@
+import { ConversationListSkeleton, MessageListSkeleton } from "glass-ux/messaging";
+import { Surface } from "glass-ux/surface";
+import { SectionPage, Specimen } from "glass-ux/gallery/kit";
+
+export default function MessagingSection() {
+  return (
+    <SectionPage>
+      <Specimen
+        title="Loading skeletons"
+        description="ConversationListSkeleton and MessageListSkeleton hold row and bubble geometry while threads load."
+      >
+        <div className="grid w-full gap-4 md:grid-cols-2">
+          <Surface padding="panel" radius="surface">
+            <ConversationListSkeleton rows={4} />
+          </Surface>
+          <Surface padding="panel" radius="surface">
+            <MessageListSkeleton />
+          </Surface>
+        </div>
+      </Specimen>
+    </SectionPage>
+  );
+}

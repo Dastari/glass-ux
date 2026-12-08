@@ -41,7 +41,13 @@ import {
   type SidebarInternal,
   type SidebarPartClassNames,
 } from "../ui/sidebar/context.js";
-import { DrawerPlacement, ShellSidebarContext, useOptionalShell } from "./app-shell.js";
+import {
+  DrawerPlacement,
+  DrawerSurfaceContext,
+  ShellSidebarContext,
+  useOptionalShell,
+  type DrawerSurface,
+} from "./app-shell.js";
 import { updateShellPrefs, useShellPrefs } from "./shell-state.js";
 
 /** The drawer's names for the inner parts of Sidebar's parts (its styling hooks). */
@@ -95,18 +101,28 @@ function Scope({ label = "", children }: { label?: string | undefined; children:
 export interface SectionDrawerProps extends ComponentProps<"nav"> {
   /** Accessible name: "Assistant navigation". */
   "aria-label": string;
+  /**
+   * How the docked desktop drawer sits on the shell. `"surface"` wraps it in an elevated
+   * glass/flat panel card; `"canvas"` places it directly on the canvas with a soft leading
+   * divider and no trailing border, shadow or card corners. Inherits `AppShell`'s
+   * `drawerSurface` when omitted. Ignored inside the mobile/tablet overlay sheet.
+   */
+  surface?: DrawerSurface;
 }
 
-function Root({ className, children, ...rest }: SectionDrawerProps) {
+function Root({ surface, className, children, ...rest }: SectionDrawerProps) {
   const placement = useContext(DrawerPlacement);
+  const inheritedSurface = useContext(DrawerSurfaceContext);
+  const resolvedSurface = surface ?? inheritedSurface;
   // In a sheet the Sheet is the surface (and is labelled by the shell): parts map onto it.
   if (placement === "sheet") return <Scope label={rest["aria-label"]}>{children}</Scope>;
   return (
     <Scope label={rest["aria-label"]}>
       <nav
         {...rest}
-        className={cx("glass-panel fa-shell-drawer", className)}
+        className={cx(resolvedSurface === "canvas" ? "fa-shell-drawer" : "glass-panel fa-shell-drawer", className)}
         data-placement={placement}
+        data-surface={resolvedSurface === "canvas" ? "canvas" : undefined}
         data-sidebar-surface=""
       >
         {children}

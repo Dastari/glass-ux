@@ -20,6 +20,7 @@ import { CountBadge } from "../../ui/badge/index.js";
 import { BrandMark } from "../../ui/brand/index.js";
 import { Button } from "../../ui/button/index.js";
 import { EmptyState } from "../../ui/empty-state/index.js";
+import { Segmented } from "../../ui/segmented/index.js";
 
 /* ── Live parts ──────────────────────────────────────────────────────────── */
 const RAIL_ITEMS: Array<{
@@ -76,6 +77,63 @@ function LabelledRailShell() {
       >
         <p className="p-5">Sample project workspace</p>
       </AppShell>
+    </div>
+  );
+}
+
+/** Canvas-placed desktop drawer: no surface card, soft leading divider only, no trailing border. */
+function CanvasDrawerShell() {
+  const scope = useContext(DemoScope);
+  const prefix = scope ? `${scope}: ` : "";
+  const [surface, setSurface] = useState<"canvas" | "surface">("canvas");
+  return (
+    <div className="flex flex-col gap-3">
+      <Segmented
+        size="sm"
+        aria-label={`${prefix}Drawer surface`}
+        value={surface}
+        onValueChange={setSurface}
+        options={[
+          { value: "canvas", label: "Canvas" },
+          { value: "surface", label: "Surface" },
+        ]}
+      />
+      <div className="gallery-shell-labelled" data-testid="canvas-drawer-shell">
+        <AppShell
+          contentAs="div"
+          className="h-full!"
+          drawerSurface={surface}
+          brand={<ShellBrand label="Meridian" href="#examples" mark={<IconOrganisation />} />}
+          rail={
+            <Rail.Root aria-label={`${prefix}Canvas drawer sample navigation`}>
+              <Rail.Item icon={<IconFolder />} label="Projects" active />
+              <Rail.Item icon={<IconCalendar />} label="Calendar" />
+              <Rail.Item icon={<IconInbox />} label="Inbox" />
+              <Rail.Spacer />
+              <Rail.Item icon={<IconSettings />} label="Settings" />
+            </Rail.Root>
+          }
+          drawer={
+            <SectionDrawer.Root aria-label={`${prefix}Canvas drawer sample sections`}>
+              <SectionDrawer.Header title="Projects" />
+              <SectionDrawer.Body>
+                <SectionDrawer.List>
+                  <SectionDrawer.Item
+                    icon={<IconFolder />}
+                    label="All projects"
+                    count={12}
+                    active
+                  />
+                  <SectionDrawer.Item icon={<IconArchive />} label="Archived" count={4} />
+                </SectionDrawer.List>
+              </SectionDrawer.Body>
+            </SectionDrawer.Root>
+          }
+          topBar={<span>Projects / All projects</span>}
+        >
+          <p className="p-5">Primary workspace on the canvas</p>
+        </AppShell>
+      </div>
     </div>
   );
 }
@@ -178,6 +236,16 @@ export default function AppShellSection() {
         specimenKey="app-shell:default:7"
       >
         <LabelledRailShell />
+      </Specimen>
+
+      <Specimen
+        title="Canvas-placed desktop drawer"
+        description="drawerSurface='canvas' on AppShell (or surface='canvas' on SectionDrawer.Root) places the docked desktop drawer directly on the ambient canvas with a soft leading divider against the rail and no trailing border, shadow or card corners. Below desktop width, the overlay sheet keeps its elevated surface."
+        wide
+        layout="stack"
+        specimenKey="app-shell:default:8"
+      >
+        <CanvasDrawerShell />
       </Specimen>
     </SectionPage>
   );

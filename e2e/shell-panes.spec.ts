@@ -151,3 +151,67 @@ for (const viewport of [
     await workTakesItsOwnClicks(work);
   });
 }
+
+test.describe("AppShell drawerSurface='canvas' (#68)", () => {
+  test("renders without surface box, with a soft leading divider only, in Glass and Flat and RTL", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/components/app-shell");
+
+    const frame = page.getByTestId("canvas-drawer-shell");
+    const drawer = frame.locator('.fa-shell-drawer[data-surface="canvas"]');
+    await expect(drawer).toBeVisible({ timeout: 30_000 });
+
+    const readStyle = () =>
+      drawer.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          bg: s.backgroundColor,
+          shadow: s.boxShadow,
+          radius: s.borderTopLeftRadius,
+          backdrop: s.backdropFilter,
+          borderLeft: parseFloat(s.borderLeftWidth),
+          borderRight: parseFloat(s.borderRightWidth),
+          borderTop: parseFloat(s.borderTopWidth),
+          borderBottom: parseFloat(s.borderBottomWidth),
+          hasGlassPanel: el.classList.contains("glass-panel"),
+        };
+      });
+
+    // Glass light/default LTR
+    const glassLtr = await readStyle();
+    expect(glassLtr.hasGlassPanel).toBe(false);
+    expect(glassLtr.bg).toBe("rgba(0, 0, 0, 0)");
+    expect(glassLtr.shadow).toBe("none");
+    expect(glassLtr.radius).toBe("0px");
+    expect(glassLtr.backdrop).toBe("none");
+    expect(glassLtr.borderLeft).toBeGreaterThan(0);
+    expect(glassLtr.borderRight).toBe(0);
+    expect(glassLtr.borderTop).toBe(0);
+    expect(glassLtr.borderBottom).toBe(0);
+
+    // Flat dark mode: still transparent with leading divider only
+    await page.evaluate(() => {
+      document.documentElement.dataset.style = "flat";
+      document.documentElement.dataset.mode = "dark";
+    });
+    const flatDark = await readStyle();
+    expect(flatDark.bg).toBe("rgba(0, 0, 0, 0)");
+    expect(flatDark.shadow).toBe("none");
+    expect(flatDark.borderLeft).toBeGreaterThan(0);
+    expect(flatDark.borderRight).toBe(0);
+
+    // RTL: leading divider moves to the physical right edge, trailing (left) stays 0
+    await page.goto("/components/app-shell?dir=rtl&lang=ar");
+    const rtlDrawer = page.getByTestId("canvas-drawer-shell").locator('.fa-shell-drawer[data-surface="canvas"]');
+    await expect(rtlDrawer).toBeVisible({ timeout: 30_000 });
+    const rtl = await rtlDrawer.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        borderLeft: parseFloat(s.borderLeftWidth),
+        borderRight: parseFloat(s.borderRightWidth),
+      };
+    });
+    expect(rtl.borderRight).toBeGreaterThan(0);
+    expect(rtl.borderLeft).toBe(0);
+  });
+});

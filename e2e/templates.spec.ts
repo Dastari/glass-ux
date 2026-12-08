@@ -9,6 +9,7 @@ const PRIMARY: Record<string, string> = {
   settings: ".fa-panel",
   records: ".fa-panel",
   inbox: ".fa-panel",
+  messaging: ".fa-panel",
   files: ".fa-panel",
 };
 
@@ -119,7 +120,7 @@ for (const id of ids) {
         return { panel, tile, panels: measured(".fa-panel", ".fa-panel-body"), cards: measured(".glass-card.fa-surface", ":scope") };
       });
       for (const panel of geometry.panels) expect(panel.radius).toBe(geometry.panel.radius);
-      if (id !== "files") for (const panel of geometry.panels) expect(panel.padding).toBe(geometry.panel.padding);
+      if (id !== "files" && id !== "messaging") for (const panel of geometry.panels) expect(panel.padding).toBe(geometry.panel.padding);
       for (const card of geometry.cards) expect(card).toEqual(geometry.tile);
     });
   }

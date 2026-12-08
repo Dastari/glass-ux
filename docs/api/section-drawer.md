@@ -13,6 +13,7 @@ Compose a section navigation drawer with header, search, groups, items, body and
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | aria-label | `string` | See type | yes | — | Accessible name: "Assistant navigation". |
+| surface | `DrawerSurface \| undefined` | "canvas", "surface" | no | — | How the docked desktop drawer sits on the shell. `"surface"` wraps it in an elevated glass/flat panel card; `"canvas"` places it directly on the canvas with a soft leading divider and no trailing border, shadow or card corners. Inherits `AppShell`'s `drawerSurface` when omitted. Ignored inside the mobile/tablet overlay sheet. |
 
 Inherited properties:
 

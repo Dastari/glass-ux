@@ -106,7 +106,8 @@
 
   /* The top bar and the rail sit on the canvas: corner marks there are cut out of it. */
   .fa-shell-slot-top,
-  .fa-shell-slot-rail {
+  .fa-shell-slot-rail,
+  .fa-shell[data-drawer-surface="canvas"] .fa-shell-slot-drawer {
     --overlay-underlay: var(--canvas);
   }
 

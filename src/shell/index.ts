@@ -1,7 +1,7 @@
 import "./messages.js"
 export { useBleed, useBleedInsets, type Bleed, type BleedChromeOptions, type BleedChromeProps, type BleedEdge, type BleedInsets } from "./bleed.js"
 export { AppFrame, type AppFrameProps } from "./app-frame.js"
-export { AppShell, DrawerPlacement, useOptionalShell, useShell, type AppShellProps, type ShellContextValue } from "./app-shell.js"
+export { AppShell, DrawerPlacement, useOptionalShell, useShell, type AppShellProps, type DrawerSurface, type ShellContextValue } from "./app-shell.js"
 export { EntityHeader, EntityHeaderSkeleton, type EntityHeaderProps } from "./entity-header.js"
 export { Inspector, type InspectorProps } from "./inspector.js"
 export { Rail, ShellBrand, ShortcutKeys, type RailItemProps, type ShellBrandProps } from "./rail.js"
@@ -12,6 +12,7 @@ export {
   type SectionDrawerGroupProps,
   type SectionDrawerHeaderProps,
   type SectionDrawerItemProps,
+  type SectionDrawerProps,
 } from "./section-drawer.js"
 export {
   DEFAULT_SHELL_PREFS,

@@ -246,7 +246,7 @@ export default function AppShellSection() {
         description="AppFrame: a full-width top bar above a flush sidebar that collapses, resizes and remembers its width, with the workspace beside it. Docked here the sidebar draws only its inner edge. On phones the sidebar is a sheet from the top bar's trigger, the tab bar carries the sections and the workspace keeps clear of it."
         wide
         layout="bare"
-        specimenKey="app-shell:default:10"
+        specimenKey="app-shell:default:11"
       >
         <RotaFrame />
       </Specimen>
@@ -255,7 +255,7 @@ export default function AppShellSection() {
         title="Phone tab bar"
         description="The rail on phones: a floating glass pill above the safe area. Scrolling down condenses it; scrolling up restores it."
         backdrop
-        specimenKey="app-shell:default:11"
+        specimenKey="app-shell:default:12"
       >
         <Example label="Resting">
           <SpecimenTabBar condensed={false} />
@@ -268,7 +268,7 @@ export default function AppShellSection() {
       <Specimen
         title="Tab bar overflow"
         description="Five tabs at most, More included. Tabs beyond that, or too narrow to read, move into More's sheet, and the current destination stays in the bar. Drag the frame's corner to change the width."
-        specimenKey="app-shell:default:12"
+        specimenKey="app-shell:default:13"
       >
         <TabBarOverflowFrame />
       </Specimen>

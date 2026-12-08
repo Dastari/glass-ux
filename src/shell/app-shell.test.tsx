@@ -397,3 +397,72 @@ describe("primary view transition marker (#56)", () => {
     }
   });
 });
+
+describe("drawerSurface='canvas' on AppShell and SectionDrawer.Root", () => {
+  it("inherits canvas surface from AppShell, omits glass-panel and keeps collapse/focus behaviour", () => {
+    render(
+      <AppShell
+        drawerSurface="canvas"
+        brand={<span>Brand</span>}
+        rail={
+          <Rail.Root aria-label="Sections">
+            <Rail.Item icon={<span />} label="Projects" active />
+          </Rail.Root>
+        }
+        drawer={
+          <SectionDrawer.Root aria-label="Project navigation">
+            <SectionDrawer.Header title="Projects" />
+          </SectionDrawer.Root>
+        }
+        topBar={<span>Top</span>}
+      >
+        <p>Workspace</p>
+      </AppShell>,
+    );
+
+    const shell = document.querySelector(".fa-shell")!;
+    const drawer = screen.getByRole("navigation", { name: "Project navigation" });
+    expect(shell).toHaveAttribute("data-drawer-surface", "canvas");
+    expect(drawer).toHaveAttribute("data-surface", "canvas");
+    expect(drawer).not.toHaveClass("glass-panel");
+
+    // Collapse still works and returns focus to the active rail item.
+    const collapse = screen.getByRole("button", { name: "Collapse section navigation" });
+    act(() => collapse.focus());
+    act(() => fireEvent.click(collapse));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Projects" }));
+    expect(document.querySelector(".fa-shell-slot-drawer")).toHaveAttribute("inert");
+  });
+
+  it("allows per-drawer surface override and standalone SectionDrawer.Root surface='canvas'", () => {
+    const { rerender } = render(
+      <AppShell
+        drawerSurface="canvas"
+        brand={<span>Brand</span>}
+        rail={<Rail.Root aria-label="Sections" />}
+        drawer={
+          <SectionDrawer.Root surface="surface" aria-label="Framed drawer">
+            <SectionDrawer.Header title="Framed" />
+          </SectionDrawer.Root>
+        }
+        topBar={<span>Top</span>}
+      >
+        <p>Workspace</p>
+      </AppShell>,
+    );
+
+    const framed = screen.getByRole("navigation", { name: "Framed drawer" });
+    expect(framed).toHaveClass("glass-panel");
+    expect(framed).not.toHaveAttribute("data-surface");
+
+    rerender(
+      <SectionDrawer.Root surface="canvas" aria-label="Standalone canvas drawer">
+        <SectionDrawer.Header title="Standalone" />
+      </SectionDrawer.Root>,
+    );
+
+    const standalone = screen.getByRole("navigation", { name: "Standalone canvas drawer" });
+    expect(standalone).not.toHaveClass("glass-panel");
+    expect(standalone).toHaveAttribute("data-surface", "canvas");
+  });
+});

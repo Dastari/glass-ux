@@ -267,7 +267,7 @@ export default function AppShellSection() {
         description="The application context: organisation switcher, search, settings and the account with its notification badge. As the bar narrows, the organisation and account fold to avatars and search to a button."
         wide
         layout="stack"
-        specimenKey="app-shell:default:8"
+        specimenKey="app-shell:default:9"
       >
         {(["wide", "medium", "narrow"] as const).map((width) => (
           <Example
@@ -286,7 +286,7 @@ export default function AppShellSection() {
         description="nav puts a TabNav of three to six sections after the scope, with no separator. The tabs fill the bar's height, so the underline sits on its bottom edge. As the bar narrows the search folds to an icon first, then tabs move into More; the scope stays."
         wide
         layout="stack"
-        specimenKey="app-shell:default:9"
+        specimenKey="app-shell:default:10"
       >
         {(["wide", "medium", "narrow"] as const).map((width) => (
           <Example
@@ -309,7 +309,7 @@ export default function AppShellSection() {
         description="AppFrame: a full-width top bar above a flush sidebar that collapses, resizes and remembers its width, with the workspace beside it. Docked here the sidebar draws only its inner edge. On phones the sidebar is a sheet from the top bar's trigger, the tab bar carries the sections and the workspace keeps clear of it."
         wide
         layout="bare"
-        specimenKey="app-shell:default:10"
+        specimenKey="app-shell:default:11"
       >
         <RotaFrame />
       </Specimen>

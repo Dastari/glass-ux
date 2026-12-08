@@ -103,8 +103,14 @@ export interface ShellFocusTargets {
 
 export const ShellFocusContext = /* @__PURE__ */ createContext<ShellFocusTargets | null>(null)
 
+/** How the docked desktop drawer sits on the shell: inside an elevated surface card or directly on the canvas. */
+export type DrawerSurface = "surface" | "canvas"
+
 /** Where a SectionDrawer renders: docked in the shell, or in the slide-over sheet. */
 export const DrawerPlacement = /* @__PURE__ */ createContext<"pane" | "sheet">("pane")
+
+/** Internal: the shell's default surface treatment for a docked SectionDrawer. */
+export const DrawerSurfaceContext = /* @__PURE__ */ createContext<DrawerSurface>("surface")
 
 /** Internal: the section drawer's Sidebar state, which SectionDrawer's parts (Sidebar's) read. */
 export const ShellSidebarContext = /* @__PURE__ */ createContext<SidebarInternal | null>(null)
@@ -119,6 +125,16 @@ export interface AppShellProps {
   rail: ReactNode
   /** The current section's navigation (SectionDrawer). Optional per section. */
   drawer?: ReactNode
+  /**
+   * How the docked desktop drawer sits on the shell.
+   * `"surface"` (default): elevated glass/flat panel card.
+   * `"canvas"`: directly on the ambient canvas with no outer card border, shadow or corner
+   * radius, separated from the rail by a soft leading divider and with no trailing border.
+   * Below desktop width (`< 64rem`), the mobile/tablet overlay sheet always keeps its
+   * elevated surface.
+   * @defaultValue "surface"
+   */
+  drawerSurface?: DrawerSurface
   /** The top bar (TopBar). */
   topBar: ReactNode
   /** The workspace: normally <Workspace primary={<Outlet />} />. */
@@ -249,6 +265,7 @@ export function AppShell({
   brand,
   rail,
   drawer,
+  drawerSurface = "surface",
   topBar,
   children,
   contentAs: Content = "main",
@@ -373,6 +390,7 @@ export function AppShell({
           {...sidebarRegionProps(sidebar)}
           className={cx("fa-shell", className)}
           data-has-drawer={hasDrawer ? "" : undefined}
+          data-drawer-surface={drawerSurface === "canvas" ? "canvas" : undefined}
           data-has-inspector={inspectorAvailable ? "" : undefined}
           data-inspector-default={inspectorDefault === "closed" ? "closed" : undefined}
           data-has-tabbar={tabBar ? "" : undefined}
@@ -384,7 +402,9 @@ export function AppShell({
           {hasDrawer && desktop ? (
             <>
               <div ref={drawerSlotRef} className="fa-shell-slot-drawer" data-focus-region={region} inert={!drawerOpen}>
-                <DrawerPlacement.Provider value="pane">{drawer}</DrawerPlacement.Provider>
+                <DrawerPlacement.Provider value="pane">
+                  <DrawerSurfaceContext.Provider value={drawerSurface}>{drawer}</DrawerSurfaceContext.Provider>
+                </DrawerPlacement.Provider>
               </div>
               <DrawerHandle ref={handleRef} shellRef={shellRef} open={drawerOpen} onToggle={toggleDrawer} />
             </>

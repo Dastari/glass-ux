@@ -175,7 +175,7 @@ export default function AppShellSection() {
         description="AppFrame: a full-width top bar above a flush sidebar that collapses, resizes and remembers its width, with the workspace beside it. Docked here the sidebar draws only its inner edge. On phones the sidebar is a sheet from the top bar's trigger, the tab bar carries the sections and the workspace keeps clear of it."
         wide
         layout="bare"
-        specimenKey="app-shell:default:10"
+        specimenKey="app-shell:default:11"
       >
         <RotaFrame />
       </Specimen>

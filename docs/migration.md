@@ -3,6 +3,15 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.0 → 0.20.1
+
+No code edits are needed. Review:
+
+- `AppShell` accepts `drawerSurface?: "surface" | "canvas"` (default `"surface"`) and
+  `SectionDrawer.Root` accepts `surface?: "surface" | "canvas"` (inheriting from `AppShell` when
+  omitted) to render the docked desktop drawer directly on the canvas with a soft leading divider
+  and no trailing border (#68).
+
 ## 0.19.29 → 0.20.0
 
 No code edits are needed. Review:

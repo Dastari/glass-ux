@@ -4,6 +4,16 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.20.1
+
+### Added
+
+- `AppShell` `drawerSurface="canvas"` and `SectionDrawer.Root` `surface="canvas"` (`glass-ux/shell`):
+  opt-in canvas-placed desktop drawer variant with transparent background, no outer card border,
+  shadow, blur pass or corner radius, a soft logical leading divider (`border-inline-start`)
+  separating the drawer from the `Rail`, and no trailing border against the workspace; mobile and
+  tablet overlay sheets keep their elevated surface (#68).
+
 ## 0.20.0
 
 ### Added

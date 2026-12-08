@@ -32,6 +32,16 @@
   .fa-shell-drawer[data-placement="sheet"] {
     width: 100%;
   }
+  /* Canvas-placed desktop drawer: sits directly on the canvas with a soft leading divider
+     separating it from the rail, no trailing border, no outer card chrome and no blur pass. */
+  .fa-shell-drawer[data-surface="canvas"] {
+    --overlay-underlay: var(--canvas);
+    border: 0;
+    border-inline-start: var(--border-width) solid var(--line);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
 
   .fa-shell-drawer-header {
     display: flex;

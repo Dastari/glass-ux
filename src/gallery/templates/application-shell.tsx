@@ -10,6 +10,7 @@ const PLACES = [
   { id: "files", label: "Files", icon: <IconFolder /> },
 ];
 const SETTINGS = { id: "settings", label: "Settings", icon: <IconSettings /> };
+const EXTRA_LABELS: Record<string, string> = { messaging: "Messaging" };
 
 /**
  * The application frame around a screen: rail, top bar and phone tab bar. The breadcrumb names
@@ -28,6 +29,7 @@ export default function ApplicationShell({
   children: ReactNode;
 }) {
   const here = [...PLACES, SETTINGS].find((place) => place.id === current);
+  const currentLabel = here?.label ?? EXTRA_LABELS[current] ?? current;
   return (
     <AppShell
       brand={<ShellBrand label="Cedar Studio" render={link(PLACES[0]!.id)} />}
@@ -42,7 +44,7 @@ export default function ApplicationShell({
       }
       topBar={
         <TopBar
-          breadcrumb={<Breadcrumb aria-label="Location" items={[{ id: "home", label: "Cedar Studio", href: "#" }, { id: current, label: here?.label ?? "" }]} />}
+          breadcrumb={<Breadcrumb aria-label="Location" items={[{ id: "home", label: "Cedar Studio", href: "#" }, { id: current, label: currentLabel }]} />}
           account={<AccountButton name="Avery Quinn" email="avery.quinn@example.com" />}
         />
       }

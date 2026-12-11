@@ -1,0 +1,129 @@
+/*
+ * PivotGrid — a cross-tab: sticky column headings and row headings over a scrolling grid of
+ * cells, shaded by --_weight (accent) or filled by data-tone.
+ */
+@layer components {
+  .fa-pivot {
+    /* Opaque base for headings that stick over scrolled cells. */
+    --_sticky-base: var(--surface-2);
+    --_cell-px: var(--space-3);
+    --_hairline: color-mix(in oklab, var(--line) 70%, transparent);
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .fa-pivot-table {
+    min-inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .fa-pivot-table :is(th, td) {
+    padding-block: var(--space-2);
+    padding-inline: var(--_cell-px);
+    border-block-end: var(--border-width) solid var(--_hairline);
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* Column headings stick to the top, row headings to the start. */
+  .fa-pivot-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    border-block-end-color: var(--line);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+  }
+  .fa-pivot-table .fa-pivot-row,
+  .fa-pivot-table .fa-pivot-corner {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    text-align: start;
+  }
+  /* An opaque base only while cells pass beneath: at rest the headings sit on the panel. */
+  .fa-pivot[data-scrolled-top] thead th,
+  .fa-pivot[data-overflow-inline] :is(.fa-pivot-row, .fa-pivot-corner) {
+    background-color: var(--_sticky-base);
+  }
+  .fa-pivot-table .fa-pivot-corner {
+    z-index: 2;
+  }
+  .fa-pivot-row {
+    font-weight: var(--weight-medium);
+  }
+  .fa-pivot-row[data-total],
+  .fa-pivot-col[data-total] {
+    color: var(--fg-muted);
+  }
+  .fa-pivot-row-label,
+  .fa-pivot-row-detail {
+    display: block;
+  }
+  .fa-pivot-row-detail {
+    color: var(--fg-muted);
+    font-size: var(--type-caption-size);
+    font-weight: var(--type-caption-weight);
+  }
+  .fa-pivot-table tfoot :is(th, td) {
+    border-block-start: var(--border-width) solid var(--line);
+    border-block-end: 0;
+  }
+  .fa-pivot-cell {
+    position: relative;
+    min-inline-size: var(--space-16);
+    background-color: color-mix(in oklab, var(--accent) calc(var(--_weight, 0) * 28%), transparent);
+    outline: none;
+  }
+  .fa-pivot-cell[data-activatable] {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .fa-pivot-cell[data-activatable]:hover {
+      box-shadow: inset 0 0 0 var(--border-width) var(--line-strong);
+    }
+  }
+  .fa-pivot-cell:focus-visible {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--accent-ring);
+  }
+  .fa-pivot-cell[data-empty] {
+    color: var(--fg-subtle);
+  }
+  .fa-pivot-cell[data-tone] {
+    font-weight: var(--weight-medium);
+  }
+  .fa-pivot-cell[data-tone="accent"] {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .fa-pivot-cell[data-tone="info"] {
+    background-color: var(--info-soft);
+    color: var(--info-text);
+  }
+  .fa-pivot-cell[data-tone="success"] {
+    background-color: var(--success-soft);
+    color: var(--success-text);
+  }
+  .fa-pivot-cell[data-tone="warning"] {
+    background-color: var(--warning-soft);
+    color: var(--warning-text);
+  }
+  .fa-pivot-cell[data-tone="danger"] {
+    background-color: var(--danger-soft);
+    color: var(--danger-text);
+  }
+  .fa-pivot-total {
+    color: var(--fg-muted);
+    font-weight: var(--weight-medium);
+  }
+  @media (forced-colors: active) {
+    .fa-pivot-cell:focus-visible {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+  }
+}

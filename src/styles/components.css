@@ -102,12 +102,14 @@
 @import "../ui/pane-layout/pane-layout.css";
 @import "../ui/password-field/password-field.css";
 @import "../ui/phone-field/phone-field.css";
+@import "../ui/pivot-grid/pivot-grid.css";
 @import "../ui/popover/popover.css";
 @import "../ui/port-field/port-field.css";
 @import "../ui/progress/progress.css";
 @import "../ui/radio/radio.css";
 @import "../ui/rating/rating.css";
 @import "../ui/reaction-bar/reaction-bar.css";
+@import "../ui/record-pane/record-pane.css";
 @import "../ui/reference-input/reference-input.css";
 @import "../ui/relationship-canvas/relationship-canvas.css";
 @import "../ui/rich-text-reader/rich-text-reader.css";
@@ -144,6 +146,7 @@
 @import "../ui/truncated-text/truncated-text.css";
 @import "../ui/typeahead/typeahead.css";
 @import "../ui/vertical-tabs/vertical-tabs.css";
+@import "../ui/view-tabs/view-tabs.css";
 @import "../ui/virtual-list/virtual-list.css";
 @import "../ui/visually-hidden/visually-hidden.css";
 @import "../shell/app-frame.css";

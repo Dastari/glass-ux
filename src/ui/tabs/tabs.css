@@ -78,6 +78,10 @@
     color: var(--fg-subtle);
     transition: color var(--duration-fast) var(--ease-standard);
   }
+  /* A tab's status dot keeps its size when the label truncates. */
+  .fa-tab-status {
+    flex: none;
+  }
   .fa-tab-label {
     min-width: 0;
     overflow: hidden;

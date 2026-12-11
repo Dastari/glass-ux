@@ -35,6 +35,7 @@ import { observeElementSize } from "../../lib/use-element-size.js"
 import { CountBadge } from "../badge/index.js"
 import type { DropEvent } from "../drag-drop/index.js"
 import { Skeleton } from "../skeleton/index.js"
+import { ToneDot } from "../tone-dot/index.js"
 import { VisuallyHidden } from "../visually-hidden/index.js"
 import { NavMenuPopup } from "./nav-menu.js"
 import { fitItems, useChildWidths } from "./overflow.js"
@@ -50,6 +51,11 @@ export interface TabItem {
   icon?: ReactNode
   /** A count after the label ("Alerts 3"). */
   count?: number
+  /**
+   * A state that needs someone, drawn as a tone dot before the label and named after the count
+   * ("Overdue 3, needs attention"). The label is read, not shown, so keep it short.
+   */
+  status?: TabStatus
   disabled?: boolean
   /** The tab can be closed; needs `onClose` on the list. */
   closable?: boolean
@@ -59,6 +65,12 @@ export interface TabItem {
   preview?: boolean
   /** Menu rows for this tab's context menu (`Menu.Item`), above the rows the strip adds. */
   contextMenu?: ReactNode
+}
+
+/** A tab's `status`: the dot's tone and the words a screen reader hears for it. */
+export interface TabStatus {
+  tone: "danger" | "warning" | "accent" | "info" | "success"
+  label: string
 }
 
 /** The default `dragType`: strips with the same type exchange tabs. */
@@ -128,8 +140,10 @@ function TabContent({ item }: { item: TabItem }) {
   return (
     <>
       {item.icon}
+      {item.status ? <ToneDot tone={item.status.tone} className="fa-tab-status" /> : null}
       <span className="fa-tab-label">{item.label}</span>
       {item.count !== undefined ? <CountBadge value={item.count} /> : null}
+      {item.status ? <> <VisuallyHidden>{item.status.label}</VisuallyHidden></> : null}
     </>
   )
 }
@@ -139,9 +153,11 @@ function MenuRowContent({ item }: { item: TabItem }) {
   return (
     <>
       {item.icon}
+      {item.status ? <ToneDot tone={item.status.tone} className="fa-tab-status" /> : null}
       <span className="fa-item-label">
         {item.label}
         {item.unsaved ? <> <VisuallyHidden>{messages.unsaved}</VisuallyHidden></> : null}
+        {item.status ? <> <VisuallyHidden>{item.status.label}</VisuallyHidden></> : null}
       </span>
       {item.count !== undefined ? <CountBadge value={item.count} className="fa-item-trail" /> : null}
     </>
@@ -234,7 +250,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 function useTabOverflow(items: TabItem[], keep: number): Overflow {
   const barRef = useRef<HTMLDivElement | null>(null)
   const measureRef = useRef<HTMLDivElement>(null)
-  const signature = items.map((item) => `${item.value}:${item.label}:${item.count ?? ""}:${item.closable ? "c" : ""}:${item.unsaved ? "u" : ""}`).join("|")
+  const signature = items.map((item) => `${item.value}:${item.label}:${item.count ?? ""}:${item.closable ? "c" : ""}:${item.unsaved ? "u" : ""}:${item.status?.tone ?? ""}`).join("|")
   const { widths, gap } = useChildWidths(measureRef, signature)
   const available = useRef(0)
   const shown = useRef<number[]>([])
@@ -627,7 +643,8 @@ function StripBody<T extends TabItem>({ items, value, select, variant, className
     const tab = (
       <BaseTabs.Tab {...opts} key={item.value} ref={dragRef as Ref<HTMLElement & HTMLButtonElement>} value={item.value} disabled={item.disabled} className="fa-tab" data-value={item.value}>
         {content(item)}
-        {extended ? marks(item, () => requestClose(item, "button")) : null}
+        {/* A plain strip still marks unsaved changes; only an extended strip can close. */}
+        {extended ? marks(item, () => requestClose(item, "button")) : item.unsaved ? marks(item) : null}
       </BaseTabs.Tab>
     )
     const rows: TabMenuRow[] = []
@@ -702,7 +719,7 @@ function StripBody<T extends TabItem>({ items, value, select, variant, className
           </span>
         </>
       ) : null}
-      <MeasureRow items={items} measureRef={measureRef} activeIndex={activeIndex} content={content} marks={extended ? (item) => marks(item) : undefined} />
+      <MeasureRow items={items} measureRef={measureRef} activeIndex={activeIndex} content={content} marks={extended || items.some((item) => item.unsaved) ? (item) => marks(item) : undefined} />
     </div>
   )
 }

@@ -8,6 +8,7 @@ export {
   type TabCloseDetails,
   type TabDragData,
   type TabItem,
+  type TabStatus,
   type TabLinkRenderProps,
   type TabListHandle,
   type TabMove,

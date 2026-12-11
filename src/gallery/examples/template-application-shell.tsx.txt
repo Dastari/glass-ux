@@ -10,7 +10,7 @@ const PLACES = [
   { id: "files", label: "Files", icon: <IconFolder /> },
 ];
 const SETTINGS = { id: "settings", label: "Settings", icon: <IconSettings /> };
-const EXTRA_LABELS: Record<string, string> = { messaging: "Messaging" };
+const EXTRA_LABELS: Record<string, string> = { messaging: "Messaging", views: "Work orders" };
 
 /**
  * The application frame around a screen: rail, top bar and phone tab bar. The breadcrumb names

@@ -1,0 +1,32 @@
+/*
+ * RecordPane — a Panel with the record's position and stepping in its header and its actions
+ * in the footer.
+ */
+@layer components {
+  .fa-record-pane-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-half);
+  }
+  .fa-record-pane-position {
+    padding-inline: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .fa-record-pane-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  /* A narrow pane keeps stepping and Close; the title gets the room. */
+  @container panel (max-width: 20rem) {
+    .fa-record-pane-position,
+    .fa-record-pane-expand {
+      display: none;
+    }
+  }
+}

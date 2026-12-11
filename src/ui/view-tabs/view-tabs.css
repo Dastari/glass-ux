@@ -1,0 +1,29 @@
+/*
+ * ViewTabs — a tab strip of saved views, the open view's menu and an end slot on one line.
+ */
+@layer components {
+  .fa-view-tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .fa-view-tabs-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .fa-view-tabs-menu {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .fa-view-tabs-menu > .fa-status-dot {
+    pointer-events: none;
+  }
+  .fa-view-tabs-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}

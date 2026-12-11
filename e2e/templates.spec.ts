@@ -11,6 +11,7 @@ const PRIMARY: Record<string, string> = {
   inbox: ".fa-panel",
   messaging: ".fa-panel",
   files: ".fa-panel",
+  views: ".fa-view-tabs",
 };
 
 const ids = templates.map((template) => template.id);

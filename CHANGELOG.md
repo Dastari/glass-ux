@@ -4,6 +4,30 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## Unreleased
+
+### Added
+
+- `ViewTabs` and `useSavedViews` (`glass-ux/view-tabs`): saved views as a tab strip with live
+  counts, a tone dot on exception views (`attention`) while they match rows, and one menu that
+  saves, saves as a new view, resets or deletes the open view. The hook keeps each view's unsaved
+  query and lens while another view is open; `views` and `selectedId` are controlled or not.
+- `PivotGrid` and `pivotCounts` (`glass-ux/pivot-grid`): two fields across with one value in each
+  cell, shaded by `weight` or filled by `tone`, with totals, sticky headings, ARIA grid keys and
+  `onActivate` to drill into a cell's rows.
+- `RecordPane` and `useRecordStepper` (`glass-ux/record-pane`): a record beside its collection,
+  with its place in the current order, previous and next, and footer actions; J, K, Escape and
+  each action's `shortcut` work while focus is in the pane, and `advance` moves on after an
+  action takes the record out of the view.
+- `TabItem.status` (`glass-ux/tabs`): a tone dot before a tab's label, named after its count.
+- Page template "Saved views": work orders as a table, a Kanban board or a pivot over one query,
+  with a record pane that steps through the open view.
+
+### Fixed
+
+- Tabs: `unsaved` now shows its dot and name in a strip with no close, keep, move or context
+  menu; before, only those strips drew it.
+
 ## 0.20.1
 
 ### Added

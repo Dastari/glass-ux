@@ -194,6 +194,18 @@
       "types": "./dist/ui/kanban/index.d.ts",
       "import": "./dist/ui/kanban/index.js"
     },
+    "./view-tabs": {
+      "types": "./dist/ui/view-tabs/index.d.ts",
+      "import": "./dist/ui/view-tabs/index.js"
+    },
+    "./pivot-grid": {
+      "types": "./dist/ui/pivot-grid/index.d.ts",
+      "import": "./dist/ui/pivot-grid/index.js"
+    },
+    "./record-pane": {
+      "types": "./dist/ui/record-pane/index.d.ts",
+      "import": "./dist/ui/record-pane/index.js"
+    },
     "./keymap": {
       "types": "./dist/ui/keymap/index.d.ts",
       "import": "./dist/ui/keymap/index.js"

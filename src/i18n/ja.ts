@@ -2828,4 +2828,8 @@ export default defineMessagePack("ja", {
     expand: "レコード全体を開く",
     close: "レコードを閉じる",
   },
+  splitButton: {
+    moreOptions: (action) => `${action}のその他のオプション`,
+    options: "その他のオプション",
+  },
 }) as CatalogueMessagePack

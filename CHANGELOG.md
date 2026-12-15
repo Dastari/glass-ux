@@ -8,6 +8,9 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Added
 
+- `SplitButton` (`glass-ux/split-button`): a main action joined to a menu of alternatives. Both
+  halves share `variant`, `size` and `disabled`; the chevron is named after the main action and
+  opens a `Menu` aligned to its end, and `menuDisabled` turns off only the menu.
 - `ViewTabs` and `useSavedViews` (`glass-ux/view-tabs`): saved views as a tab strip with live
   counts, a tone dot on exception views (`attention`) while they match rows, and one menu that
   saves, saves as a new view, resets or deletes the open view. The hook keeps each view's unsaved

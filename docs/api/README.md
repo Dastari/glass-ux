@@ -385,6 +385,7 @@
 - [SparklineCell](sparkline-cell.md) — `glass-ux/data-table`
 - [SparklineSkeleton](sparkline-skeleton.md) — `glass-ux/sparkline`
 - [Spinner](spinner.md) — `glass-ux/spinner`
+- [SplitButton](split-button.md) — `glass-ux/split-button`
 - [SplitPane](split-pane.md) — `glass-ux/split-pane`
 - [Stack](stack.md) — `glass-ux/layout`
 - [StatusBadge](status-badge.md) — `glass-ux/badge`

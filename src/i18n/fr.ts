@@ -2828,4 +2828,8 @@ export default defineMessagePack("fr", {
     expand: "Ouvrir l’enregistrement complet",
     close: "Fermer l’enregistrement",
   },
+  splitButton: {
+    moreOptions: (action) => `Plus d’options : ${action}`,
+    options: "Plus d’options",
+  },
 }) as CatalogueMessagePack

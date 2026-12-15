@@ -2828,4 +2828,8 @@ export default defineMessagePack("it", {
     expand: "Apri il record completo",
     close: "Chiudi record",
   },
+  splitButton: {
+    moreOptions: (action) => `Altre opzioni: ${action}`,
+    options: "Altre opzioni",
+  },
 }) as CatalogueMessagePack

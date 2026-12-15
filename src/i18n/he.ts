@@ -2828,4 +2828,8 @@ export default defineMessagePack("he", {
     expand: "פתח את הרשומה המלאה",
     close: "סגור רשומה",
   },
+  splitButton: {
+    moreOptions: (action) => `אפשרויות נוספות של ${action}`,
+    options: "אפשרויות נוספות",
+  },
 }) as CatalogueMessagePack

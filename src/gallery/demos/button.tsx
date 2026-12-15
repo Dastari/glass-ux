@@ -154,7 +154,7 @@ export default function ButtonSection() {
 
       <Specimen
         title="Groups and split buttons"
-        description="Adjacent actions sit 8px apart. A split button joins the main action to its menu."
+        description="Adjacent actions sit 8px apart. ButtonGroup attached joins buttons into one control; for a main action with a menu, use SplitButton (glass-ux/split-button)."
         specimenKey="button:default:3"
       >
         <Example label="Split primary">

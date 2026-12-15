@@ -2843,4 +2843,8 @@ export default defineMessagePack("ar", {
     expand: "فتح السجل كاملًا",
     close: "إغلاق السجل",
   },
+  splitButton: {
+    moreOptions: (action) => `المزيد من خيارات ${action}`,
+    options: "مزيد من الخيارات",
+  },
 }) as CatalogueMessagePack

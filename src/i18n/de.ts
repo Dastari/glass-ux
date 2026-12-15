@@ -2828,4 +2828,8 @@ export default defineMessagePack("de", {
     expand: "Vollständigen Datensatz öffnen",
     close: "Datensatz schließen",
   },
+  splitButton: {
+    moreOptions: (action) => `Weitere Optionen: ${action}`,
+    options: "Weitere Optionen",
+  },
 }) as CatalogueMessagePack

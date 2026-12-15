@@ -2828,4 +2828,8 @@ export default defineMessagePack("ko", {
     expand: "전체 레코드 열기",
     close: "레코드 닫기",
   },
+  splitButton: {
+    moreOptions: (action) => `${action} 추가 옵션`,
+    options: "추가 옵션",
+  },
 }) as CatalogueMessagePack

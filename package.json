@@ -446,6 +446,10 @@
       "types": "./dist/ui/surface/index.d.ts",
       "import": "./dist/ui/surface/index.js"
     },
+    "./split-button": {
+      "types": "./dist/ui/split-button/index.d.ts",
+      "import": "./dist/ui/split-button/index.js"
+    },
     "./copy-button": {
       "types": "./dist/ui/copy-button/index.d.ts",
       "import": "./dist/ui/copy-button/index.js"

@@ -2828,4 +2828,8 @@ export default defineMessagePack("zh-Hans", {
     expand: "打开完整记录",
     close: "关闭记录",
   },
+  splitButton: {
+    moreOptions: (action) => `${action}的更多选项`,
+    options: "更多选项",
+  },
 }) as CatalogueMessagePack

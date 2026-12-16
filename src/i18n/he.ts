@@ -1475,6 +1475,11 @@ export default defineMessagePack("he", {
     html: "HTML",
     mentions: "אזכורים",
     commands: "פקודות",
+    uploadingFile: (name) => `מעלה את ${name}…`,
+    uploadFailed: (name, reason) => `העלאת ${name} נכשלה: ${reason}`,
+    cancelUpload: "בטל",
+    retryUpload: "נסה שוב",
+    removeUpload: "הסר",
   },
   addressField: {
     street: "רחוב",

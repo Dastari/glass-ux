@@ -40,7 +40,7 @@ import {
   type BaseSelection,
   type TextFormatType,
 } from "lexical";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   IconCheck,
   IconChevronDown,
@@ -59,9 +59,9 @@ import { Input } from "../input/index.js";
 import { Menu, MenuPrimitive } from "../menu/index.js";
 import { Popover } from "../popover/index.js";
 import { toast } from "../toast/index.js";
-import { MarkdownImageNode } from "./image-node.js";
 import { BlockStyleLabel, richTextBlocks, RICH_TEXT_BLOCKS as BLOCKS } from "./block-style.js";
 import type { RichTextInputProps } from "./rich-text.js";
+import { $createAttachmentNode, UploadContext } from "./upload-node.js";
 import { isSafeRichTextUrl, openRichTextLink } from "./urls.js";
 
 type Block = (typeof BLOCKS)[number]["value"];
@@ -117,16 +117,23 @@ export function EditorToolbar({
   attachmentAccept,
   onAttachmentError,
   isImageUrl = (url) => isSafeRichTextUrl(url, true),
+  statusMessage,
+  onStatusMessage,
 }: Pick<
   RichTextInputProps,
   "disabled" | "uploadAttachment" | "attachmentAccept" | "onAttachmentError"
 > & {
   /** Which uploaded image addresses the document may hold. The HTML format also accepts `cid:`. */
   isImageUrl?: (url: string) => boolean;
+  /** Latest upload status announcement shared with inline upload placeholders. */
+  statusMessage?: string;
+  /** Updates the shared upload status announcement. */
+  onStatusMessage?: (message: string | undefined) => void;
 }) {
   const messages = useMessages(richTextMessages)
 
   const [editor] = useLexicalComposerContext();
+  const uploads = useContext(UploadContext);
   const [marks, setMarks] = useState({
     bold: false,
     italic: false,
@@ -292,6 +299,14 @@ export function EditorToolbar({
   const attach = async (file: File) => {
     if (!uploadAttachment) return;
     setUploadError(undefined);
+    onStatusMessage?.(undefined);
+    if (uploads?.isInlineImage(file, "picker")) {
+      uploads.enqueue([file], {
+        savedSelection: selection.current?.clone() ?? null,
+        focus: true,
+      });
+      return;
+    }
     const saved = selection.current?.clone() ?? null;
     await upload.run(async () => {
       const attachment = await uploadAttachment(file);
@@ -306,9 +321,7 @@ export function EditorToolbar({
         const current = $getSelection();
         if (!$isRangeSelection(current)) return;
         if (attachment.kind === "image")
-          current.insertNodes([
-            new MarkdownImageNode(attachment.url, attachment.label),
-          ]);
+          current.insertNodes([$createAttachmentNode(attachment, file.name)]);
         else {
           const text = $createTextNode(attachment.label || file.name);
           current.insertNodes([text]);
@@ -327,6 +340,7 @@ export function EditorToolbar({
       // Reported in place (the Attach button's error face and tooltip) and in a toast,
       // never as an injected row that would push the editor down.
       setUploadError(message);
+      onStatusMessage?.(message);
       if (onAttachmentError) onAttachmentError(error);
       else toast.danger(messages.fileNotAttached, { description: message });
     });
@@ -620,7 +634,7 @@ export function EditorToolbar({
       ) : null}
       {uploadAttachment ? (
         <span className="sr-only" role="status">
-          {uploadError}
+          {statusMessage ?? uploadError}
         </span>
       ) : null}
     </>

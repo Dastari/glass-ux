@@ -1475,6 +1475,11 @@ export default defineMessagePack("ja", {
     html: "HTML",
     mentions: "メンション",
     commands: "コマンド",
+    uploadingFile: (name) => `${name}をアップロード中…`,
+    uploadFailed: (name, reason) => `${name}のアップロードに失敗しました: ${reason}`,
+    cancelUpload: "キャンセル",
+    retryUpload: "再試行",
+    removeUpload: "削除",
   },
   addressField: {
     street: "通り",

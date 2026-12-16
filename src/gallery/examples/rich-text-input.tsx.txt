@@ -1,13 +1,16 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ContainerLab, SectionPage, Specimen, SwapSlot } from "glass-ux/gallery/kit";
 import { Button } from "glass-ux/button";
+import { Checkbox } from "glass-ux/checkbox";
 import { Field } from "glass-ux/field";
 import {
   RichTextInput,
   RichTextSkeleton,
   htmlToPlainText,
+  type RichTextAsset,
   type RichTextHandle,
   type RichTextMention,
+  type RichTextUploadsState,
 } from "glass-ux/rich-text";
 
 const DOCUMENT = `## Northstar welcome guide
@@ -154,6 +157,109 @@ function HtmlMailDemo() {
   );
 }
 
+function InlineImageUploadsDemo() {
+  const [html, setHtml] = useState("<p>Paste or drop an image into this reply.</p>");
+  const [uploads, setUploads] = useState<RichTextUploadsState>({ pending: 0, failed: 0 });
+  const [assets, setAssets] = useState<RichTextAsset[]>([]);
+  const [failNext, setFailNext] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  const [previewVersion, setPreviewVersion] = useState(0);
+  const editor = useRef<RichTextHandle>(null);
+  const nextAsset = useRef(0);
+  const failedOnce = useRef(new Set<string>());
+  const previews = useRef(new Map<string, string>());
+  const failNextRef = useRef(failNext);
+  failNextRef.current = failNext;
+  useEffect(() => {
+    const map = previews.current;
+    return () => {
+      for (const url of map.values()) {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      }
+      map.clear();
+    };
+  }, []);
+  const resolveImage = useCallback(
+    (src: string) => {
+      void previewVersion;
+      return previews.current.get(src);
+    },
+    [previewVersion],
+  );
+  const uploadAttachment = useCallback(async (file: File) => {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    const shouldFailName = /fail/i.test(file.name) && !failedOnce.current.has(file.name);
+    if (failNextRef.current || shouldFailName) {
+      if (shouldFailName) failedOnce.current.add(file.name);
+      if (failNextRef.current) setFailNext(false);
+      throw new Error("Upload timed out — retry when ready.");
+    }
+    const id = `asset-${++nextAsset.current}`;
+    const src = `cid:${id}@northstar.example`;
+    const preview = URL.createObjectURL(file);
+    previews.current.set(src, preview);
+    setPreviewVersion((v) => v + 1);
+    return {
+      kind: "image" as const,
+      url: src,
+      label: file.name.replace(/\.[^.]+$/, "") || "Uploaded image",
+      id,
+      width: 160,
+      height: 90,
+    };
+  }, []);
+  const blocked = uploads.pending > 0 || uploads.failed > 0;
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-uploads-demo">
+      <RichTextInput
+        aria-label="Message with inline images"
+        format="html"
+        value={html}
+        onValueChange={setHtml}
+        uploadAttachment={uploadAttachment}
+        resolveImage={resolveImage}
+        onUploadsChange={setUploads}
+        onAssetsChange={setAssets}
+        editorRef={editor}
+        minHeight={140}
+        maxHeight={320}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Checkbox label="Fail next upload" checked={failNext} onCheckedChange={setFailNext} />
+          <span
+            className="text-xs text-[var(--fg-muted)]"
+            data-numeric
+            data-testid="rich-text-uploads-status"
+          >
+            Pending: {uploads.pending} · Failed: {uploads.failed}
+          </span>
+        </div>
+        <Button size="sm" variant="primary" disabled={blocked} onClick={() => setSent(html)}>
+          Send
+        </Button>
+      </div>
+      <div className="text-xs text-[var(--fg-muted)]" data-testid="rich-text-uploads-assets">
+        Referenced assets:{" "}
+        {assets.length
+          ? assets.map((asset) => (asset.id ? `${asset.src} (${asset.id})` : asset.src)).join(" · ")
+          : "None"}
+      </div>
+      {sent !== null ? (
+        <div className="text-xs text-[var(--fg-muted)]" data-testid="rich-text-uploads-sent">
+          Sent ({assets.length})
+        </div>
+      ) : null}
+      <details>
+        <summary>HTML value</summary>
+        <pre className="gallery-usage" data-testid="rich-text-uploads-value">
+          {html}
+        </pre>
+      </details>
+    </div>
+  );
+}
+
 function QuoteDemo() {
   const [markdown, setMarkdown] = useState(
     "> Keep the original speaker’s wording clear.\n\nAdd your response below the quotation.",
@@ -206,6 +312,13 @@ export default function RichTextSection() {
         layout="stack"
       >
         <HtmlMailDemo />
+      </Specimen>
+      <Specimen
+        title="Inline image uploads"
+        description="Paste, drop or pick an image to upload asynchronously in place. Placeholders track pending and failed uploads without entering the exported value, and Send stays disabled until every upload settles."
+        layout="stack"
+      >
+        <InlineImageUploadsDemo />
       </Specimen>
       <Specimen
         title="Attachments"

@@ -1490,6 +1490,11 @@ export default defineMessagePack("ar", {
     html: "HTML",
     mentions: "الإشارات",
     commands: "الأوامر",
+    uploadingFile: (name) => `جارٍ رفع ${name}…`,
+    uploadFailed: (name, reason) => `فشل رفع ${name}: ${reason}`,
+    cancelUpload: "إلغاء",
+    retryUpload: "إعادة المحاولة",
+    removeUpload: "إزالة",
   },
   addressField: {
     street: "الشارع",

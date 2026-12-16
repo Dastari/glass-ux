@@ -15,6 +15,7 @@ type SerializedImage = SerializedLexicalNode & {
   title?: string;
   width?: number;
   height?: number;
+  id?: string;
 };
 const escapeLabel = (value: string) =>
   value.replace(/([\\[\]])/g, "\\$1").replace(/\r?\n/g, " ");
@@ -69,6 +70,7 @@ export class MarkdownImageNode extends DecoratorNode<ReactNode> {
   __title?: string;
   __width?: number;
   __height?: number;
+  __id?: string;
 
   static override getType() {
     return "glass-markdown-image";
@@ -81,18 +83,20 @@ export class MarkdownImageNode extends DecoratorNode<ReactNode> {
       node.__key,
       node.__width,
       node.__height,
+      node.__id,
     );
   }
   static override importJSON(node: SerializedImage) {
-    return new MarkdownImageNode(node.url, node.alt, node.title, undefined, node.width, node.height);
+    return new MarkdownImageNode(node.url, node.alt, node.title, undefined, node.width, node.height, node.id);
   }
-  constructor(url: string, alt: string, title?: string, key?: NodeKey, width?: number, height?: number) {
+  constructor(url: string, alt: string, title?: string, key?: NodeKey, width?: number, height?: number, id?: string) {
     super(key);
     this.__url = url;
     this.__alt = alt;
     this.__title = title;
     this.__width = width;
     this.__height = height;
+    this.__id = id;
   }
   override createDOM() {
     const element = document.createElement("span");
@@ -115,6 +119,7 @@ export class MarkdownImageNode extends DecoratorNode<ReactNode> {
       title: this.__title,
       ...(this.__width ? { width: this.__width } : {}),
       ...(this.__height ? { height: this.__height } : {}),
+      ...(this.__id !== undefined ? { id: this.__id } : {}),
     };
   }
   toMarkdown() {

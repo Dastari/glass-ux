@@ -1475,6 +1475,11 @@ export default defineMessagePack("ko", {
     html: "HTML",
     mentions: "멘션",
     commands: "명령",
+    uploadingFile: (name) => `${name} 업로드 중…`,
+    uploadFailed: (name, reason) => `${name} 실패: ${reason}`,
+    cancelUpload: "취소",
+    retryUpload: "재시도",
+    removeUpload: "제거",
   },
   addressField: {
     street: "거리",

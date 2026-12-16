@@ -38,6 +38,7 @@ import { Button } from "../button/index.js";
 import { cleanHtml, markPreserved, parseHtml, PRESERVE_TAG, type RichTextHtmlSource } from "./html.js";
 import { $isMarkdownImageNode, ImagePolicyContext, imagePreviewUrl, MarkdownImageNode, type RichTextImagePolicy } from "./image-node.js";
 import { richTextHtmlMessages } from "./html-messages.js";
+import { $isUploadNode } from "./upload-node.js";
 import { isSafeRichTextUrl } from "./urls.js";
 
 /** The HTML options an import reads; the editor keeps the latest in a ref. */
@@ -106,6 +107,23 @@ export class HtmlBlockNode extends DecoratorNode<ReactNode> {
 
 export function $isHtmlBlockNode(node: LexicalNode | null | undefined): node is HtmlBlockNode {
   return node instanceof HtmlBlockNode;
+}
+
+const keptAssetsCache = new Map<string, readonly string[]>();
+
+/** Image `src` references inside a kept HTML block. */
+export function extractHtmlBlockAssets(node: LexicalNode): readonly string[] {
+  if (!$isHtmlBlockNode(node)) return [];
+  const cached = keptAssetsCache.get(node.__html);
+  if (cached) return cached;
+  const srcs: string[] = [];
+  for (const image of parseHtml(node.__html).body.querySelectorAll("img[src]")) {
+    const src = image.getAttribute("src")?.trim();
+    if (src) srcs.push(src);
+  }
+  if (keptAssetsCache.size > 64) keptAssetsCache.clear();
+  keptAssetsCache.set(node.__html, srcs);
+  return srcs;
 }
 
 /** The preview document: the kept HTML with images resolved, behind a policy that loads nothing else. */
@@ -514,11 +532,17 @@ function exportBlock(node: LexicalNode): string {
   return `<div>${inner}</div>`;
 }
 
-/** The document as an HTML fragment: no editor classes, theme or selection markup. */
+/** The document as an HTML fragment: no editor classes, theme, placeholders or selection markup. */
 export function $exportHtml(): string {
   const children = $getRoot().getChildren();
-  // An empty document is an empty string, not an empty paragraph.
-  if (children.length === 1 && $isParagraphNode(children[0]) && children[0].getTextContentSize() === 0 && !children[0].getChildrenSize()) return "";
+  // An empty document (or one holding only transient upload placeholders) is an empty string.
+  if (
+    children.length === 1 &&
+    $isParagraphNode(children[0]) &&
+    children[0].getTextContentSize() === 0 &&
+    children[0].getChildren().every($isUploadNode)
+  )
+    return "";
   return children.map(exportBlock).join("");
 }
 

@@ -8,6 +8,14 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Added
 
+- RichTextInput inline image uploads (`glass-ux/rich-text`): clipboard paste and drag-and-drop
+  of image files at the caret or drop position in both Markdown and HTML formats, controlled by
+  `inlineImage(file, source)` so declined files propagate to outer drop zones. Upload
+  placeholders hold the insertion point with pending/Cancel and failed/Retry/Remove states,
+  never export into Markdown or HTML, and revoke temporary preview URLs. `RichTextAttachment`
+  adds optional `id`, `width` and `height`; `onUploadsChange` and `editorRef.current.uploads()`
+  report `{ pending, failed }` counts; `onAssetsChange` reports deduplicated `{ src, id? }`
+  image references across edits, undo and redo.
 - RichTextInput `format="html"` (`glass-ux/rich-text`): the value, form submission and source view
   are HTML fragments, never converted through Markdown. Quoted messages, tables and anything
   matching `preserve` are kept whole and exported unchanged, previewed in a sandboxed frame

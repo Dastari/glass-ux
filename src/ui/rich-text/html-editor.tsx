@@ -4,6 +4,7 @@ import {
   $exportHtml,
   $insertHtmlAfterCaret,
   $replaceWithHtml,
+  extractHtmlBlockAssets,
   HTML_IMPORT,
   HtmlBlockNode,
   HtmlPastePlugin,
@@ -36,6 +37,7 @@ export default function RichTextHtmlEditor({
     $export: $exportHtml,
     isImageUrl: (url) => isSafeRichTextUrl(url, true) || CID.test(url),
     $insertHtml: (editor, html, { preserve: keep }) => $insertHtmlAfterCaret(editor, html, { ...options.current, keep }),
+    extractNodeAssets: extractHtmlBlockAssets,
   }));
   const policy = useMemo(() => ({ resolveImage, remoteImages }), [resolveImage, remoteImages]);
   return (

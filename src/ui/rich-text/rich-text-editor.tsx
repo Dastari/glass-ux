@@ -24,8 +24,10 @@ import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import {
   $getNodeByKey,
   $getRoot,
+  $isElementNode,
   $setSelection,
   CLEAR_HISTORY_COMMAND,
+  HISTORIC_TAG,
   SKIP_DOM_SELECTION_TAG,
   type HTMLConfig,
   type Klass,
@@ -36,6 +38,7 @@ import {
 import {
   useEffect,
   useCallback,
+  useContext,
   useId,
   useImperativeHandle,
   useRef,
@@ -49,11 +52,22 @@ import { cx } from "../../lib/cx.js";
 import { Segmented } from "../segmented/index.js";
 import { Textarea } from "../textarea/index.js";
 import { EditorToolbar } from "./editor-toolbar.js";
-import { MarkdownImageNode } from "./image-node.js";
+import { $isMarkdownImageNode, MarkdownImageNode } from "./image-node.js";
 import { MARKDOWN_LINK_NODES } from "./link-node.js";
 import { LinkActivation } from "./link-activation.js";
 import { MARKDOWN_TRANSFORMERS } from "./markdown.js";
-import type { RichTextHandle, RichTextInputProps, RichTextView } from "./rich-text.js";
+import type {
+  RichTextAsset,
+  RichTextHandle,
+  RichTextInputProps,
+  RichTextView,
+} from "./rich-text.js";
+import {
+  ImageUploadPlugin,
+  UploadContext,
+  UploadController,
+  UploadNode,
+} from "./upload-node.js";
 import { isSafeRichTextUrl } from "./urls.js";
 import { TypeaheadPlugin } from "./typeahead-plugin.js";
 import { richTextViews } from "./view-options.js";
@@ -76,6 +90,8 @@ export interface EditorFormat {
   isImageUrl?: (url: string) => boolean;
   /** Insert a fragment after the caret's block, inside an update. HTML only. */
   $insertHtml?: (editor: LexicalEditor, html: string, options: { preserve?: boolean }) => void;
+  /** Additional image `src` references inside format-specific nodes (such as kept HTML blocks). */
+  extractNodeAssets?: (node: LexicalNode) => readonly string[];
 }
 
 const MARKDOWN_FORMAT: EditorFormat = {
@@ -85,9 +101,132 @@ const MARKDOWN_FORMAT: EditorFormat = {
   $export: () => $convertToMarkdownString(MARKDOWN_TRANSFORMERS, undefined, false),
 };
 
-/** The host's handle: focus at an end, and insert HTML below the caret. */
+/** Collect every referenced image in document order, deduplicated by `src`. */
+function $collectAssets(format: EditorFormat): RichTextAsset[] {
+  const seen = new Map<string, RichTextAsset>();
+  const add = (src: string, id?: string) => {
+    if (!src) return;
+    const existing = seen.get(src);
+    if (!existing) {
+      seen.set(src, id !== undefined ? { src, id } : { src });
+    } else if (existing.id === undefined && id !== undefined) {
+      seen.set(src, { src, id });
+    }
+  };
+  const visit = (node: LexicalNode) => {
+    if ($isMarkdownImageNode(node)) {
+      add(node.__url, node.__id);
+      return;
+    }
+    if (format.extractNodeAssets) {
+      for (const src of format.extractNodeAssets(node)) add(src);
+    }
+    if ($isElementNode(node)) {
+      for (const child of node.getChildren()) visit(child);
+    }
+  };
+  visit($getRoot());
+  return [...seen.values()];
+}
+
+function sameAssets(a: readonly RichTextAsset[], b: readonly RichTextAsset[]) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i]!.src !== b[i]!.src || a[i]!.id !== b[i]!.id) return false;
+  }
+  return true;
+}
+
+/** Reports deduplicated image references whenever they change, including after undo/redo. */
+function AssetsPlugin({
+  format,
+  onAssetsChange,
+}: {
+  format: EditorFormat;
+  onAssetsChange?: (assets: RichTextAsset[]) => void;
+}) {
+  const [editor] = useLexicalComposerContext();
+  const callback = useRef(onAssetsChange);
+  const previous = useRef<RichTextAsset[]>([]);
+  useEffect(() => {
+    callback.current = onAssetsChange;
+  }, [onAssetsChange]);
+  const hasCallback = Boolean(onAssetsChange);
+  useEffect(() => {
+    if (!hasCallback) return;
+    const emit = (assets: RichTextAsset[]) => {
+      if (sameAssets(previous.current, assets)) return;
+      previous.current = assets;
+      callback.current?.(assets);
+    };
+    emit(editor.getEditorState().read(() => $collectAssets(format)));
+    return editor.registerUpdateListener(
+      ({ editorState, dirtyElements, dirtyLeaves, tags }) => {
+        if (!dirtyElements.size && !dirtyLeaves.size && !tags.has(HISTORIC_TAG)) return;
+        emit(editorState.read(() => $collectAssets(format)));
+      },
+    );
+  }, [editor, format, hasCallback]);
+  return null;
+}
+
+/** Provides the shared inline-upload controller inside the Lexical composer. */
+function UploadProvider({
+  format,
+  uploadAttachment,
+  inlineImage,
+  onAttachmentError,
+  onUploadsChange,
+  onStatusMessage,
+  disabled,
+  readOnly,
+  view,
+  children,
+}: Pick<
+  RichTextInputProps,
+  "uploadAttachment" | "inlineImage" | "onAttachmentError" | "onUploadsChange" | "disabled" | "readOnly"
+> & {
+  format: EditorFormat;
+  view: RichTextView;
+  onStatusMessage: (message: string | undefined) => void;
+  children: ReactNode;
+}) {
+  const [editor] = useLexicalComposerContext();
+  const messages = useMessages(richTextMessages);
+  const isImageUrl = format.isImageUrl ?? ((url: string) => isSafeRichTextUrl(url, true));
+  const options = {
+    uploadAttachment,
+    isImageUrl,
+    inlineImage,
+    onAttachmentError,
+    onUploadsChange,
+    onStatusMessage,
+    disabled,
+    readOnly,
+    unsafeMessage: messages.unsafeAttachment,
+    defaultErrorMessage: messages.attachmentError,
+  };
+  const [controller] = useState(() => new UploadController(editor, options));
+  controller.configure(options);
+  useEffect(() => {
+    controller.revive();
+    return () => controller.dispose();
+  }, [controller]);
+  return (
+    <UploadContext.Provider value={controller}>
+      {children}
+      <ImageUploadPlugin
+        controller={controller}
+        enabled={Boolean(uploadAttachment) && !disabled && !readOnly && view === "visual"}
+      />
+    </UploadContext.Provider>
+  );
+}
+
+/** The host's handle: focus at an end, insert HTML below the caret, and inspect upload counts. */
 function HandlePlugin({ handle, format }: { handle?: Ref<RichTextHandle>; format: EditorFormat }) {
   const [editor] = useLexicalComposerContext();
+  const uploads = useContext(UploadContext);
   useImperativeHandle(
     handle,
     () => ({
@@ -106,8 +245,11 @@ function HandlePlugin({ handle, format }: { handle?: Ref<RichTextHandle>; format
         }
         editor.update(() => format.$insertHtml!(editor, html, options));
       },
+      uploads() {
+        return uploads ? uploads.getCounts() : { pending: 0, failed: 0 };
+      },
     }),
-    [editor, format],
+    [editor, format, uploads],
   );
   return null;
 }
@@ -414,6 +556,9 @@ export function RichTextEngine({
   mentions,
   slashCommands,
   editorRef,
+  inlineImage,
+  onUploadsChange,
+  onAssetsChange,
   sanitizeHtml: _sanitize,
   preserve: _preserve,
   resolveImage: _resolve,
@@ -427,6 +572,7 @@ export function RichTextEngine({
   const placeholder = placeholderProp ?? messages.writeADocument
 
   const [innerView, setView] = useState<RichTextView>(defaultView);
+  const [uploadStatus, setUploadStatus] = useState<string>();
   const chosen = sourceView ? (controlledView ?? innerView) : "visual";
   // Either source name opens the source view of whichever format the document uses.
   const view: RichTextView = chosen === "visual" ? "visual" : format.kind;
@@ -442,6 +588,7 @@ export function RichTextEngine({
       ListItemNode,
       ...MARKDOWN_LINK_NODES,
       MarkdownImageNode,
+      UploadNode,
       ...(format.nodes ?? []),
     ],
     html: format.html,
@@ -476,63 +623,78 @@ export function RichTextEngine({
       }}
     >
       <LexicalComposer initialConfig={config}>
-        <div className="fa-rich-text-toolbar">
-          <EditorToolbar
-            disabled={disabled || readOnly || view !== "visual"}
-            uploadAttachment={props.uploadAttachment}
-            attachmentAccept={props.attachmentAccept}
-            onAttachmentError={props.onAttachmentError}
-            isImageUrl={format.isImageUrl}
-          />
-          {sourceView ? (
-            <div className="fa-rich-text-modes-slot">
-              <Segmented
-                className="fa-rich-text-modes"
-                size="sm"
-                options={richTextViews(messages, format.kind)}
-                value={view}
-                disabled={disabled}
-                aria-label={messages.documentView}
-                onValueChange={(next) => {
-                  if (controlledView === undefined) setView(next);
-                  onViewChange?.(next);
-                }}
-              />
-            </div>
-          ) : null}
-        </div>
-        <DocumentState
+        <UploadProvider
           format={format}
-          value={value}
-          onValueChange={onValueChange}
-          editable={!disabled && !readOnly && view === "visual"}
-        />
-        <EditorContent
-          {...props}
-          value={value}
-          onValueChange={onValueChange}
-          view={view}
+          uploadAttachment={props.uploadAttachment}
+          inlineImage={inlineImage}
+          onAttachmentError={props.onAttachmentError}
+          onUploadsChange={onUploadsChange}
+          onStatusMessage={setUploadStatus}
           disabled={disabled}
           readOnly={readOnly}
-          placeholder={placeholder}
-          spellCheck={spellCheck}
-          ref={ref}
-        />
-        <HistoryPlugin />
-        <ListPlugin shouldPreserveNumbering />
-        <CheckListPlugin />
-        <TaskListSemantics />
-        <LinkPlugin
-          validateUrl={isSafeRichTextUrl}
-          attributes={{ rel: "noopener noreferrer" }}
-        />
-        <LinkActivation readOnly={readOnly} disabled={disabled} />
-        <MarkdownShortcutPlugin transformers={MARKDOWN_TRANSFORMERS} />
-        {(mentions || slashCommands) && view === "visual" && !disabled && !readOnly ? (
-          <TypeaheadPlugin mentions={mentions} slashCommands={slashCommands} />
-        ) : null}
-        <HandlePlugin handle={editorRef} format={format} />
-        {children}
+          view={view}
+        >
+          <div className="fa-rich-text-toolbar">
+            <EditorToolbar
+              disabled={disabled || readOnly || view !== "visual"}
+              uploadAttachment={props.uploadAttachment}
+              attachmentAccept={props.attachmentAccept}
+              onAttachmentError={props.onAttachmentError}
+              isImageUrl={format.isImageUrl}
+              statusMessage={uploadStatus}
+              onStatusMessage={setUploadStatus}
+            />
+            {sourceView ? (
+              <div className="fa-rich-text-modes-slot">
+                <Segmented
+                  className="fa-rich-text-modes"
+                  size="sm"
+                  options={richTextViews(messages, format.kind)}
+                  value={view}
+                  disabled={disabled}
+                  aria-label={messages.documentView}
+                  onValueChange={(next) => {
+                    if (controlledView === undefined) setView(next);
+                    onViewChange?.(next);
+                  }}
+                />
+              </div>
+            ) : null}
+          </div>
+          <DocumentState
+            format={format}
+            value={value}
+            onValueChange={onValueChange}
+            editable={!disabled && !readOnly && view === "visual"}
+          />
+          <AssetsPlugin format={format} onAssetsChange={onAssetsChange} />
+          <EditorContent
+            {...props}
+            value={value}
+            onValueChange={onValueChange}
+            view={view}
+            disabled={disabled}
+            readOnly={readOnly}
+            placeholder={placeholder}
+            spellCheck={spellCheck}
+            ref={ref}
+          />
+          <HistoryPlugin />
+          <ListPlugin shouldPreserveNumbering />
+          <CheckListPlugin />
+          <TaskListSemantics />
+          <LinkPlugin
+            validateUrl={isSafeRichTextUrl}
+            attributes={{ rel: "noopener noreferrer" }}
+          />
+          <LinkActivation readOnly={readOnly} disabled={disabled} />
+          <MarkdownShortcutPlugin transformers={MARKDOWN_TRANSFORMERS} />
+          {(mentions || slashCommands) && view === "visual" && !disabled && !readOnly ? (
+            <TypeaheadPlugin mentions={mentions} slashCommands={slashCommands} />
+          ) : null}
+          <HandlePlugin handle={editorRef} format={format} />
+          {children}
+        </UploadProvider>
       </LexicalComposer>
     </div>
   );

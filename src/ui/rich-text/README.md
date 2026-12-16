@@ -76,9 +76,21 @@ adaptive presentation. The skeleton uses the same control geometry and follows t
 Spacing, type, borders and corners continue to follow density, UI scale and appearance.
 
 The optional `uploadAttachment(file)` adapter belongs to the application. It uploads a File
-and resolves `{ kind: "image" | "link", url, label }`. Images use `label` as alternative text;
-other attachments use it as link text. `attachmentAccept` configures the picker. The editor
-shows pending feedback and upload errors, and calls `onAttachmentError` for host reporting.
+and resolves `{ kind: "image" | "link", url, label, id?, width?, height? }`. Images use
+`label` as alternative text; other attachments use it as link text. `attachmentAccept`
+configures the picker. Inline image files can also be pasted from the clipboard or dropped
+at the drop coordinates; `inlineImage(file, source)` decides whether a file from `"picker"`,
+`"paste"` or `"drop"` uploads inline (default: files with an `image/` MIME type). Handled
+pastes and drops stop propagation so an outer drop zone does not add the file twice; declined
+files propagate as usual. While an inline image uploads, a placeholder holds the insertion
+point with a local object-URL preview (revoked when settled) and Cancel, or an error message
+with Retry and Remove on failure. Placeholders and temporary blob URLs never enter the
+exported value, and undo/redo never resurrects a finished upload as pending. `onUploadsChange`
+and `editorRef.current?.uploads()` report `{ pending, failed }` counts so the host can block
+submission while uploads are incomplete. `onAssetsChange` reports the deduplicated list of
+referenced `{ src, id? }` images whenever it changes, including across undo and redo.
+The editor shows pending feedback and upload errors for non-inline attachments, and calls
+`onAttachmentError` for host reporting.
 Only syntactically valid HTTP(S) or relative image URLs are displayed. Links additionally
 accept mailto: and tel:. Relative paths, queries and #anchors resolve against the current
 page. HTTP(S) addresses require `://` and a valid host; whitespace, malformed percent escapes,
@@ -145,7 +157,8 @@ as typed and is cleaned when the document takes it in, so sanitize what you send
 for its `cid:` reference), or undefined for a placeholder. Only the preview uses it; the
 document keeps the original `src`. With no resolved address and `remoteImages` off, an image shows
 as "Image not shown" and its alternative text. In the HTML format, `uploadAttachment` may return a
-`cid:` image URL.
+`cid:` image URL along with a session `id`, `width` and `height`; `id` stays on the editor node
+and is reported by `onAssetsChange`, never written into exported HTML or Markdown.
 
 `htmlToPlainText(html)` writes the plain-text alternative for a `text/plain` part: a blank line
 between paragraphs, `> ` before quoted lines, list markers, link addresses after their text,

@@ -8,6 +8,15 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Added
 
+- RichTextInput `format="html"` (`glass-ux/rich-text`): the value, form submission and source view
+  are HTML fragments, never converted through Markdown. Quoted messages, tables and anything
+  matching `preserve` are kept whole and exported unchanged, previewed in a sandboxed frame
+  that loads only resolved images, with Edit as text and Remove. `sanitizeHtml` runs the host's
+  policy on every input path, after which the editor removes anything that could run;
+  `resolveImage` shows `cid:` images; `editorRef` focuses and inserts a quote below the caret;
+  `htmlToPlainText` writes the plain-text alternative. Text colour, font and alignment survive
+  import and export. Markdown documents are unchanged and never load the HTML code. `@lexical/html`
+  and `@lexical/clipboard` (already installed with Lexical) are now direct dependencies.
 - `SplitButton` (`glass-ux/split-button`): a main action joined to a menu of alternatives. Both
   halves share `variant`, `size` and `disabled`; the chevron is named after the main action and
   opens a `Menu` aligned to its end, and `menuDisabled` turns off only the menu.

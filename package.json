@@ -817,7 +817,9 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@lexical/clipboard": "0.53.0",
     "@lexical/code": "0.53.0",
+    "@lexical/html": "0.53.0",
     "@lexical/link": "0.53.0",
     "@lexical/list": "0.53.0",
     "@lexical/markdown": "0.53.0",

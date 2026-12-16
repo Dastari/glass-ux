@@ -10,6 +10,10 @@ export type {
   RichTextCommand,
   RichTextMention,
   RichTextMentions,
+  RichTextFormat,
+  RichTextHandle,
+  RichTextHtmlSource,
 } from "./rich-text.js";
+export { htmlToPlainText, DEFAULT_RICH_TEXT_PRESERVE } from "./html.js";
 export { richTextSchema } from "./schema.js";
 export type { RichTextSchemaOptions } from "./schema.js";

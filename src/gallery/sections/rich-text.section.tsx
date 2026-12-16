@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import {
   ContainerLab,
@@ -20,7 +20,9 @@ import {
 import {
   RichTextInput,
   RichTextSkeleton,
+  htmlToPlainText,
   richTextSchema,
+  type RichTextHandle,
   type RichTextMention,
 } from "../../ui/rich-text/index.js";
 import { Usage } from "./inputs.kit.js";
@@ -174,6 +176,52 @@ function AttachmentDemo() {
   );
 }
 
+// A fictional newsletter, quoted below a reply: nested tables, a styled link and an embedded logo.
+const NEWSLETTER = `<p>On 14 December 2026, Harbour Weekly &lt;news@harbour.example&gt; wrote:</p><blockquote type="cite"><table width="560" cellpadding="0" cellspacing="0" style="border-collapse: collapse; font-family: Georgia, serif; color: #1f2933;"><tbody><tr><td style="padding: 16px; background: #eef4fb;"><img src="cid:logo@harbour.example" alt="Harbour Weekly" width="140" height="36"></td></tr><tr><td style="padding: 16px;"><h2 style="margin: 0 0 8px; font-size: 20px;">Ferry timetable changes</h2><p style="margin: 0 0 12px;">From 3 January the early crossing leaves at <b>6:40 am</b>.</p><table cellpadding="0" cellspacing="0"><tbody><tr><td style="border-radius: 4px; background: #0b62c4;"><a href="https://harbour.example/timetable" style="display: inline-block; padding: 8px 16px; color: #ffffff; text-decoration: none;">See the timetable</a></td></tr></tbody></table></td></tr></tbody></table></blockquote>`; // tokens:allow fixture mail written with its own colours
+
+const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="36"><rect width="140" height="36" rx="6" fill="#0b62c4"/><text x="12" y="24" font-family="Georgia" font-size="15" fill="#fff">Harbour Weekly</text></svg>')}`; // tokens:allow fixture mail written with its own colours
+const resolveLogo = (src: string) => (src === "cid:logo@harbour.example" ? LOGO : undefined);
+
+function HtmlMailDemo() {
+  const [html, setHtml] = useState(`<p><br></p>${NEWSLETTER}`);
+  const editor = useRef<RichTextHandle>(null);
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-html-demo">
+      <RichTextInput
+        aria-label="Reply"
+        format="html"
+        value={html}
+        onValueChange={setHtml}
+        resolveImage={resolveLogo}
+        editorRef={editor}
+        placeholder="Write a reply…"
+        minHeight={200}
+        maxHeight={520}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => editor.current?.focus("start")}>
+          Reply at the top
+        </Button>
+        <Button size="sm" onClick={() => setHtml(`<p><br></p>${NEWSLETTER}`)}>
+          Reset
+        </Button>
+      </div>
+      <details>
+        <summary>HTML value</summary>
+        <pre className="gallery-usage" data-testid="rich-text-html-value">
+          {html}
+        </pre>
+      </details>
+      <details>
+        <summary>Plain-text alternative</summary>
+        <pre className="gallery-usage" data-testid="rich-text-html-text">
+          {htmlToPlainText(html)}
+        </pre>
+      </details>
+    </div>
+  );
+}
+
 function QuoteDemo() {
   const [markdown, setMarkdown] = useState(
     "> Keep the original speaker’s wording clear.\n\nAdd your response below the quotation.",
@@ -228,6 +276,13 @@ export default function RichTextSection() {
         layout="stack"
       >
         <QuoteDemo />
+      </Specimen>
+      <Specimen
+        title="HTML mail"
+        description='format="html" keeps the value in HTML. A quoted message or table is kept as it came, in an isolated preview, and exported unchanged while the reply above it is edited; Edit as text makes it editable and loses what the editor cannot show. Images with cid: addresses show through resolveImage.'
+        layout="stack"
+      >
+        <HtmlMailDemo />
       </Specimen>
       <Specimen
         title="Attachments"

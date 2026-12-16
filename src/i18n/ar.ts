@@ -1487,6 +1487,7 @@ export default defineMessagePack("ar", {
     codeBlock: "كتلة التعليمات البرمجية",
     visual: "مرئي",
     markdown: "Markdown",
+    html: "HTML",
     mentions: "الإشارات",
     commands: "الأوامر",
   },
@@ -2846,5 +2847,14 @@ export default defineMessagePack("ar", {
   splitButton: {
     moreOptions: (action) => `المزيد من خيارات ${action}`,
     options: "مزيد من الخيارات",
+  },
+  richTextHtml: {
+    keptFormatting: "التنسيق الأصلي",
+    editAsText: "تحرير كنص",
+    editAsTextHint: "اجعل هذا المحتوى قابلاً للتحرير. ستُفقد الجداول والألوان والتخطيطات التي لا يستطيع المحرر عرضها.",
+    removeKept: "إزالة هذا المحتوى",
+    keptPreview: "معاينة المحتوى المحفوظ بتنسيقه الأصلي",
+    imageNotShown: "الصورة غير معروضة",
+    imageNotShownNamed: (alt) => `الصورة غير معروضة: ${alt}`,
   },
 }) as CatalogueMessagePack

@@ -116,10 +116,14 @@ export function EditorToolbar({
   uploadAttachment,
   attachmentAccept,
   onAttachmentError,
+  isImageUrl = (url) => isSafeRichTextUrl(url, true),
 }: Pick<
   RichTextInputProps,
   "disabled" | "uploadAttachment" | "attachmentAccept" | "onAttachmentError"
->) {
+> & {
+  /** Which uploaded image addresses the document may hold. The HTML format also accepts `cid:`. */
+  isImageUrl?: (url: string) => boolean;
+}) {
   const messages = useMessages(richTextMessages)
 
   const [editor] = useLexicalComposerContext();
@@ -291,7 +295,7 @@ export function EditorToolbar({
     const saved = selection.current?.clone() ?? null;
     await upload.run(async () => {
       const attachment = await uploadAttachment(file);
-      if (!isSafeRichTextUrl(attachment.url, attachment.kind === "image"))
+      if (attachment.kind === "image" ? !isImageUrl(attachment.url) : !isSafeRichTextUrl(attachment.url))
         throw new Error(
           messages.unsafeAttachment,
         );

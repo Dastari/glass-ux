@@ -44,6 +44,7 @@ export const richTextMessages = defineMessages("richText", {
   codeBlock: 'Code block',
   visual: 'Visual',
   markdown: 'Markdown',
+  html: "HTML",
   mentions: 'Mentions',
   commands: 'Commands',
 })

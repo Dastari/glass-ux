@@ -1,6 +1,6 @@
 # Rich text
 
-`RichTextInput` edits Markdown visually by default. The optional Markdown view exposes
+`RichTextInput` edits Markdown, or HTML with `format="html"`, visually by default. The optional Markdown view exposes
 the source of the same document. `RichTextField` binds the string to TanStack Form with
 the shared Field label and reserved validation message. `RichTextSkeleton` reserves the
 toolbar and content geometry while a document loads. The editor engine is a lazy import.
@@ -65,8 +65,8 @@ so a table appears as lines of pipes. Select source mode to edit them, and use
 Switching views preserves the supplied Markdown exactly and emits no value change. Visual
 content changes emit equivalent Markdown with canonical formatting; unsupported syntax
 may be escaped as literal text. External `value` replacements update both views and clear
-the previous visual undo history. Raw HTML is shown as text, never interpreted. Neither
-HTML nor Lexical JSON is a persistence format for this field.
+the previous visual undo history. In the Markdown format, raw HTML is shown as text, never
+interpreted, and Lexical JSON is never a persistence format. For HTML, use the HTML format.
 
 `minHeight` and `maxHeight` bound content height in CSS pixels (160 and 480 by default),
 excluding the toolbar. Content scrolls beyond `maxHeight`. `resize` enables a vertical grip
@@ -97,6 +97,63 @@ a normal click; selecting link text does not navigate. Links open in a new tab w
 URL syntax and scheme safety; the application owns trusted-domain rules, authorization,
 custom wording and any other business policy.
 Applications own storage, authorization, document IDs, revisions and save operations.
+
+## HTML format
+
+`format="html"` makes the value an HTML fragment, for mail and other documents that must
+reach their reader as HTML. `value`, `defaultValue`, `onValueChange`, form submission and the
+source view (named HTML) all use HTML; nothing passes through Markdown. Markdown stays the
+default, and a Markdown document never loads the HTML code.
+
+```tsx
+const quote = useRef<RichTextHandle>(null);
+
+<RichTextInput
+  format="html"
+  value={html}
+  onValueChange={setHtml}
+  sanitizeHtml={(html, source) => mySanitizer(html)}
+  resolveImage={(src) => attachmentPreviews.get(src)}
+  editorRef={quote}
+/>;
+
+// Reply above a quoted message, with the caret at the top.
+quote.current?.insertHtml(`<blockquote type="cite">${original}</blockquote>`, { preserve: true });
+quote.current?.focus("start");
+```
+
+The editable part holds paragraphs, line breaks, headings, quotes, code blocks, nested lists,
+links, images (with `width` and `height`), bold, italic, underline, strike-through, alignment,
+and the text colour, background, font family and size set on a `span` or `font`. Other markup
+in the editable part is simplified to that subset.
+
+Content that must stay as it is goes in a kept block. Each outermost element matching
+`preserve` is kept whole and exported exactly as it came in. The default matches a mail
+client's quoted message (`blockquote[type="cite"]`, Gmail's `.gmail_quote`), any table, and
+`[data-preserve]`; pass `""` to convert everything. Edits elsewhere never rewrite it. A kept
+block shows in a sandboxed frame: no scripts, forms or navigation, and a content security policy
+that loads only `data:` and `blob:` images, so tracking images and CSS requests stay
+blocked. `remoteImages` lets http(s) images load. In dark mode the preview is inverted, with
+images restored, as a best effort; the value is unchanged. Above the frame, Edit as text turns
+the block into editable content and loses what the editor cannot show, which suits someone
+replying inside the quote. Remove deletes it, and both can be undone. The editor keeps a paragraph
+before the first kept block and after the last, so the caret always has somewhere to go.
+
+`sanitizeHtml(html, source)` belongs to the application. It runs on every input path (`value`
+and reopened drafts, pastes, `insertHtml`) before the editor parses the HTML, and sets the policy
+for tags, attributes, CSS and URLs. After it, the editor always removes scripts, frames, forms,
+event-handler attributes, `srcdoc` and executable URLs. Source-view text reaches `onValueChange`
+as typed and is cleaned when the document takes it in, so sanitize what you send as well.
+
+`resolveImage(src)` returns the address to show an image from (a `blob:` URL of an attachment
+for its `cid:` reference), or undefined for a placeholder. Only the preview uses it; the
+document keeps the original `src`. With no resolved address and `remoteImages` off, an image shows
+as "Image not shown" and its alternative text. In the HTML format, `uploadAttachment` may return a
+`cid:` image URL.
+
+`htmlToPlainText(html)` writes the plain-text alternative for a `text/plain` part: a blank line
+between paragraphs, `> ` before quoted lines, list markers, link addresses after their text,
+image alternative text in brackets, and tab-separated table cells. It needs a DOM.
 
 `richTextSchema({ required, maxLength })` validates a Markdown string with shared empty and
 required semantics. `maxLength` counts UTF-16 code units, including Markdown syntax.

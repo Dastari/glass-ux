@@ -23,18 +23,26 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import {
   $getNodeByKey,
+  $getRoot,
   $setSelection,
   CLEAR_HISTORY_COMMAND,
   SKIP_DOM_SELECTION_TAG,
+  type HTMLConfig,
+  type Klass,
+  type LexicalEditor,
+  type LexicalNode,
+  type LexicalNodeReplacement,
 } from "lexical";
 import {
   useEffect,
   useCallback,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type CSSProperties,
   type InputHTMLAttributes,
+  type ReactNode,
   type Ref,
 } from "react";
 import { cx } from "../../lib/cx.js";
@@ -45,12 +53,64 @@ import { MarkdownImageNode } from "./image-node.js";
 import { MARKDOWN_LINK_NODES } from "./link-node.js";
 import { LinkActivation } from "./link-activation.js";
 import { MARKDOWN_TRANSFORMERS } from "./markdown.js";
-import type { RichTextInputProps, RichTextView } from "./rich-text.js";
+import type { RichTextHandle, RichTextInputProps, RichTextView } from "./rich-text.js";
 import { isSafeRichTextUrl } from "./urls.js";
 import { TypeaheadPlugin } from "./typeahead-plugin.js";
 import { richTextViews } from "./view-options.js";
 
 const EXTERNAL_TAG = "glass-rich-text-source";
+
+/** How a document is stored: the nodes it needs and its conversion to and from the value. */
+export interface EditorFormat {
+  /** The source view's name and the value's language. */
+  kind: "markdown" | "html";
+  /** Nodes beyond the shared set. */
+  nodes?: readonly (Klass<LexicalNode> | LexicalNodeReplacement)[];
+  /** DOM conversions for pasted and imported HTML. */
+  html?: HTMLConfig;
+  /** Replace the document with `value`, inside an update. */
+  $import: (editor: LexicalEditor, value: string) => void;
+  /** The document as a value, inside a read. */
+  $export: () => string;
+  /** Which uploaded image addresses the document may hold. */
+  isImageUrl?: (url: string) => boolean;
+  /** Insert a fragment after the caret's block, inside an update. HTML only. */
+  $insertHtml?: (editor: LexicalEditor, html: string, options: { preserve?: boolean }) => void;
+}
+
+const MARKDOWN_FORMAT: EditorFormat = {
+  kind: "markdown",
+  $import: (_editor, value) =>
+    $convertFromMarkdownString(value, MARKDOWN_TRANSFORMERS, undefined, false),
+  $export: () => $convertToMarkdownString(MARKDOWN_TRANSFORMERS, undefined, false),
+};
+
+/** The host's handle: focus at an end, and insert HTML below the caret. */
+function HandlePlugin({ handle, format }: { handle?: Ref<RichTextHandle>; format: EditorFormat }) {
+  const [editor] = useLexicalComposerContext();
+  useImperativeHandle(
+    handle,
+    () => ({
+      focus(at) {
+        if (at)
+          editor.update(() => {
+            if (at === "end") $getRoot().selectEnd();
+            else $getRoot().selectStart();
+          });
+        editor.focus();
+      },
+      insertHtml(html, options = {}) {
+        if (!format.$insertHtml) {
+          if (import.meta.env.DEV) console.error('RichTextInput: insertHtml needs format="html".');
+          return;
+        }
+        editor.update(() => format.$insertHtml!(editor, html, options));
+      },
+    }),
+    [editor, format],
+  );
+  return null;
+}
 const THEME = {
   paragraph: "fa-rich-text-paragraph",
   quote: "fa-rich-text-quote",
@@ -97,14 +157,16 @@ function TaskListSemantics() {
   return null;
 }
 
-/** Keep Markdown ownership outside Lexical. Imports never trigger a value-change callback. */
-function MarkdownState({
+/** Keep the value's ownership outside Lexical. Imports never trigger a value-change callback. */
+function DocumentState({
+  format,
   value,
   onValueChange,
   editable,
 }: {
+  format: EditorFormat;
   value: string;
-  /** Called with the document as Markdown after each edit that changes it; not for updates applied from `value`. */
+  /** Called with the document as a value after each edit that changes it; not for updates applied from `value`. */
   onValueChange?: (value: string) => void;
   editable: boolean;
 }) {
@@ -119,17 +181,11 @@ function MarkdownState({
     callback.current = onValueChange;
   }, [onValueChange]);
   useEffect(() => {
-    canonical.current = editor
-      .getEditorState()
-      .read(() =>
-        $convertToMarkdownString(MARKDOWN_TRANSFORMERS, undefined, false),
-      );
+    canonical.current = editor.getEditorState().read(format.$export);
     return editor.registerUpdateListener(
       ({ editorState, dirtyElements, dirtyLeaves, tags }) => {
         if (!dirtyElements.size && !dirtyLeaves.size) return;
-        const next = editorState.read(() =>
-          $convertToMarkdownString(MARKDOWN_TRANSFORMERS, undefined, false),
-        );
+        const next = editorState.read(format.$export);
         if (tags.has(EXTERNAL_TAG)) {
           canonical.current = next;
           return;
@@ -141,7 +197,7 @@ function MarkdownState({
         callback.current?.(next);
       },
     );
-  }, [editor]);
+  }, [editor, format]);
   useEffect(() => {
     editor.setEditable(editable);
     const echoed = unechoed.current.indexOf(value);
@@ -154,18 +210,13 @@ function MarkdownState({
     unechoed.current = [];
     editor.update(
       () => {
-        $convertFromMarkdownString(
-          value,
-          MARKDOWN_TRANSFORMERS,
-          undefined,
-          false,
-        );
+        format.$import(editor, value);
         $setSelection(null);
       },
       { tag: [EXTERNAL_TAG, SKIP_DOM_SELECTION_TAG], discrete: true },
     );
     editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
-  }, [editor, value, editable]);
+  }, [editor, format, value, editable]);
   return null;
 }
 
@@ -306,7 +357,7 @@ function EditorContent({
         }
         ErrorBoundary={LexicalErrorBoundary}
       />
-      {view === "markdown" ? (
+      {view !== "visual" ? (
         <Textarea
           {...aria}
           id={id}
@@ -333,8 +384,15 @@ function EditorContent({
   );
 }
 
-/** Lazy internal engine. The public entry imports no Lexical runtime until used. */
-export default function RichTextEditor({
+/** Lazy internal engine for the Markdown format. The public entry imports no Lexical runtime until used. */
+export default function RichTextEditor(props: RichTextInputProps) {
+  return <RichTextEngine {...props} format={MARKDOWN_FORMAT} />;
+}
+
+/** The editor shared by both formats; `children` adds a format's plugins inside the composer. */
+export function RichTextEngine({
+  format,
+  children,
   value = "",
   onValueChange,
   view: controlledView,
@@ -355,13 +413,23 @@ export default function RichTextEditor({
   onError,
   mentions,
   slashCommands,
+  editorRef,
+  sanitizeHtml: _sanitize,
+  preserve: _preserve,
+  resolveImage: _resolve,
+  remoteImages: _remote,
   ...props
-}: RichTextInputProps) {
+}: Omit<RichTextInputProps, "format"> & {
+  format: EditorFormat;
+  children?: ReactNode;
+}) {
   const messages = useMessages(richTextMessages)
   const placeholder = placeholderProp ?? messages.writeADocument
 
   const [innerView, setView] = useState<RichTextView>(defaultView);
-  const view = sourceView ? (controlledView ?? innerView) : "visual";
+  const chosen = sourceView ? (controlledView ?? innerView) : "visual";
+  // Either source name opens the source view of whichever format the document uses.
+  const view: RichTextView = chosen === "visual" ? "visual" : format.kind;
   const namespace = useId();
   const [config] = useState(() => ({
     namespace,
@@ -374,15 +442,12 @@ export default function RichTextEditor({
       ListItemNode,
       ...MARKDOWN_LINK_NODES,
       MarkdownImageNode,
+      ...(format.nodes ?? []),
     ],
+    html: format.html,
     theme: THEME,
-    editorState: () => {
-      $convertFromMarkdownString(
-        value,
-        MARKDOWN_TRANSFORMERS,
-        undefined,
-        false,
-      );
+    editorState: (editor: LexicalEditor) => {
+      format.$import(editor, value);
       $setSelection(null);
     },
     onError: (error: Error) => {
@@ -413,17 +478,18 @@ export default function RichTextEditor({
       <LexicalComposer initialConfig={config}>
         <div className="fa-rich-text-toolbar">
           <EditorToolbar
-            disabled={disabled || readOnly || view === "markdown"}
+            disabled={disabled || readOnly || view !== "visual"}
             uploadAttachment={props.uploadAttachment}
             attachmentAccept={props.attachmentAccept}
             onAttachmentError={props.onAttachmentError}
+            isImageUrl={format.isImageUrl}
           />
           {sourceView ? (
             <div className="fa-rich-text-modes-slot">
               <Segmented
                 className="fa-rich-text-modes"
                 size="sm"
-                options={richTextViews(messages)}
+                options={richTextViews(messages, format.kind)}
                 value={view}
                 disabled={disabled}
                 aria-label={messages.documentView}
@@ -435,7 +501,8 @@ export default function RichTextEditor({
             </div>
           ) : null}
         </div>
-        <MarkdownState
+        <DocumentState
+          format={format}
           value={value}
           onValueChange={onValueChange}
           editable={!disabled && !readOnly && view === "visual"}
@@ -464,6 +531,8 @@ export default function RichTextEditor({
         {(mentions || slashCommands) && view === "visual" && !disabled && !readOnly ? (
           <TypeaheadPlugin mentions={mentions} slashCommands={slashCommands} />
         ) : null}
+        <HandlePlugin handle={editorRef} format={format} />
+        {children}
       </LexicalComposer>
     </div>
   );

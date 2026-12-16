@@ -24,9 +24,31 @@ import { richTextViews } from "./view-options.js";
 import { BlockStyleLabel } from "./block-style.js";
 
 const Editor = /* @__PURE__ */ lazy(() => import("./rich-text-editor.js"));
+const HtmlEditor = /* @__PURE__ */ lazy(() => import("./html-editor.js"));
 
-/** The rendered editor or the Markdown source of the same document. */
-export type RichTextView = "visual" | "markdown";
+/**
+ * The rendered editor or the source of the same document: `markdown` for the Markdown format,
+ * `html` for the HTML format. Either source name opens the source of the document's format.
+ */
+export type RichTextView = "visual" | "markdown" | "html";
+
+/** How the value is written. */
+export type RichTextFormat = "markdown" | "html";
+
+import type { RichTextHtmlSource } from "./html.js";
+export type { RichTextHtmlSource } from "./html.js";
+
+/** The host's handle on an editor, through `editorRef`. */
+export interface RichTextHandle {
+  /** Focus the document; `at` moves the caret to its start or end first. */
+  focus: (at?: "start" | "end") => void;
+  /**
+   * Insert an HTML fragment after the block holding the caret, or at the end with no caret,
+   * leaving the caret where it is: a quoted message below a reply. `preserve` keeps the whole
+   * fragment as one block, exported unchanged. HTML format only.
+   */
+  insertHtml: (html: string, options?: { preserve?: boolean }) => void;
+}
 
 /** A file uploaded by the host. Only its Markdown URL and label enter the document. */
 export interface RichTextAttachment {
@@ -93,19 +115,50 @@ export interface RichTextCommand {
 }
 
 export interface RichTextInputProps {
-  /** Controlled Markdown source. HTML and editor JSON are never emitted. */
+  /** Controlled document, in `format`. Editor JSON is never emitted. */
   value?: string;
-  /** Initial Markdown when the host does not control value. Default empty. */
+  /** Initial document when the host does not control value. Default empty. */
   defaultValue?: string;
-  /** The next Markdown after an edit. View changes do not rewrite the document. */
-  onValueChange?: (markdown: string) => void;
+  /** The next document after an edit, in `format`. View changes do not rewrite the document. */
+  onValueChange?: (value: string) => void;
+  /**
+   * `markdown` (default) or `html`. With `html`, the value, form submission and source view are
+   * HTML fragments, never converted through Markdown: for mail and other HTML documents.
+   */
+  format?: RichTextFormat;
+  /**
+   * HTML format: the host's sanitizer, run on every HTML that enters the editor (the value, a
+   * paste, `insertHtml`) before it is parsed. It sets the policy: allowed tags, attributes, CSS
+   * and URLs. After it the editor always removes scripts, frames, forms, event handlers and
+   * executable URLs. Source-view text reaches `onValueChange` as typed and is sanitized when
+   * the document takes it in.
+   */
+  sanitizeHtml?: (html: string, source: RichTextHtmlSource) => string;
+  /**
+   * HTML format: a selector for elements kept whole, exported exactly as they came in, rather
+   * than converted into editable text. Default: quoted messages (`blockquote[type="cite"]`,
+   * `.gmail_quote`), tables and `[data-preserve]`. Each shows in an isolated preview that loads
+   * nothing but resolved images, with Edit as text (losing what the editor cannot represent) and
+   * Remove. Pass "" to convert everything.
+   */
+  preserve?: string;
+  /**
+   * HTML format: the address to show an image from, for `cid:` and other references the host
+   * owns (a `blob:` URL of an attachment). Only the preview uses it; the document keeps the
+   * original `src`. Return undefined for a placeholder. Keep the function stable.
+   */
+  resolveImage?: (src: string) => string | undefined;
+  /** HTML format: load remote (http) images in the document and in kept blocks. Default false. */
+  remoteImages?: boolean;
+  /** The host's handle: focus at the start or end, and insert HTML below the caret. */
+  editorRef?: Ref<RichTextHandle>;
   /** Controlled presentation. Default visual; the visual view is directly editable. */
   view?: RichTextView;
   /** Initial presentation for an uncontrolled view. Default visual. */
   defaultView?: RichTextView;
-  /** Called when a person chooses Visual or Markdown. */
+  /** Called when a person chooses Visual or the source view. */
   onViewChange?: (view: RichTextView) => void;
-  /** Offer the Markdown source view. Labels become named Eye/Code icons before formatting wraps. Default true. */
+  /** Offer the source view (Markdown or HTML). Labels become named Eye/Code icons before formatting wraps. Default true. */
   sourceView?: boolean;
   /** Prompt shown in an empty document. Default "Write a document…". */
   placeholder?: string;
@@ -117,7 +170,7 @@ export interface RichTextInputProps {
   invalid?: boolean;
   /** Announce that the document is required. Validate with richTextSchema. */
   required?: boolean;
-  /** Native form field name; its value is Markdown. */
+  /** Native form field name; its value is the document in `format`. */
   name?: string;
   /** ID of the active editing surface. Field supplies a label when wrapped. */
   id?: string;
@@ -162,7 +215,7 @@ export interface RichTextInputProps {
 }
 
 /**
- * A Markdown document with an editable visual view and optional source view. The toolbar
+ * A Markdown or HTML document with an editable visual view and optional source view. The toolbar
  * uses Glass UX Button, Segmented, Menu and Popover controls. Supports paragraphs,
  * headings, quotes, fenced code, bold, italic, inline code, strike-through, lists,
  * task lists, links and inline images. Choose Quote from Block style for Markdown blockquotes.
@@ -176,6 +229,7 @@ export function RichTextInput({
   value,
   defaultValue = "",
   onValueChange,
+  format = "markdown",
   minHeight = 160,
   maxHeight = 480,
   className,
@@ -183,6 +237,7 @@ export function RichTextInput({
   ...props
 }: RichTextInputProps) {
   const [inner, setInner] = useState(defaultValue);
+  const Engine = format === "html" ? HtmlEditor : Editor;
   const markdown = value ?? inner;
   const bounds = {
     minHeight: Math.max(40, minHeight),
@@ -198,7 +253,7 @@ export function RichTextInput({
         <RichTextSkeleton {...bounds} className={className} style={style} />
       }
     >
-      <Editor
+      <Engine
         {...props}
         {...bounds}
         className={className}
@@ -322,7 +377,7 @@ export interface RichTextFieldProps
       | "className"
     > {}
 
-/** Markdown input bound to a string form field, with Field label and reserved validation. */
+/** Markdown or HTML input bound to a string form field, with Field label and reserved validation. */
 export function RichTextField({
   label,
   hint,

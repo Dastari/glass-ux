@@ -1472,6 +1472,7 @@ export default defineMessagePack("zh-Hans", {
     codeBlock: "代码块",
     visual: "可视化",
     markdown: "Markdown",
+    html: "HTML",
     mentions: "提及",
     commands: "命令",
   },
@@ -2831,5 +2832,14 @@ export default defineMessagePack("zh-Hans", {
   splitButton: {
     moreOptions: (action) => `${action}的更多选项`,
     options: "更多选项",
+  },
+  richTextHtml: {
+    keptFormatting: "原始格式",
+    editAsText: "作为文本编辑",
+    editAsTextHint: "使此内容可编辑。编辑器无法显示的表格、颜色和布局将会丢失。",
+    removeKept: "移除此内容",
+    keptPreview: "保留原始格式的内容预览",
+    imageNotShown: "图片未显示",
+    imageNotShownNamed: (alt) => `图片未显示：${alt}`,
   },
 }) as CatalogueMessagePack

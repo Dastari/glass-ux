@@ -1472,6 +1472,7 @@ export default defineMessagePack("de", {
     codeBlock: "Codeblock",
     visual: "Visuell",
     markdown: "Markdown",
+    html: "HTML",
     mentions: "Erwähnungen",
     commands: "Befehle",
   },
@@ -2831,5 +2832,14 @@ export default defineMessagePack("de", {
   splitButton: {
     moreOptions: (action) => `Weitere Optionen: ${action}`,
     options: "Weitere Optionen",
+  },
+  richTextHtml: {
+    keptFormatting: "Originalformatierung",
+    editAsText: "Als Text bearbeiten",
+    editAsTextHint: "Macht den Inhalt bearbeitbar. Tabellen, Farben und Layout, die der Editor nicht darstellen kann, gehen verloren.",
+    removeKept: "Diesen Inhalt entfernen",
+    keptPreview: "Vorschau des Inhalts mit Originalformatierung",
+    imageNotShown: "Bild nicht angezeigt",
+    imageNotShownNamed: (alt) => `Bild nicht angezeigt: ${alt}`,
   },
 }) as CatalogueMessagePack

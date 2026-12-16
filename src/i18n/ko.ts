@@ -1472,6 +1472,7 @@ export default defineMessagePack("ko", {
     codeBlock: "코드 블록",
     visual: "편집 화면",
     markdown: "Markdown",
+    html: "HTML",
     mentions: "멘션",
     commands: "명령",
   },
@@ -2831,5 +2832,14 @@ export default defineMessagePack("ko", {
   splitButton: {
     moreOptions: (action) => `${action} 추가 옵션`,
     options: "추가 옵션",
+  },
+  richTextHtml: {
+    keptFormatting: "원래 서식",
+    editAsText: "텍스트로 편집",
+    editAsTextHint: "이 내용을 편집할 수 있게 합니다. 편집기가 표시할 수 없는 표, 색상, 레이아웃은 사라집니다.",
+    removeKept: "이 내용 제거",
+    keptPreview: "원래 서식으로 보존된 내용 미리보기",
+    imageNotShown: "이미지가 표시되지 않음",
+    imageNotShownNamed: (alt) => `이미지가 표시되지 않음: ${alt}`,
   },
 }) as CatalogueMessagePack

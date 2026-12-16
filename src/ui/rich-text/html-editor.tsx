@@ -50,7 +50,8 @@ export default function RichTextHtmlEditor({
     };
   }, []);
   const options = useRef<HtmlOptions>({ sanitizeHtml, preserve, onDiscard: onDiscard ? emitDiscard : undefined });
-  options.current = { sanitizeHtml, preserve, onDiscard: onDiscard ? emitDiscard : undefined };
+  // Keep fields the engine records on it (the direction of the last import) across renders.
+  options.current = { ...options.current, sanitizeHtml, preserve, onDiscard: onDiscard ? emitDiscard : undefined };
   const [format] = useState<EditorFormat>(() => ({
     kind: "html",
     nodes: [HtmlBlockNode],

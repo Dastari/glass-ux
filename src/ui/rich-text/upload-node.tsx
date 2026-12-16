@@ -48,6 +48,7 @@ import { Button } from "../button/index.js";
 import { Spinner } from "../spinner/index.js";
 import { MarkdownImageNode } from "./image-node.js";
 import { richTextMessages } from "./messages.js";
+import { richTextUploadMessages } from "./upload-messages.js";
 import type {
   RichTextAttachment,
   RichTextImageSource,
@@ -522,7 +523,7 @@ const noopSubscribe = () => () => {};
 function UploadPlaceholder({ uploadId, name }: { uploadId: string; name: string }) {
   const controller = useContext(UploadContext);
   const editable = useLexicalEditable();
-  const messages = useMessages(richTextMessages);
+  const messages = { ...useMessages(richTextMessages), ...useMessages(richTextUploadMessages) };
   const record = useSyncExternalStore(
     controller ? controller.subscribe : noopSubscribe,
     () => controller?.getSnapshot(uploadId),

@@ -1475,11 +1475,6 @@ export default defineMessagePack("ja", {
     html: "HTML",
     mentions: "メンション",
     commands: "コマンド",
-    uploadingFile: (name) => `${name}をアップロード中…`,
-    uploadFailed: (name, reason) => `${name}のアップロードに失敗しました: ${reason}`,
-    cancelUpload: "キャンセル",
-    retryUpload: "再試行",
-    removeUpload: "削除",
   },
   addressField: {
     street: "通り",
@@ -2895,5 +2890,12 @@ export default defineMessagePack("ja", {
     removeImage: "削除",
     imageNotReplaced: "画像を置き換えられませんでした",
     replaceImageInvalid: "アップロードしたファイルは安全なURLの画像である必要があります",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `${name}をアップロード中…`,
+    uploadFailed: (name, reason) => `${name}のアップロードに失敗しました: ${reason}`,
+    cancelUpload: "キャンセル",
+    retryUpload: "再試行",
+    removeUpload: "削除",
   },
 }) as CatalogueMessagePack

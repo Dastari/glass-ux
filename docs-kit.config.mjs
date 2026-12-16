@@ -394,8 +394,11 @@ const budgets = [
   { entry: 'glass-ux/emoji-picker', named: 'EmojiPicker', gzip: 75_000, forbid: ['dist/ui/emoji-picker/emoji-data.js', 'lexical'] },
   { entry: 'glass-ux/emoji-picker', named: 'EmojiPopover', gzip: 53_000, forbid: ['dist/ui/emoji-picker/emoji-data.js', 'dist/ui/emoji-picker/emoji-picker.js', 'lexical'] },
   { entry: 'glass-ux/phone-field', named: 'PhoneField', gzip: 75_000, forbid: ['libphonenumber-js'] },
-  // Measured 65.6 KB in 0.21: 65.4 before, plus the switch to the lazy HTML engine and its view label. Neither engine nor @lexical/html loads with the entry.
-  { entry: 'glass-ux/rich-text', named: 'RichTextInput', gzip: 68_000, forbid: ['lexical', '@lexical/rich-text', '@lexical/html', 'react-markdown'] },
+  // Measured 66.8 KB in 0.21: 65.4 before, plus the switch to the lazy HTML engine and its view label (0.2),
+  // and 1.2 KB of icons that only the lazy image, upload and text-style controls draw: the entry's
+  // skeleton and Button already import the icon module, so a bundler keeps every icon used anywhere
+  // in the graph in the entry's chunk. Neither engine nor @lexical/html loads with the entry.
+  { entry: 'glass-ux/rich-text', named: 'RichTextInput', gzip: 69_000, forbid: ['lexical', '@lexical/rich-text', '@lexical/html', 'react-markdown'] },
   // Measured 10.6 KB: the reader and ScrollArea. The Markdown renderer and its parser load on demand, and the editor never.
   { entry: 'glass-ux/rich-text-reader', named: 'RichTextReader', gzip: 12_000, forbid: ['lexical', '@lexical/rich-text', 'react-markdown', 'rehype-sanitize', 'shiki', 'dist/ai/markdown/markdown.js'] },
   // The list that RichTextInput drives lives outside the editor: importing it brings in no Lexical.

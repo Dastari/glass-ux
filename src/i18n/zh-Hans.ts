@@ -1475,11 +1475,6 @@ export default defineMessagePack("zh-Hans", {
     html: "HTML",
     mentions: "提及",
     commands: "命令",
-    uploadingFile: (name) => `正在上传 ${name}…`,
-    uploadFailed: (name, reason) => `${name} 失败：${reason}`,
-    cancelUpload: "取消",
-    retryUpload: "重试",
-    removeUpload: "移除",
   },
   addressField: {
     street: "街道",
@@ -2895,5 +2890,12 @@ export default defineMessagePack("zh-Hans", {
     removeImage: "移除",
     imageNotReplaced: "图片未替换",
     replaceImageInvalid: "上传的文件必须是带有安全 URL 的图片",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `正在上传 ${name}…`,
+    uploadFailed: (name, reason) => `${name} 失败：${reason}`,
+    cancelUpload: "取消",
+    retryUpload: "重试",
+    removeUpload: "移除",
   },
 }) as CatalogueMessagePack

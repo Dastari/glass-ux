@@ -465,11 +465,15 @@ const INLINE_STYLES = new Set([
 const BLOCK_STYLES = new Set(["text-align", "margin-left", "padding-inline-start"]);
 
 /** Record elements, unsafe link targets and inline CSS outside kept blocks that editable import drops. */
-function collectEditableDiscards(body: HTMLElement, dropped: HtmlDiscardCollector) {
+// The styles an aligned image's export writes, which import reads back as its alignment.
+const IMAGE_ALIGN_STYLE = /^(display|float|margin(-(top|right|bottom|left|inline|block)(-(start|end))?)?)$/;
+
+function collectEditableDiscards(body: HTMLElement, dropped: HtmlDiscardCollector, rtl: boolean) {
   for (const element of body.querySelectorAll("*")) {
     const tag = element.localName;
     if (tag === PRESERVE_TAG) continue;
     if (!EDITABLE_ELEMENTS.has(tag)) dropped.elements.add(tag);
+    const aligned = tag === "img" && Boolean(readImageAlign(element as HTMLElement, rtl));
     const rawStyle = element.getAttribute("style");
     if (rawStyle) {
       for (const part of rawStyle.split(";")) {
@@ -478,6 +482,7 @@ function collectEditableDiscards(body: HTMLElement, dropped: HtmlDiscardCollecto
         const property = part.slice(0, colon).trim().toLowerCase();
         const value = part.slice(colon + 1).trim();
         if (!property || !value) continue;
+        if (aligned && IMAGE_ALIGN_STYLE.test(property)) continue;
         if (INLINE_STYLE_ELEMENTS.has(tag) && INLINE_STYLES.has(property)) {
           if (
             (TEXT_STYLES as readonly string[]).includes(property) &&
@@ -520,7 +525,7 @@ export function $importHtmlNodes(editor: LexicalEditor, html: string, source: Ri
     }
   }
   if (dropped) {
-    collectEditableDiscards(body, dropped);
+    collectEditableDiscards(body, dropped, rtl);
     const report = toDiscardReport(source, dropped);
     if (report) options.onDiscard?.(report);
   }

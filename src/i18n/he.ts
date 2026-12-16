@@ -1475,11 +1475,6 @@ export default defineMessagePack("he", {
     html: "HTML",
     mentions: "אזכורים",
     commands: "פקודות",
-    uploadingFile: (name) => `מעלה את ${name}…`,
-    uploadFailed: (name, reason) => `העלאת ${name} נכשלה: ${reason}`,
-    cancelUpload: "בטל",
-    retryUpload: "נסה שוב",
-    removeUpload: "הסר",
   },
   addressField: {
     street: "רחוב",
@@ -2895,5 +2890,12 @@ export default defineMessagePack("he", {
     removeImage: "הסרה",
     imageNotReplaced: "התמונה לא הוחלפה",
     replaceImageInvalid: "הקובץ שהועלה חייב להיות תמונה עם כתובת URL בטוחה",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `מעלה את ${name}…`,
+    uploadFailed: (name, reason) => `העלאת ${name} נכשלה: ${reason}`,
+    cancelUpload: "בטל",
+    retryUpload: "נסה שוב",
+    removeUpload: "הסר",
   },
 }) as CatalogueMessagePack

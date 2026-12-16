@@ -1475,11 +1475,6 @@ export default defineMessagePack("it", {
     html: "HTML",
     mentions: "Menzioni",
     commands: "Comandi",
-    uploadingFile: (name) => `Caricamento di ${name}…`,
-    uploadFailed: (name, reason) => `${name} non riuscito: ${reason}`,
-    cancelUpload: "Annulla",
-    retryUpload: "Riprova",
-    removeUpload: "Rimuovi",
   },
   addressField: {
     street: "Via",
@@ -2895,5 +2890,12 @@ export default defineMessagePack("it", {
     removeImage: "Rimuovi",
     imageNotReplaced: "Immagine non sostituita",
     replaceImageInvalid: "Il file caricato deve essere un’immagine con un URL sicuro",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `Caricamento di ${name}…`,
+    uploadFailed: (name, reason) => `${name} non riuscito: ${reason}`,
+    cancelUpload: "Annulla",
+    retryUpload: "Riprova",
+    removeUpload: "Rimuovi",
   },
 }) as CatalogueMessagePack

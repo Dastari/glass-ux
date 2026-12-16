@@ -1475,11 +1475,6 @@ export default defineMessagePack("ko", {
     html: "HTML",
     mentions: "멘션",
     commands: "명령",
-    uploadingFile: (name) => `${name} 업로드 중…`,
-    uploadFailed: (name, reason) => `${name} 실패: ${reason}`,
-    cancelUpload: "취소",
-    retryUpload: "재시도",
-    removeUpload: "제거",
   },
   addressField: {
     street: "거리",
@@ -2895,5 +2890,12 @@ export default defineMessagePack("ko", {
     removeImage: "제거",
     imageNotReplaced: "이미지를 바꾸지 못했습니다",
     replaceImageInvalid: "업로드한 파일은 안전한 URL이 있는 이미지여야 합니다",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `${name} 업로드 중…`,
+    uploadFailed: (name, reason) => `${name} 실패: ${reason}`,
+    cancelUpload: "취소",
+    retryUpload: "재시도",
+    removeUpload: "제거",
   },
 }) as CatalogueMessagePack

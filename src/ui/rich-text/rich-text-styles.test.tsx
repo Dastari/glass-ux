@@ -203,6 +203,22 @@ describe("HTML onDiscard reporting", () => {
     expect(onDiscard).not.toHaveBeenCalled();
   });
 
+  it("is not called for an aligned, sized image the editor exported", async () => {
+    const onDiscard = vi.fn();
+    const values: string[] = [];
+    render(
+      <ControlledHtml
+        initial={
+          '<p><img src="https://example.test/a.png" alt="Map" width="120" height="60" style="display: block; margin: 0 auto"></p><p>Next <img src="https://example.test/b.png" alt="Pin" align="left" style="float: left; margin: 0 8px 8px 0"> line</p>'
+        }
+        onDiscard={onDiscard}
+        onChange={(value) => values.push(value)}
+      />,
+    );
+    await screen.findByRole("textbox", { name: "Message" });
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
   it("reports discards on insertHtml (both editable and preserved)", async () => {
     const handle = createRef<RichTextHandle>();
     const reports: RichTextDiscardReport[] = [];

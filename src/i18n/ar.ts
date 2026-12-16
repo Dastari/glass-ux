@@ -1490,11 +1490,6 @@ export default defineMessagePack("ar", {
     html: "HTML",
     mentions: "الإشارات",
     commands: "الأوامر",
-    uploadingFile: (name) => `جارٍ رفع ${name}…`,
-    uploadFailed: (name, reason) => `فشل رفع ${name}: ${reason}`,
-    cancelUpload: "إلغاء",
-    retryUpload: "إعادة المحاولة",
-    removeUpload: "إزالة",
   },
   addressField: {
     street: "الشارع",
@@ -2910,5 +2905,12 @@ export default defineMessagePack("ar", {
     removeImage: "إزالة",
     imageNotReplaced: "تعذّر استبدال الصورة",
     replaceImageInvalid: "يجب أن يكون الملف المرفوع صورة بعنوان URL آمن",
+  },
+  richTextUpload: {
+    uploadingFile: (name) => `جارٍ رفع ${name}…`,
+    uploadFailed: (name, reason) => `فشل رفع ${name}: ${reason}`,
+    cancelUpload: "إلغاء",
+    retryUpload: "إعادة المحاولة",
+    removeUpload: "إزالة",
   },
 }) as CatalogueMessagePack

@@ -8,6 +8,13 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Added
 
+- RichTextInput inline image editing (`glass-ux/rich-text`): selecting an image by pointer or
+  keyboard opens a lazy-loaded options popover to edit alternative text, mark the image decorative
+  (empty `alt`), replace it via `uploadAttachment`, or remove it leaving the caret in place. In
+  `format="html"`, images also support proportional drag and keyboard resizing (clamped to the
+  editor width, with Original size to clear dimensions) and inline, start, centre and end alignment
+  with mail-client-compatible export and round-trip import across LTR and RTL. Every action is
+  undoable, and no controls appear in read-only or disabled mode (#75).
 - RichTextInput `format="html"` (`glass-ux/rich-text`): the value, form submission and source view
   are HTML fragments, never converted through Markdown. Quoted messages, tables and anything
   matching `preserve` are kept whole and exported unchanged, previewed in a sandboxed frame

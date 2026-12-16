@@ -180,7 +180,52 @@ function AttachmentDemo() {
 const NEWSLETTER = `<p>On 14 December 2026, Harbour Weekly &lt;news@harbour.example&gt; wrote:</p><blockquote type="cite"><table width="560" cellpadding="0" cellspacing="0" style="border-collapse: collapse; font-family: Georgia, serif; color: #1f2933;"><tbody><tr><td style="padding: 16px; background: #eef4fb;"><img src="cid:logo@harbour.example" alt="Harbour Weekly" width="140" height="36"></td></tr><tr><td style="padding: 16px;"><h2 style="margin: 0 0 8px; font-size: 20px;">Ferry timetable changes</h2><p style="margin: 0 0 12px;">From 3 January the early crossing leaves at <b>6:40 am</b>.</p><table cellpadding="0" cellspacing="0"><tbody><tr><td style="border-radius: 4px; background: #0b62c4;"><a href="https://harbour.example/timetable" style="display: inline-block; padding: 8px 16px; color: #ffffff; text-decoration: none;">See the timetable</a></td></tr></tbody></table></td></tr></tbody></table></blockquote>`; // tokens:allow fixture mail written with its own colours
 
 const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="36"><rect width="140" height="36" rx="6" fill="#0b62c4"/><text x="12" y="24" font-family="Georgia" font-size="15" fill="#fff">Harbour Weekly</text></svg>')}`; // tokens:allow fixture mail written with its own colours
-const resolveLogo = (src: string) => (src === "cid:logo@harbour.example" ? LOGO : undefined);
+const BERTH_MAP = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" rx="8" fill="#e8f1fb"/><rect x="16" y="64" width="208" height="40" rx="6" fill="#0b62c4"/><rect x="32" y="20" width="72" height="32" rx="4" fill="#1f4e79"/><rect x="136" y="20" width="72" height="32" rx="4" fill="#2c6eb5"/><text x="68" y="40" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff">Berth A</text><text x="172" y="40" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff">Berth B</text><text x="120" y="89" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">Harbour Channel</text></svg>')}`; // tokens:allow fixture diagram written with its own colours
+const BERTH_ALT = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" rx="8" fill="#eaf6ef"/><rect x="16" y="64" width="208" height="40" rx="6" fill="#1b6b45"/><text x="120" y="42" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#174c33">North Pier</text><text x="120" y="89" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">Revised Crossing</text></svg>')}`; // tokens:allow fixture diagram written with its own colours
+const resolveLogo = (src: string) =>
+  src === "cid:logo@harbour.example"
+    ? LOGO
+    : src === "cid:berth-map@harbour.example"
+      ? BERTH_MAP
+      : src === "cid:berth-alt@harbour.example"
+        ? BERTH_ALT
+        : undefined;
+
+const IMAGE_NOTE =
+  '<p>Updated berth plan for the early crossing:</p><p><img src="cid:berth-map@harbour.example" alt="Harbour berth map" width="240" height="120"></p><p>Boarding opens ten minutes before departure.</p>';
+
+function HtmlImageDemo() {
+  const [html, setHtml] = useState(IMAGE_NOTE);
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-image-demo">
+      <RichTextInput
+        aria-label="Berth notice"
+        format="html"
+        value={html}
+        onValueChange={setHtml}
+        resolveImage={resolveLogo}
+        uploadAttachment={async (file) => ({
+          kind: "image",
+          url: "cid:berth-alt@harbour.example",
+          label: file.name.replace(/\.[^.]+$/, "") || "Revised berth diagram",
+        })}
+        minHeight={220}
+        maxHeight={480}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => setHtml(IMAGE_NOTE)}>
+          Reset
+        </Button>
+      </div>
+      <details>
+        <summary>HTML value</summary>
+        <pre className="gallery-usage" data-testid="rich-text-image-value">
+          {html}
+        </pre>
+      </details>
+    </div>
+  );
+}
 
 function HtmlMailDemo() {
   const [html, setHtml] = useState(`<p><br></p>${NEWSLETTER}`);
@@ -283,6 +328,13 @@ export default function RichTextSection() {
         layout="stack"
       >
         <HtmlMailDemo />
+      </Specimen>
+      <Specimen
+        title="Inline images"
+        description="Select an image to edit alternative text, mark it decorative, resize proportionally, align it or replace and remove it. Every change can be undone."
+        layout="stack"
+      >
+        <HtmlImageDemo />
       </Specimen>
       <Specimen
         title="Attachments"

@@ -7,6 +7,7 @@ import {
   HTML_IMPORT,
   HtmlBlockNode,
   HtmlPastePlugin,
+  HtmlRtlSyncPlugin,
   type HtmlOptions,
 } from "./html-format.js";
 import { ImagePolicyContext } from "./image-node.js";
@@ -26,7 +27,7 @@ export default function RichTextHtmlEditor({
 }: RichTextInputProps) {
   const options = useRef<HtmlOptions>({ sanitizeHtml, preserve });
   useEffect(() => {
-    options.current = { sanitizeHtml, preserve };
+    options.current = { ...options.current, sanitizeHtml, preserve };
   }, [sanitizeHtml, preserve]);
   const [format] = useState<EditorFormat>(() => ({
     kind: "html",
@@ -41,6 +42,7 @@ export default function RichTextHtmlEditor({
   return (
     <ImagePolicyContext.Provider value={policy}>
       <RichTextEngine {...props} format={format}>
+        <HtmlRtlSyncPlugin value={props.value ?? ""} options={options} />
         <HtmlPastePlugin options={options} />
       </RichTextEngine>
     </ImagePolicyContext.Provider>

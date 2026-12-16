@@ -561246,7 +561246,7 @@
 							}
 						},
 						{
-							"id": 19612,
+							"id": 19616,
 							"name": "attachmentAccept",
 							"variant": "declaration",
 							"kind": 1024,
@@ -561697,7 +561697,7 @@
 							}
 						},
 						{
-							"id": 19613,
+							"id": 19608,
 							"name": "onAttachmentError",
 							"variant": "declaration",
 							"kind": 1024,
@@ -561723,21 +561723,21 @@
 							"type": {
 								"type": "reflection",
 								"declaration": {
-									"id": 19614,
+									"id": 19609,
 									"name": "__type",
 									"variant": "declaration",
 									"kind": 65536,
 									"flags": {},
 									"signatures": [
 										{
-											"id": 19615,
+											"id": 19610,
 											"name": "__type",
 											"variant": "signature",
 											"kind": 4096,
 											"flags": {},
 											"parameters": [
 												{
-													"id": 19616,
+													"id": 19611,
 													"name": "error",
 													"variant": "param",
 													"kind": 32768,
@@ -562263,7 +562263,7 @@
 							}
 						},
 						{
-							"id": 19604,
+							"id": 19612,
 							"name": "resolveImage",
 							"variant": "declaration",
 							"kind": 1024,
@@ -562313,21 +562313,21 @@
 							"type": {
 								"type": "reflection",
 								"declaration": {
-									"id": 19605,
+									"id": 19613,
 									"name": "__type",
 									"variant": "declaration",
 									"kind": 65536,
 									"flags": {},
 									"signatures": [
 										{
-											"id": 19606,
+											"id": 19614,
 											"name": "__type",
 											"variant": "signature",
 											"kind": 4096,
 											"flags": {},
 											"parameters": [
 												{
-													"id": 19607,
+													"id": 19615,
 													"name": "src",
 													"variant": "param",
 													"kind": 32768,
@@ -562638,7 +562638,7 @@
 							}
 						},
 						{
-							"id": 19608,
+							"id": 19604,
 							"name": "uploadAttachment",
 							"variant": "declaration",
 							"kind": 1024,
@@ -562664,21 +562664,21 @@
 							"type": {
 								"type": "reflection",
 								"declaration": {
-									"id": 19609,
+									"id": 19605,
 									"name": "__type",
 									"variant": "declaration",
 									"kind": 65536,
 									"flags": {},
 									"signatures": [
 										{
-											"id": 19610,
+											"id": 19606,
 											"name": "__type",
 											"variant": "signature",
 											"kind": 4096,
 											"flags": {},
 											"parameters": [
 												{
-													"id": 19611,
+													"id": 19607,
 													"name": "file",
 													"variant": "param",
 													"kind": 32768,
@@ -562815,7 +562815,7 @@
 								19589,
 								19590,
 								19578,
-								19612,
+								19616,
 								19577,
 								19624,
 								19623,
@@ -562826,7 +562826,7 @@
 								19598,
 								19584,
 								19603,
-								19613,
+								19608,
 								19591,
 								19599,
 								19574,
@@ -562837,13 +562837,13 @@
 								19622,
 								19576,
 								19583,
-								19604,
+								19612,
 								19617,
 								19626,
 								19625,
 								19595,
 								19580,
-								19608,
+								19604,
 								19585,
 								19575
 							]
@@ -786538,7 +786538,7 @@
 		"19604": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "resolveImage"
+			"qualifiedName": "uploadAttachment"
 		},
 		"19605": {
 			"packageName": "glass-ux",
@@ -786553,12 +786553,12 @@
 		"19607": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "src"
+			"qualifiedName": "file"
 		},
 		"19608": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "uploadAttachment"
+			"qualifiedName": "onAttachmentError"
 		},
 		"19609": {
 			"packageName": "glass-ux",
@@ -786573,17 +786573,17 @@
 		"19611": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "file"
+			"qualifiedName": "error"
 		},
 		"19612": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "attachmentAccept"
+			"qualifiedName": "resolveImage"
 		},
 		"19613": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "onAttachmentError"
+			"qualifiedName": "__type"
 		},
 		"19614": {
 			"packageName": "glass-ux",
@@ -786593,12 +786593,12 @@
 		"19615": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "__type"
+			"qualifiedName": "src"
 		},
 		"19616": {
 			"packageName": "glass-ux",
 			"packagePath": "src/ui/rich-text/rich-text.tsx",
-			"qualifiedName": "error"
+			"qualifiedName": "attachmentAccept"
 		},
 		"19617": {
 			"packageName": "glass-ux",

@@ -114,7 +114,53 @@ const NEWSLETTER = `<p>On 14 December 2026, Harbour Weekly &lt;news@harbour.exam
 
 const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="36"><rect width="140" height="36" rx="6" fill="#0b62c4"/><text x="12" y="24" font-family="Georgia" font-size="15" fill="#fff">Harbour Weekly</text></svg>')}`; // tokens:allow fixture mail written with its own colours
 
-const resolveLogo = (src: string) => (src === "cid:logo@harbour.example" ? LOGO : undefined);
+const BERTH_MAP = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" rx="8" fill="#e8f1fb"/><rect x="16" y="64" width="208" height="40" rx="6" fill="#0b62c4"/><rect x="32" y="20" width="72" height="32" rx="4" fill="#1f4e79"/><rect x="136" y="20" width="72" height="32" rx="4" fill="#2c6eb5"/><text x="68" y="40" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff">Berth A</text><text x="172" y="40" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff">Berth B</text><text x="120" y="89" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">Harbour Channel</text></svg>')}`; // tokens:allow fixture diagram written with its own colours
+
+const BERTH_ALT = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120"><rect width="240" height="120" rx="8" fill="#eaf6ef"/><rect x="16" y="64" width="208" height="40" rx="6" fill="#1b6b45"/><text x="120" y="42" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#174c33">North Pier</text><text x="120" y="89" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">Revised Crossing</text></svg>')}`; // tokens:allow fixture diagram written with its own colours
+
+const resolveLogo = (src: string) =>
+  src === "cid:logo@harbour.example"
+    ? LOGO
+    : src === "cid:berth-map@harbour.example"
+      ? BERTH_MAP
+      : src === "cid:berth-alt@harbour.example"
+        ? BERTH_ALT
+        : undefined;
+const IMAGE_NOTE =
+  '<p>Updated berth plan for the early crossing:</p><p><img src="cid:berth-map@harbour.example" alt="Harbour berth map" width="240" height="120"></p><p>Boarding opens ten minutes before departure.</p>';
+
+function HtmlImageDemo() {
+  const [html, setHtml] = useState(IMAGE_NOTE);
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-image-demo">
+      <RichTextInput
+        aria-label="Berth notice"
+        format="html"
+        value={html}
+        onValueChange={setHtml}
+        resolveImage={resolveLogo}
+        uploadAttachment={async (file) => ({
+          kind: "image",
+          url: "cid:berth-alt@harbour.example",
+          label: file.name.replace(/\.[^.]+$/, "") || "Revised berth diagram",
+        })}
+        minHeight={220}
+        maxHeight={480}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => setHtml(IMAGE_NOTE)}>
+          Reset
+        </Button>
+      </div>
+      <details>
+        <summary>HTML value</summary>
+        <pre className="gallery-usage" data-testid="rich-text-image-value">
+          {html}
+        </pre>
+      </details>
+    </div>
+  );
+}
 
 function HtmlMailDemo() {
   const [html, setHtml] = useState(`<p><br></p>${NEWSLETTER}`);
@@ -213,21 +259,29 @@ export default function RichTextSection() {
         <HtmlMailDemo />
       </Specimen>
       <Specimen
+        title="Inline images"
+        description="Select an image to edit alternative text, mark it decorative, resize proportionally, align it or replace and remove it. Every change can be undone."
+        layout="stack"
+        specimenKey="rich-text:default:4"
+      >
+        <HtmlImageDemo />
+      </Specimen>
+      <Specimen
         title="Attachments"
         description="A host upload adapter adds image or file URLs to Markdown. Glass UX does not store files or grant upload authority."
         layout="stack"
-        specimenKey="rich-text:default:4"
+        specimenKey="rich-text:default:5"
       >
         <AttachmentDemo />
       </Specimen>
       <Specimen
         title="Mentions and slash commands"
         description="Opt in with mentions and slashCommands. Focus stays in the text; the host supplies the people, and a mention with an address becomes a Markdown link."
-        specimenKey="rich-text:default:5"
+        specimenKey="rich-text:default:6"
       >
         <MentionsDemo />
       </Specimen>
-      <Specimen title="States" layout="stack" specimenKey="rich-text:default:6">
+      <Specimen title="States" layout="stack" specimenKey="rich-text:default:7">
         <Field label="Empty document" nativeLabel={false}>
           <RichTextInput minHeight={100} maxHeight={220} />
         </Field>
@@ -265,7 +319,7 @@ export default function RichTextSection() {
         title="Loading geometry"
         description="The skeleton retains the toolbar and content height."
         layout="stack"
-        specimenKey="rich-text:default:7"
+        specimenKey="rich-text:default:8"
       >
         <SwapSlot
           id="rich-text-loading"
@@ -286,7 +340,7 @@ export default function RichTextSection() {
           { id: "tall", label: "Tall narrow 240×640", width: 240, height: 640 },
         ]}
         description="Formatting buttons wrap within the container; the source switch adapts with Segmented. Content scrolls after its maximum height, and either view can be resized vertically."
-        specimenKey="rich-text:default:8"
+        specimenKey="rich-text:default:9"
       >
         <div className="p-2">
           <RichTextInput

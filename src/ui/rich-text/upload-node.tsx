@@ -104,6 +104,7 @@ export function $createAttachmentNode(
       undefined,
       normalizeImageDimension(attachment.width),
       normalizeImageDimension(attachment.height),
+      undefined,
       attachment.id,
     );
   }

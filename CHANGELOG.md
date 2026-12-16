@@ -8,14 +8,6 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Added
 
-- RichTextInput inline image uploads (`glass-ux/rich-text`): clipboard paste and drag-and-drop
-  of image files at the caret or drop position in both Markdown and HTML formats, controlled by
-  `inlineImage(file, source)` so declined files propagate to outer drop zones. Upload
-  placeholders hold the insertion point with pending/Cancel and failed/Retry/Remove states,
-  never export into Markdown or HTML, and revoke temporary preview URLs. `RichTextAttachment`
-  adds optional `id`, `width` and `height`; `onUploadsChange` and `editorRef.current.uploads()`
-  report `{ pending, failed }` counts; `onAssetsChange` reports deduplicated `{ src, id? }`
-  image references across edits, undo and redo.
 - RichTextInput `format="html"` (`glass-ux/rich-text`): the value, form submission and source view
   are HTML fragments, never converted through Markdown. Quoted messages, tables and anything
   matching `preserve` are kept whole and exported unchanged, previewed in a sandboxed frame
@@ -25,6 +17,21 @@ has upgrade steps in the [migration guide](docs/migration.md).
   `htmlToPlainText` writes the plain-text alternative. Text colour, font and alignment survive
   import and export. Markdown documents are unchanged and never load the HTML code. `@lexical/html`
   and `@lexical/clipboard` (already installed with Lexical) are now direct dependencies.
+- RichTextInput inline image uploads (`glass-ux/rich-text`): clipboard paste and drag-and-drop
+  of image files at the caret or drop position in both Markdown and HTML formats, controlled by
+  `inlineImage(file, source)` so declined files propagate to outer drop zones. Upload
+  placeholders hold the insertion point with pending/Cancel and failed/Retry/Remove states,
+  never export into Markdown or HTML, and revoke temporary preview URLs. `RichTextAttachment`
+  adds optional `id`, `width` and `height`; `onUploadsChange` and `editorRef.current.uploads()`
+  report `{ pending, failed }` counts; `onAssetsChange` reports deduplicated `{ src, id? }`
+  image references across edits, undo and redo.
+- RichTextInput inline image editing (`glass-ux/rich-text`): selecting an image by pointer or
+  keyboard opens a lazy-loaded options popover to edit alternative text, mark the image decorative
+  (empty `alt`), replace it via `uploadAttachment`, or remove it leaving the caret in place. In
+  `format="html"`, images also support proportional drag and keyboard resizing (clamped to the
+  editor width, with Original size to clear dimensions) and inline, start, centre and end alignment
+  with mail-client-compatible export and round-trip import across LTR and RTL. Every action is
+  undoable, and no controls appear in read-only or disabled mode (#75).
 - RichTextInput HTML text style controls and discard reporting (`glass-ux/rich-text`): in
   `format="html"`, the toolbar offers Font, Font size, Text colour and Highlight colour controls
   (mail-safe swatches plus custom `ColorPicker`, collapsing into a Text styles menu at narrow

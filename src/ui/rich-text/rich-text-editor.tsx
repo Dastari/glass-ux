@@ -41,6 +41,7 @@ import {
   useContext,
   useId,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -52,7 +53,7 @@ import { cx } from "../../lib/cx.js";
 import { Segmented } from "../segmented/index.js";
 import { Textarea } from "../textarea/index.js";
 import { EditorToolbar } from "./editor-toolbar.js";
-import { $isMarkdownImageNode, MarkdownImageNode } from "./image-node.js";
+import { $isMarkdownImageNode, ImageEditorContext, MarkdownImageNode, type RichTextImageEditorContext } from "./image-node.js";
 import { MARKDOWN_LINK_NODES } from "./link-node.js";
 import { LinkActivation } from "./link-activation.js";
 import { MARKDOWN_TRANSFORMERS } from "./markdown.js";
@@ -85,7 +86,7 @@ export interface EditorFormat {
   /** Replace the document with `value`, inside an update. */
   $import: (editor: LexicalEditor, value: string) => void;
   /** The document as a value, inside a read. */
-  $export: () => string;
+  $export: (editor?: LexicalEditor) => string;
   /** Which uploaded image addresses the document may hold. */
   isImageUrl?: (url: string) => boolean;
   /** Insert a fragment after the caret's block, inside an update. HTML only. */
@@ -325,11 +326,11 @@ function DocumentState({
     callback.current = onValueChange;
   }, [onValueChange]);
   useEffect(() => {
-    canonical.current = editor.getEditorState().read(format.$export);
+    canonical.current = editor.getEditorState().read(() => format.$export(editor));
     return editor.registerUpdateListener(
       ({ editorState, dirtyElements, dirtyLeaves, tags }) => {
         if (!dirtyElements.size && !dirtyLeaves.size) return;
-        const next = editorState.read(format.$export);
+        const next = editorState.read(() => format.$export(editor));
         if (tags.has(EXTERNAL_TAG)) {
           canonical.current = next;
           return;
@@ -605,6 +606,16 @@ export function RichTextEngine({
       if (!onError) console.error("RichTextInput:", error);
     },
   }));
+  const imageEditor = useMemo<RichTextImageEditorContext>(
+    () => ({
+      format: format.kind,
+      uploadAttachment: props.uploadAttachment,
+      attachmentAccept: props.attachmentAccept,
+      onAttachmentError: props.onAttachmentError,
+      isImageUrl: format.isImageUrl ?? ((url) => isSafeRichTextUrl(url, true)),
+    }),
+    [format, props.attachmentAccept, props.onAttachmentError, props.uploadAttachment],
+  );
   return (
     <div
       className={cx("fa-control fa-rich-text", className)}
@@ -625,6 +636,7 @@ export function RichTextEngine({
           onBlur?.(event);
       }}
     >
+      <ImageEditorContext.Provider value={imageEditor}>
       <LexicalComposer initialConfig={config}>
         <UploadProvider
           format={format}
@@ -700,6 +712,7 @@ export function RichTextEngine({
           {children}
         </UploadProvider>
       </LexicalComposer>
+      </ImageEditorContext.Provider>
     </div>
   );
 }

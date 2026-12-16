@@ -18,9 +18,12 @@ import {
   $isParagraphNode,
   $isRangeSelection,
   $isTextNode,
+  $setSelection,
+  CLEAR_HISTORY_COMMAND,
   COMMAND_PRIORITY_LOW,
   DecoratorNode,
   PASTE_COMMAND,
+  SKIP_DOM_SELECTION_TAG,
   type DOMConversionMap,
   type DOMConversionOutput,
   type DOMExportOutput,
@@ -31,8 +34,9 @@ import {
   type SerializedLexicalNode,
   type TextFormatType,
 } from "lexical";
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { IconTrash } from "../../icons/generated/icons.js";
+import { isRtl } from "../../lib/direction.js";
 import { useMessages } from "../../lib/i18n/index.js";
 import { Button } from "../button/index.js";
 import {
@@ -46,7 +50,14 @@ import {
   type RichTextDiscardReport,
   type RichTextHtmlSource,
 } from "./html.js";
-import { $isMarkdownImageNode, ImagePolicyContext, imagePreviewUrl, MarkdownImageNode, type RichTextImagePolicy } from "./image-node.js";
+import {
+  $isMarkdownImageNode,
+  ImagePolicyContext,
+  imagePreviewUrl,
+  MarkdownImageNode,
+  type RichTextImageAlign,
+  type RichTextImagePolicy,
+} from "./image-node.js";
 import { richTextHtmlMessages } from "./html-messages.js";
 import { $isUploadNode } from "./upload-node.js";
 import { isSafeRichTextUrl } from "./urls.js";
@@ -56,6 +67,8 @@ export interface HtmlOptions {
   sanitizeHtml?: (html: string, source: RichTextHtmlSource) => string;
   preserve: string;
   onDiscard?: (report: RichTextDiscardReport) => void;
+  /** Direction active during the last initial value import; synced once the DOM mounts. */
+  importedRtl?: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -302,11 +315,39 @@ function styledText(style: CSSStyleDeclaration, extra: string[] = [], format?: T
 }
 
 let keptStore: string[] = [];
+let importRtl = false;
+
+function isEditorRtl(editor?: LexicalEditor): boolean {
+  const element = editor?.getRootElement() ?? (typeof document !== "undefined" ? document.documentElement : null);
+  if (!element) return false;
+  if (isRtl(element)) return true;
+  return element.closest("[dir]")?.getAttribute("dir")?.toLowerCase() === "rtl";
+}
 
 const dimension = (value: string | null) => {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? Math.round(number) : undefined;
 };
+
+/** Read logical image alignment from mail-compatible physical float/align or block-auto styles. */
+function readImageAlign(element: HTMLElement, rtl: boolean): RichTextImageAlign | undefined {
+  const marked = element.getAttribute("data-glass-align");
+  if (marked === "start" || marked === "center" || marked === "end") return marked;
+  const float = element.style.float.trim().toLowerCase();
+  const attr = element.getAttribute("align")?.trim().toLowerCase();
+  if (float === "inline-start") return "start";
+  if (float === "inline-end") return "end";
+  if (float === "left" || (!float && attr === "left")) return rtl ? "end" : "start";
+  if (float === "right" || (!float && attr === "right")) return rtl ? "start" : "end";
+  const display = element.style.display.trim().toLowerCase();
+  const marginLeft = element.style.marginLeft.trim().toLowerCase();
+  const marginRight = element.style.marginRight.trim().toLowerCase();
+  const marginInline = element.style.getPropertyValue("margin-inline").trim().toLowerCase();
+  if (display === "block" && ((marginLeft === "auto" && marginRight === "auto") || marginInline === "auto")) {
+    return "center";
+  }
+  return undefined;
+}
 
 /** Conversions the HTML format adds to the editor's own. */
 export const HTML_IMPORT: DOMConversionMap = {
@@ -343,6 +384,7 @@ export const HTML_IMPORT: DOMConversionMap = {
           undefined,
           dimension(element.getAttribute("width")),
           dimension(element.getAttribute("height")),
+          readImageAlign(element as HTMLElement, importRtl),
         ),
       };
     },
@@ -365,10 +407,12 @@ function $withoutMarks(nodes: LexicalNode[]): LexicalNode[] {
 
 function $nodesFromBody(editor: LexicalEditor, body: HTMLElement, kept: string[]) {
   keptStore = kept;
+  importRtl = isEditorRtl(editor);
   try {
     return $generateNodesFromDOM(editor, body);
   } finally {
     keptStore = [];
+    importRtl = false;
   }
 }
 
@@ -459,6 +503,22 @@ export function $importHtmlNodes(editor: LexicalEditor, html: string, source: Ri
   const dropped = options.onDiscard ? createDiscardCollector() : undefined;
   const body = cleanHtml(html, source, options.sanitizeHtml, dropped);
   const kept = markPreserved(body, options.preserve);
+  const rtl = isEditorRtl(editor);
+  // A paragraph centred solely around one image represents a centred image, not a centred
+  // text block: transfer the alignment to the image so clearing it leaves a plain paragraph.
+  for (const paragraph of body.querySelectorAll("p")) {
+    if (paragraph.style.textAlign.trim().toLowerCase() !== "center") continue;
+    const meaningful = [...paragraph.childNodes].filter(
+      (child) => !(child.nodeType === 3 && !child.textContent?.trim()),
+    );
+    if (meaningful.length !== 1) continue;
+    const only = meaningful[0];
+    if (only && only.nodeType === 1 && (only as Element).localName === "img") {
+      const image = only as HTMLElement;
+      if (!readImageAlign(image, rtl)) image.setAttribute("data-glass-align", "center");
+      paragraph.style.removeProperty("text-align");
+    }
+  }
   if (dropped) {
     collectEditableDiscards(body, dropped);
     const report = toDiscardReport(source, dropped);
@@ -510,6 +570,7 @@ export function $padKept() {
 
 /** Replace the document with an HTML fragment. */
 export function $replaceWithHtml(editor: LexicalEditor, html: string, options: HtmlOptions) {
+  options.importedRtl = isEditorRtl(editor);
   const root = $getRoot();
   root.clear();
   const blocks = $blocks($importHtmlNodes(editor, html, "value", options));
@@ -570,7 +631,27 @@ function exportText(node: LexicalNode) {
   return style ? `<span style="${escapeAttribute(style)}">${html}</span>` : html;
 }
 
-function exportInline(nodes: LexicalNode[]): string {
+/**
+ * Mail-client alignment attributes for an image:
+ * - Centred images emit `style="display: block; margin: 0 auto"` on the `<img>` (and when the
+ *   image is the sole child of an unaligned `<p>`, `text-align: center` on that `<p>`). Modern
+ *   mail clients (Gmail, Apple Mail, Outlook web, Thunderbird) honour block + auto margins even
+ *   beside text, while classic Windows Outlook ignores `margin: auto` on images and honours
+ *   `<p style="text-align: center">`. Physical `margin: 0 auto` is used rather than
+ *   `margin-inline: auto` because older mail clients drop CSS logical properties.
+ * - Start and end map to physical `left` / `right` for the editor's reading direction (`rtl`),
+ *   emitting both `align` (classic Outlook) and `float` + physical margin (Gmail, Apple Mail,
+ *   webmail), and round-tripping back to `start` / `end` on import in the same direction.
+ */
+function imageAlignAttributes(align: RichTextImageAlign | undefined, rtl: boolean): string[] {
+  if (!align || align === "inline") return [];
+  if (align === "center") return ['style="display: block; margin: 0 auto"'];
+  const side = (align === "start") !== rtl ? "left" : "right";
+  const margin = side === "left" ? "0 12px 8px 0" : "0 0 8px 12px"; // tokens:allow exported mail HTML has no theme tokens
+  return [`align="${side}"`, `style="float: ${side}; margin: ${margin}"`];
+}
+
+function exportInline(nodes: LexicalNode[], rtl: boolean): string {
   let html = "";
   for (const node of nodes) {
     if ($isTextNode(node)) html += exportText(node);
@@ -582,23 +663,24 @@ function exportInline(nodes: LexicalNode[]): string {
         node.__title ? `title="${escapeAttribute(node.__title)}"` : "",
         node.__width ? `width="${node.__width}"` : "",
         node.__height ? `height="${node.__height}"` : "",
+        ...imageAlignAttributes(node.__align, rtl),
       ].filter(Boolean);
       html += `<img ${attributes.join(" ")}>`;
     } else if ($isLinkNode(node)) {
-      const inner = exportInline(node.getChildren());
+      const inner = exportInline(node.getChildren(), rtl);
       const url = node.getURL();
       const title = node.getTitle();
       html += isSafeRichTextUrl(url)
         ? `<a href="${escapeAttribute(url)}"${title ? ` title="${escapeAttribute(title)}"` : ""}>${inner}</a>`
         : inner;
-    } else if ($isElementNode(node)) html += exportInline(node.getChildren());
+    } else if ($isElementNode(node)) html += exportInline(node.getChildren(), rtl);
   }
   return html;
 }
 
-function blockStyle(node: ElementNode) {
+function blockStyle(node: ElementNode, alignOverride?: string) {
   const styles: string[] = [];
-  const align = node.getFormatType();
+  const align = alignOverride ?? node.getFormatType();
   if (align && align !== "left" && align !== "start") styles.push(`text-align: ${align}`);
   // A list item's indent is its nesting, which the nested list already says.
   const indent = $isListItemNode(node) ? 0 : node.getIndent();
@@ -606,7 +688,7 @@ function blockStyle(node: ElementNode) {
   return styles.length ? ` style="${styles.join("; ")}"` : "";
 }
 
-function exportList(list: ListNode): string {
+function exportList(list: ListNode, rtl: boolean): string {
   const type = list.getListType();
   const tag = type === "number" ? "ol" : "ul";
   const start = type === "number" && list.getStart() !== 1 ? ` start="${list.getStart()}"` : "";
@@ -618,30 +700,39 @@ function exportList(list: ListNode): string {
     const nested = children.length === 1 && $isListNode(children[0]) ? children[0] : null;
     if (nested && items.length) {
       // Lexical keeps a nested list in an item of its own; HTML puts it inside the previous item.
-      items[items.length - 1] = items[items.length - 1]!.replace(/<\/li>$/, `${exportList(nested)}</li>`);
+      items[items.length - 1] = items[items.length - 1]!.replace(/<\/li>$/, `${exportList(nested, rtl)}</li>`);
       continue;
     }
     const checked = type === "check" ? ` aria-checked="${item.getChecked() ? "true" : "false"}"` : "";
-    const inner = children.map((child) => ($isListNode(child) ? exportList(child) : exportInline([child]))).join("");
+    const inner = children.map((child) => ($isListNode(child) ? exportList(child, rtl) : exportInline([child], rtl))).join("");
     items.push(`<li${checked}${blockStyle(item)}>${inner}</li>`);
   }
   return `<${tag}${start}${check}>${items.join("")}</${tag}>`;
 }
 
-function exportBlock(node: LexicalNode): string {
+function exportBlock(node: LexicalNode, rtl: boolean): string {
   if ($isHtmlBlockNode(node)) return node.__html;
-  if ($isListNode(node)) return exportList(node);
+  if ($isListNode(node)) return exportList(node, rtl);
   if ($isCodeNode(node)) return `<pre><code>${escapeText(node.getTextContent())}</code></pre>`;
   if (!$isElementNode(node)) return "";
-  const inner = exportInline(node.getChildren());
+  const inner = exportInline(node.getChildren(), rtl);
   if ($isHeadingNode(node)) return `<${node.getTag()}${blockStyle(node)}>${inner}</${node.getTag()}>`;
   if ($isQuoteNode(node)) return `<blockquote${blockStyle(node)}>${inner || "<br>"}</blockquote>`;
-  if ($isParagraphNode(node)) return `<p${blockStyle(node)}>${inner || "<br>"}</p>`;
+  if ($isParagraphNode(node)) {
+    const children = node.getChildren();
+    const soleCenteredImage =
+      !node.getFormatType() &&
+      children.length === 1 &&
+      $isMarkdownImageNode(children[0]) &&
+      children[0].__align === "center";
+    return `<p${soleCenteredImage ? blockStyle(node, "center") : blockStyle(node)}>${inner || "<br>"}</p>`;
+  }
   return `<div>${inner}</div>`;
 }
 
 /** The document as an HTML fragment: no editor classes, theme, placeholders or selection markup. */
-export function $exportHtml(): string {
+export function $exportHtml(editor?: LexicalEditor): string {
+  const rtl = isEditorRtl(editor);
   const children = $getRoot().getChildren();
   // An empty document (or one holding only transient upload placeholders) is an empty string.
   if (
@@ -651,11 +742,32 @@ export function $exportHtml(): string {
     children[0].getChildren().every($isUploadNode)
   )
     return "";
-  return children.map(exportBlock).join("");
+  return children.map((child) => exportBlock(child, rtl)).join("");
 }
 
 // ---------------------------------------------------------------------------------------------
 // Paste
+
+/**
+ * Initial import runs before the editable element mounts, so a scoped `<div dir="rtl">`
+ * ancestor is not yet visible to `isEditorRtl`. Re-import once on mount if direction differs.
+ */
+export function HtmlRtlSyncPlugin({ value, options }: { value: string; options: { current: HtmlOptions } }) {
+  const [editor] = useLexicalComposerContext();
+  useLayoutEffect(() => {
+    const rtl = isEditorRtl(editor);
+    if (options.current.importedRtl === rtl) return;
+    editor.update(
+      () => {
+        $replaceWithHtml(editor, value, options.current);
+        $setSelection(null);
+      },
+      { tag: ["glass-rich-text-source", SKIP_DOM_SELECTION_TAG], discrete: true },
+    );
+    editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
+  }, [editor, options, value]);
+  return null;
+}
 
 /** Pasted HTML goes through the same cleaning and preservation as the value. */
 export function HtmlPastePlugin({ options }: { options: { current: HtmlOptions } }) {

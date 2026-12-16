@@ -8,6 +8,7 @@ import {
   HTML_IMPORT,
   HtmlBlockNode,
   HtmlPastePlugin,
+  HtmlRtlSyncPlugin,
   type HtmlOptions,
 } from "./html-format.js";
 import { HtmlStyleControls } from "./html-style-controls.js";
@@ -65,6 +66,7 @@ export default function RichTextHtmlEditor({
   return (
     <ImagePolicyContext.Provider value={policy}>
       <RichTextEngine {...props} format={format}>
+        <HtmlRtlSyncPlugin value={props.value ?? ""} options={options} />
         <HtmlPastePlugin options={options} />
       </RichTextEngine>
     </ImagePolicyContext.Provider>

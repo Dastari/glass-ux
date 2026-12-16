@@ -173,6 +173,15 @@ as "Image not shown" and its alternative text. In the HTML format, `uploadAttach
 `cid:` image URL along with a session `id`, `width` and `height`; `id` stays on the editor node
 and is reported by `onAssetsChange`, never written into exported HTML or Markdown.
 
+Selecting an image by click or keyboard opens its options popover. Both formats support editing
+alternative text, explicitly marking the image decorative (empty `alt`), replacing it through
+`uploadAttachment` when provided, and removing it while leaving the caret in place. In the HTML
+format, images also gain proportional drag handles and a width field clamped to the editor's
+width (with Original size to clear `width` and `height`), plus inline, start, centre and end
+alignment exported in mail-client-compatible markup (`text-align: center` / `display: block;
+margin: 0 auto`, and direction-aware `align` + `float`) that round-trips on re-import. Every
+image edit is undoable with Ctrl/⌘ Z, and no controls appear while `readOnly` or `disabled`.
+
 `htmlToPlainText(html)` writes the plain-text alternative for a `text/plain` part: a blank line
 between paragraphs, `> ` before quoted lines, list markers, link addresses after their text,
 image alternative text in brackets, and tab-separated table cells. It needs a DOM.

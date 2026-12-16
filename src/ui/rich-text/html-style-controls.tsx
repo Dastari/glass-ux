@@ -21,8 +21,9 @@ import { richTextHtmlMessages } from "./html-messages.js";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;
 
-/** Collapse the four text-style controls into one menu below this container width, in rem. */
-const OVERFLOW_REM = 34;
+/** Collapse the four text-style controls into one menu below this container width, in rem: the
+ * full HTML toolbar, with Attach and the view switch, needs about 45rem on one line. */
+const OVERFLOW_REM = 46;
 
 /** Mail-safe font stacks; Default clears `font-family` so the reader's font applies. */
 const FONT_FAMILIES = [

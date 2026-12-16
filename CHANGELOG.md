@@ -17,6 +17,11 @@ has upgrade steps in the [migration guide](docs/migration.md).
   `htmlToPlainText` writes the plain-text alternative. Text colour, font and alignment survive
   import and export. Markdown documents are unchanged and never load the HTML code. `@lexical/html`
   and `@lexical/clipboard` (already installed with Lexical) are now direct dependencies.
+- RichTextInput HTML text style controls and discard reporting (`glass-ux/rich-text`): in
+  `format="html"`, the toolbar offers Font, Font size, Text colour and Highlight colour controls
+  (mail-safe swatches plus custom `ColorPicker`, collapsing into a Text styles menu at narrow
+  widths, lazy-loaded with the HTML engine), and `onDiscard` reports elements, attributes and
+  inline styles dropped during HTML import (`RichTextDiscardReport`).
 - `SplitButton` (`glass-ux/split-button`): a main action joined to a menu of alternatives. Both
   halves share `variant`, `size` and `disabled`; the chevron is named after the main action and
   opens a `Menu` aligned to its end, and `menuDisabled` turns off only the menu.

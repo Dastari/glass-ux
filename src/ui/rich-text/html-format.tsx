@@ -35,7 +35,17 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import { IconTrash } from "../../icons/generated/icons.js";
 import { useMessages } from "../../lib/i18n/index.js";
 import { Button } from "../button/index.js";
-import { cleanHtml, markPreserved, parseHtml, PRESERVE_TAG, type RichTextHtmlSource } from "./html.js";
+import {
+  cleanHtml,
+  createDiscardCollector,
+  markPreserved,
+  parseHtml,
+  PRESERVE_TAG,
+  toDiscardReport,
+  type HtmlDiscardCollector,
+  type RichTextDiscardReport,
+  type RichTextHtmlSource,
+} from "./html.js";
 import { $isMarkdownImageNode, ImagePolicyContext, imagePreviewUrl, MarkdownImageNode, type RichTextImagePolicy } from "./image-node.js";
 import { richTextHtmlMessages } from "./html-messages.js";
 import { isSafeRichTextUrl } from "./urls.js";
@@ -44,6 +54,7 @@ import { isSafeRichTextUrl } from "./urls.js";
 export interface HtmlOptions {
   sanitizeHtml?: (html: string, source: RichTextHtmlSource) => string;
   preserve: string;
+  onDiscard?: (report: RichTextDiscardReport) => void;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -343,10 +354,98 @@ function $nodesFromBody(editor: LexicalEditor, body: HTMLElement, kept: string[]
   }
 }
 
+/** Elements the editable HTML import represents without losing semantics. */
+const EDITABLE_ELEMENTS = new Set([
+  PRESERVE_TAG,
+  "p",
+  "div",
+  "br",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "blockquote",
+  "pre",
+  "ul",
+  "ol",
+  "li",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "del",
+  "strike",
+  "code",
+  "sub",
+  "sup",
+  "mark",
+  "a",
+  "img",
+  "span",
+  "font",
+]);
+const INLINE_STYLE_ELEMENTS = new Set(["span", "font"]);
+const BLOCK_STYLE_ELEMENTS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "li"]);
+const INLINE_STYLES = new Set([
+  "color",
+  "background-color",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "text-decoration",
+  "text-decoration-line",
+]);
+const BLOCK_STYLES = new Set(["text-align", "margin-left", "padding-inline-start"]);
+
+/** Record elements, unsafe link targets and inline CSS outside kept blocks that editable import drops. */
+function collectEditableDiscards(body: HTMLElement, dropped: HtmlDiscardCollector) {
+  for (const element of body.querySelectorAll("*")) {
+    const tag = element.localName;
+    if (tag === PRESERVE_TAG) continue;
+    if (!EDITABLE_ELEMENTS.has(tag)) dropped.elements.add(tag);
+    const rawStyle = element.getAttribute("style");
+    if (rawStyle) {
+      for (const part of rawStyle.split(";")) {
+        const colon = part.indexOf(":");
+        if (colon <= 0) continue;
+        const property = part.slice(0, colon).trim().toLowerCase();
+        const value = part.slice(colon + 1).trim();
+        if (!property || !value) continue;
+        if (INLINE_STYLE_ELEMENTS.has(tag) && INLINE_STYLES.has(property)) {
+          if (
+            (TEXT_STYLES as readonly string[]).includes(property) &&
+            (!SAFE_STYLE_VALUE.test(value) || /url\s*\(|expression/i.test(value))
+          )
+            dropped.styles.add(property);
+        } else if (BLOCK_STYLE_ELEMENTS.has(tag) && BLOCK_STYLES.has(property)) {
+          // Kept by block import/export.
+        } else {
+          dropped.styles.add(property);
+        }
+      }
+    }
+    if (tag === "a") {
+      const href = element.getAttribute("href");
+      if (href && !isSafeRichTextUrl(href)) dropped.attributes.add("href");
+    }
+  }
+}
+
 /** Clean, mark preserved elements and convert an HTML fragment into editor nodes. */
 export function $importHtmlNodes(editor: LexicalEditor, html: string, source: RichTextHtmlSource, options: HtmlOptions) {
-  const body = cleanHtml(html, source, options.sanitizeHtml);
+  const dropped = options.onDiscard ? createDiscardCollector() : undefined;
+  const body = cleanHtml(html, source, options.sanitizeHtml, dropped);
   const kept = markPreserved(body, options.preserve);
+  if (dropped) {
+    collectEditableDiscards(body, dropped);
+    const report = toDiscardReport(source, dropped);
+    if (report) options.onDiscard?.(report);
+  }
   // Lexical drops a space beside an image, which has no text to show the line goes on: give
   // each image a marker character to stand for it, and take the markers out afterwards.
   for (const image of body.querySelectorAll("img")) {
@@ -403,9 +502,18 @@ export function $replaceWithHtml(editor: LexicalEditor, html: string, options: H
 
 /** Insert an HTML fragment after the block holding the caret (or at the end), leaving the caret where it is. */
 export function $insertHtmlAfterCaret(editor: LexicalEditor, html: string, options: HtmlOptions & { keep?: boolean }) {
-  const nodes = options.keep
-    ? [new HtmlBlockNode(cleanHtml(html, "insert", options.sanitizeHtml).innerHTML)]
-    : $importHtmlNodes(editor, html, "insert", options);
+  let nodes: LexicalNode[];
+  if (options.keep) {
+    const dropped = options.onDiscard ? createDiscardCollector() : undefined;
+    const body = cleanHtml(html, "insert", options.sanitizeHtml, dropped);
+    if (dropped) {
+      const report = toDiscardReport("insert", dropped);
+      if (report) options.onDiscard?.(report);
+    }
+    nodes = [new HtmlBlockNode(body.innerHTML)];
+  } else {
+    nodes = $importHtmlNodes(editor, html, "insert", options);
+  }
   const blocks = $blocks(nodes);
   const selection = $getSelection();
   const anchor = $isRangeSelection(selection) ? selection.anchor.getNode().getTopLevelElement() : null;

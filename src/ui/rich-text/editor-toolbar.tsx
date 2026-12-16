@@ -117,12 +117,15 @@ export function EditorToolbar({
   attachmentAccept,
   onAttachmentError,
   isImageUrl = (url) => isSafeRichTextUrl(url, true),
+  extraTools,
 }: Pick<
   RichTextInputProps,
   "disabled" | "uploadAttachment" | "attachmentAccept" | "onAttachmentError"
 > & {
   /** Which uploaded image addresses the document may hold. The HTML format also accepts `cid:`. */
   isImageUrl?: (url: string) => boolean;
+  /** Additional format-specific toolbar controls, lazy-loaded with that format's engine. */
+  extraTools?: (props: { disabled?: boolean; restore: () => void }) => ReactNode;
 }) {
   const messages = useMessages(richTextMessages)
 
@@ -405,6 +408,7 @@ export function EditorToolbar({
         >
           <s>{messages.s}</s>
         </Tool>
+        {extraTools?.({ disabled, restore })}
         <Tool
           label={messages.bulletList}
           icon={<IconList />}

@@ -76,6 +76,8 @@ export interface EditorFormat {
   isImageUrl?: (url: string) => boolean;
   /** Insert a fragment after the caret's block, inside an update. HTML only. */
   $insertHtml?: (editor: LexicalEditor, html: string, options: { preserve?: boolean }) => void;
+  /** Extra format-specific controls inside the formatting toolbar. HTML only. */
+  toolbarExtra?: (props: { disabled?: boolean; restore: () => void }) => ReactNode;
 }
 
 const MARKDOWN_FORMAT: EditorFormat = {
@@ -418,6 +420,7 @@ export function RichTextEngine({
   preserve: _preserve,
   resolveImage: _resolve,
   remoteImages: _remote,
+  onDiscard: _discard,
   ...props
 }: Omit<RichTextInputProps, "format"> & {
   format: EditorFormat;
@@ -483,6 +486,7 @@ export function RichTextEngine({
             attachmentAccept={props.attachmentAccept}
             onAttachmentError={props.onAttachmentError}
             isImageUrl={format.isImageUrl}
+            extraTools={format.toolbarExtra}
           />
           {sourceView ? (
             <div className="fa-rich-text-modes-slot">

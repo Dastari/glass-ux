@@ -3,8 +3,57 @@
  * the browser, not on a server. No Lexical here: the public entry re-exports `htmlToPlainText`.
  */
 
-/** Where HTML entered the editor, passed to `sanitizeHtml`: the value (or a reopened draft), a paste, or `insertHtml`. */
+/** Where HTML entered the editor, passed to `sanitizeHtml` and `onDiscard`: the value (or a reopened draft), a paste, or `insertHtml`. */
 export type RichTextHtmlSource = "value" | "paste" | "insert";
+
+/**
+ * Elements, attributes and inline CSS properties discarded when HTML enters the editor:
+ * removed by the safety floor or outside the editable subset outside kept blocks.
+ */
+export interface RichTextDiscardReport {
+  /** Where the HTML entered the editor (`"value"`, `"paste"` or `"insert"`). */
+  source: RichTextHtmlSource;
+  /** Lowercase tag names removed or flattened (deduplicated). */
+  elements: string[];
+  /** Lowercase attribute names removed (deduplicated). */
+  attributes: string[];
+  /** Lowercase CSS property names dropped (deduplicated). */
+  styles: string[];
+}
+
+/** Mutable sets gathered while cleaning and importing an HTML fragment. */
+export interface HtmlDiscardCollector {
+  elements: Set<string>;
+  attributes: Set<string>;
+  styles: Set<string>;
+}
+
+/** Create an empty discard collector for one import pass. */
+export function createDiscardCollector(): HtmlDiscardCollector {
+  return { elements: new Set(), attributes: new Set(), styles: new Set() };
+}
+
+/** Turn collected discard sets into a report, or null when nothing was dropped. */
+export function toDiscardReport(source: RichTextHtmlSource, dropped: HtmlDiscardCollector): RichTextDiscardReport | null {
+  if (!dropped.elements.size && !dropped.attributes.size && !dropped.styles.size) return null;
+  return {
+    source,
+    elements: [...dropped.elements],
+    attributes: [...dropped.attributes],
+    styles: [...dropped.styles],
+  };
+}
+
+function stylePropertyNames(raw: string): string[] {
+  const names: string[] = [];
+  for (const part of raw.split(";")) {
+    const colon = part.indexOf(":");
+    if (colon <= 0) continue;
+    const property = part.slice(0, colon).trim().toLowerCase();
+    if (property) names.push(property);
+  }
+  return names;
+}
 
 /**
  * Elements kept whole, as written, rather than converted into editable text: a mail client's
@@ -38,15 +87,29 @@ function safeDestination(value: string, attribute: string, element: Element) {
  * elements that run code or submit forms, event handler attributes, `srcdoc`, and destinations
  * with executable schemes. It is not an allow-list; the host's sanitizer sets the policy.
  */
-export function scrubHtml(root: ParentNode) {
-  for (const element of root.querySelectorAll(DROPPED)) element.remove();
+export function scrubHtml(root: ParentNode, dropped?: HtmlDiscardCollector) {
+  for (const element of root.querySelectorAll(DROPPED)) {
+    dropped?.elements.add(element.localName);
+    element.remove();
+  }
   for (const element of root.querySelectorAll("*")) {
     // A copy: removing from the live attribute list while walking it would skip the next one.
     for (const { name, value } of Array.from(element.attributes)) {
       const key = name.toLowerCase();
-      if (key.startsWith("on") || key === "srcdoc" || key === "formaction") element.removeAttribute(name);
-      else if (URL_ATTRIBUTES.has(key) && !safeDestination(value, key, element)) element.removeAttribute(name);
-      else if (key === "style" && /expression\s*\(|javascript:|behavior\s*:|-moz-binding/i.test(value)) element.removeAttribute(name);
+      if (key.startsWith("on") || key === "srcdoc" || key === "formaction") {
+        dropped?.attributes.add(key);
+        element.removeAttribute(name);
+      } else if (URL_ATTRIBUTES.has(key) && !safeDestination(value, key, element)) {
+        dropped?.attributes.add(key);
+        element.removeAttribute(name);
+      } else if (key === "style" && /expression\s*\(|javascript:|behavior\s*:|-moz-binding/i.test(value)) {
+        if (dropped) {
+          const properties = stylePropertyNames(value);
+          if (properties.length) for (const property of properties) dropped.styles.add(property);
+          else dropped.attributes.add(key);
+        }
+        element.removeAttribute(name);
+      }
     }
   }
 }
@@ -57,9 +120,14 @@ export function parseHtml(html: string): Document {
 }
 
 /** Host sanitizer, then the editor's floor. Returns the cleaned body. */
-export function cleanHtml(html: string, source: RichTextHtmlSource, sanitize?: (html: string, source: RichTextHtmlSource) => string): HTMLElement {
+export function cleanHtml(
+  html: string,
+  source: RichTextHtmlSource,
+  sanitize?: (html: string, source: RichTextHtmlSource) => string,
+  dropped?: HtmlDiscardCollector,
+): HTMLElement {
   const body = parseHtml(sanitize ? sanitize(html, source) : html).body;
-  scrubHtml(body);
+  scrubHtml(body, dropped);
   return body;
 }
 

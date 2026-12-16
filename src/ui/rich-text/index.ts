@@ -13,6 +13,7 @@ export type {
   RichTextFormat,
   RichTextHandle,
   RichTextHtmlSource,
+  RichTextDiscardReport,
 } from "./rich-text.js";
 export { htmlToPlainText, DEFAULT_RICH_TEXT_PRESERVE } from "./html.js";
 export { richTextSchema } from "./schema.js";

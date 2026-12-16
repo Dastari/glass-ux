@@ -22,6 +22,7 @@ import {
   RichTextSkeleton,
   htmlToPlainText,
   richTextSchema,
+  type RichTextDiscardReport,
   type RichTextHandle,
   type RichTextMention,
 } from "../../ui/rich-text/index.js";
@@ -182,8 +183,19 @@ const NEWSLETTER = `<p>On 14 December 2026, Harbour Weekly &lt;news@harbour.exam
 const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="36"><rect width="140" height="36" rx="6" fill="#0b62c4"/><text x="12" y="24" font-family="Georgia" font-size="15" fill="#fff">Harbour Weekly</text></svg>')}`; // tokens:allow fixture mail written with its own colours
 const resolveLogo = (src: string) => (src === "cid:logo@harbour.example" ? LOGO : undefined);
 
+function formatDiscard(report: RichTextDiscardReport | null) {
+  if (!report) return "None";
+  const parts = [
+    report.elements.length ? `elements: ${report.elements.join(", ")}` : "",
+    report.attributes.length ? `attributes: ${report.attributes.join(", ")}` : "",
+    report.styles.length ? `styles: ${report.styles.join(", ")}` : "",
+  ].filter(Boolean);
+  return `${report.source} — ${parts.join("; ")}`;
+}
+
 function HtmlMailDemo() {
   const [html, setHtml] = useState(`<p><br></p>${NEWSLETTER}`);
+  const [discarded, setDiscarded] = useState<RichTextDiscardReport | null>(null);
   const editor = useRef<RichTextHandle>(null);
   return (
     <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-html-demo">
@@ -192,6 +204,7 @@ function HtmlMailDemo() {
         format="html"
         value={html}
         onValueChange={setHtml}
+        onDiscard={setDiscarded}
         resolveImage={resolveLogo}
         editorRef={editor}
         placeholder="Write a reply…"
@@ -202,7 +215,13 @@ function HtmlMailDemo() {
         <Button size="sm" onClick={() => editor.current?.focus("start")}>
           Reply at the top
         </Button>
-        <Button size="sm" onClick={() => setHtml(`<p><br></p>${NEWSLETTER}`)}>
+        <Button
+          size="sm"
+          onClick={() => {
+            setDiscarded(null);
+            setHtml(`<p><br></p>${NEWSLETTER}`);
+          }}
+        >
           Reset
         </Button>
       </div>
@@ -216,6 +235,12 @@ function HtmlMailDemo() {
         <summary>Plain-text alternative</summary>
         <pre className="gallery-usage" data-testid="rich-text-html-text">
           {htmlToPlainText(html)}
+        </pre>
+      </details>
+      <details>
+        <summary>Last discarded content</summary>
+        <pre className="gallery-usage" data-testid="rich-text-html-discarded">
+          {formatDiscard(discarded)}
         </pre>
       </details>
     </div>

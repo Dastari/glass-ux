@@ -36,6 +36,7 @@ The editing engine loads only when this component renders.
 | name | `string \| undefined` | See type | no | — | Native form field name; its value is the document in `format`. |
 | onAttachmentError | `((error: unknown) => void) \| undefined` | See type | no | — | Reports an upload failure to the host instead of the default toast. The Attach button shows the failure in place, its tooltip carries the message and a status region announces it. |
 | onBlur | `((event: FocusEvent<HTMLDivElement>) => void) \| undefined` | See type | no | — | Called when focus leaves the complete editor, including its toolbar. |
+| onDiscard | `((report: RichTextDiscardReport) => void) \| undefined` | See type | no | — | HTML format: called when importing HTML (`value`, a paste or `insertHtml`) drops unsafe elements, attributes or styles in the editor's safety floor, or drops unsupported elements or inline styles outside kept blocks. Not called when nothing was dropped. |
 | onError | `((error: Error) => void) \| undefined` | See type | no | — | Receives an editing-engine error; the original Markdown remains available in source view. |
 | onValueChange | `((value: string) => void) \| undefined` | See type | no | — | The next document after an edit, in `format`. View changes do not rewrite the document. |
 | onViewChange | `((view: RichTextView) => void) \| undefined` | See type | no | — | Called when a person chooses Visual or the source view. |

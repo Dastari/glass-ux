@@ -398,4 +398,14 @@
   .fa-sidebar-separator {
     border-color: CanvasText;
   }
+
+  /* RichTextInput HTML style swatches keep their mail colours with a system-colour ring. */
+  :is(.fa-rich-text-swatch, .fa-rich-text-menu-swatch, .fa-rich-text-color-bar:not([data-empty])) {
+    forced-color-adjust: none;
+    outline: var(--border-width) solid CanvasText;
+  }
+  .fa-rich-text-swatch[aria-pressed="true"] {
+    outline: var(--focus-ring-width) solid Highlight;
+    outline-offset: var(--focus-ring-offset);
+  }
 }

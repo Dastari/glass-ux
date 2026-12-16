@@ -124,8 +124,21 @@ quote.current?.focus("start");
 
 The editable part holds paragraphs, line breaks, headings, quotes, code blocks, nested lists,
 links, images (with `width` and `height`), bold, italic, underline, strike-through, alignment,
-and the text colour, background, font family and size set on a `span` or `font`. Other markup
-in the editable part is simplified to that subset.
+and the text colour, background, font family and size set on a `span` or `font`. The HTML toolbar
+adds Font, Font size, Text colour and Highlight colour controls (which collapse into a Text styles
+menu at narrow widths); Markdown mode does not load or show them.
+
+| Category | Handling |
+| --- | --- |
+| Editable markup | `p`, `div` (as paragraph), `br`, `h1`–`h6`, `blockquote`, `pre`, `ul`, `ol` (`start`), `li`, `strong`/`b`, `em`/`i`, `u`, `s`/`del`/`strike`, `code`, `sub`, `sup`, `mark`, `a` (`href`, `title`), `img` (`src`, `alt`, `title`, `width`, `height`), `span`, `font` (`color`, `face`) |
+| Kept as-is (`preserve`) | Outermost elements matching `preserve` (default `blockquote[type="cite"]`, `.gmail_quote`, `table`, `[data-preserve]`) are exported unchanged and shown in a sandboxed preview frame |
+| Removed by safety floor | `script`, `noscript`, `iframe`, `frame`, `frameset`, `object`, `embed`, `applet`, `base`, `meta`, `link`, `form`, `input`, `button`, `select`, `textarea`, `option`, `dialog`, `template`, `portal`, `svg script`, `math`; `on*` handlers, `srcdoc`, `formaction`; unsafe URL schemes (anything outside `http:`, `https:`, `mailto:`, `tel:`, `cid:`, relative URLs and raster `data:image/*` on `img`); CSS `expression()`, `javascript:`, `behavior:` and `-moz-binding` |
+| Inline styles that survive editing | `color`, `background-color`, `font-family`, `font-size`, `font-weight`, `font-style` and `text-decoration` on `span`/`font`; `text-align`, `margin-left` and `padding-inline-start` on editable blocks (`p`, `h1`–`h6`, `blockquote`, `li`). Other inline styles outside kept blocks are dropped. |
+
+`onDiscard(report)` is called when importing HTML (`value`, a paste or `insertHtml`) drops
+elements, attributes or inline styles — either in the editor's safety floor or because they are
+outside the editable subset outside kept blocks. It receives `{ source, elements, attributes, styles }`
+with deduplicated lowercase names, and is not called when nothing was dropped.
 
 Content that must stay as it is goes in a kept block. Each outermost element matching
 `preserve` is kept whole and exported exactly as it came in. The default matches a mail

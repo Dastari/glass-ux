@@ -35,8 +35,8 @@ export type RichTextView = "visual" | "markdown" | "html";
 /** How the value is written. */
 export type RichTextFormat = "markdown" | "html";
 
-import type { RichTextHtmlSource } from "./html.js";
-export type { RichTextHtmlSource } from "./html.js";
+import type { RichTextDiscardReport, RichTextHtmlSource } from "./html.js";
+export type { RichTextDiscardReport, RichTextHtmlSource } from "./html.js";
 
 /** The host's handle on an editor, through `editorRef`. */
 export interface RichTextHandle {
@@ -150,6 +150,12 @@ export interface RichTextInputProps {
   resolveImage?: (src: string) => string | undefined;
   /** HTML format: load remote (http) images in the document and in kept blocks. Default false. */
   remoteImages?: boolean;
+  /**
+   * HTML format: called when importing HTML (`value`, a paste or `insertHtml`) drops unsafe
+   * elements, attributes or styles in the editor's safety floor, or drops unsupported elements
+   * or inline styles outside kept blocks. Not called when nothing was dropped.
+   */
+  onDiscard?: (report: RichTextDiscardReport) => void;
   /** The host's handle: focus at the start or end, and insert HTML below the caret. */
   editorRef?: Ref<RichTextHandle>;
   /** Controlled presentation. Default visual; the visual view is directly editable. */

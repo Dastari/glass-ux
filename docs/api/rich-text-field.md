@@ -26,6 +26,7 @@ Markdown or HTML input bound to a string form field, with Field label and reserv
 | mentions | `RichTextMentions \| undefined` | See type | no | — | Offer an @ mention list in the visual view. Off by default. |
 | minHeight | `number \| undefined` | See type | no | — | Minimum content height, in CSS pixels. Default 160. Toolbar height is additional. |
 | onAttachmentError | `((error: unknown) => void) \| undefined` | See type | no | — | Reports an upload failure to the host instead of the default toast. The Attach button shows the failure in place, its tooltip carries the message and a status region announces it. |
+| onDiscard | `((report: RichTextDiscardReport) => void) \| undefined` | See type | no | — | HTML format: called when importing HTML (`value`, a paste or `insertHtml`) drops unsafe elements, attributes or styles in the editor's safety floor, or drops unsupported elements or inline styles outside kept blocks. Not called when nothing was dropped. |
 | onError | `((error: Error) => void) \| undefined` | See type | no | — | Receives an editing-engine error; the original Markdown remains available in source view. |
 | onViewChange | `((view: RichTextView) => void) \| undefined` | See type | no | — | Called when a person chooses Visual or the source view. |
 | optional | `boolean \| undefined` | false, true | no | — | Marks the label "Optional". Prefer this over marking required fields. |

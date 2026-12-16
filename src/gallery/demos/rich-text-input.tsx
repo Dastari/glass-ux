@@ -8,6 +8,7 @@ import {
   RichTextInput,
   RichTextSkeleton,
   htmlToPlainText,
+  type RichTextDiscardReport,
   type RichTextHandle,
   type RichTextMention,
 } from "../../ui/rich-text/index.js";
@@ -116,8 +117,19 @@ const LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3
 
 const resolveLogo = (src: string) => (src === "cid:logo@harbour.example" ? LOGO : undefined);
 
+function formatDiscard(report: RichTextDiscardReport | null) {
+  if (!report) return "None";
+  const parts = [
+    report.elements.length ? `elements: ${report.elements.join(", ")}` : "",
+    report.attributes.length ? `attributes: ${report.attributes.join(", ")}` : "",
+    report.styles.length ? `styles: ${report.styles.join(", ")}` : "",
+  ].filter(Boolean);
+  return `${report.source} — ${parts.join("; ")}`;
+}
+
 function HtmlMailDemo() {
   const [html, setHtml] = useState(`<p><br></p>${NEWSLETTER}`);
+  const [discarded, setDiscarded] = useState<RichTextDiscardReport | null>(null);
   const editor = useRef<RichTextHandle>(null);
   return (
     <div className="flex w-full min-w-0 flex-col gap-3" data-testid="rich-text-html-demo">
@@ -126,6 +138,7 @@ function HtmlMailDemo() {
         format="html"
         value={html}
         onValueChange={setHtml}
+        onDiscard={setDiscarded}
         resolveImage={resolveLogo}
         editorRef={editor}
         placeholder="Write a reply…"
@@ -136,7 +149,13 @@ function HtmlMailDemo() {
         <Button size="sm" onClick={() => editor.current?.focus("start")}>
           Reply at the top
         </Button>
-        <Button size="sm" onClick={() => setHtml(`<p><br></p>${NEWSLETTER}`)}>
+        <Button
+          size="sm"
+          onClick={() => {
+            setDiscarded(null);
+            setHtml(`<p><br></p>${NEWSLETTER}`);
+          }}
+        >
           Reset
         </Button>
       </div>
@@ -150,6 +169,12 @@ function HtmlMailDemo() {
         <summary>Plain-text alternative</summary>
         <pre className="gallery-usage" data-testid="rich-text-html-text">
           {htmlToPlainText(html)}
+        </pre>
+      </details>
+      <details>
+        <summary>Last discarded content</summary>
+        <pre className="gallery-usage" data-testid="rich-text-html-discarded">
+          {formatDiscard(discarded)}
         </pre>
       </details>
     </div>

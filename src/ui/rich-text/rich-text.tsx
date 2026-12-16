@@ -38,6 +38,25 @@ export type RichTextFormat = "markdown" | "html";
 import type { RichTextDiscardReport, RichTextHtmlSource } from "./html.js";
 export type { RichTextDiscardReport, RichTextHtmlSource } from "./html.js";
 
+/** How an image file reached the editor. */
+export type RichTextImageSource = "picker" | "paste" | "drop";
+
+/** Counts of inline image uploads currently in flight or awaiting retry. */
+export interface RichTextUploadsState {
+  /** Uploads still in progress. */
+  pending: number;
+  /** Uploads that failed and remain in the document awaiting Retry or Remove. */
+  failed: number;
+}
+
+/** An image currently referenced by the document. */
+export interface RichTextAsset {
+  /** The image's `src` attribute or Markdown URL (for example `cid:logo@example.test`). */
+  src: string;
+  /** The host asset ID returned by `uploadAttachment`, when inserted during this session. */
+  id?: string;
+}
+
 /** The host's handle on an editor, through `editorRef`. */
 export interface RichTextHandle {
   /** Focus the document; `at` moves the caret to its start or end first. */
@@ -48,16 +67,24 @@ export interface RichTextHandle {
    * fragment as one block, exported unchanged. HTML format only.
    */
   insertHtml: (html: string, options?: { preserve?: boolean }) => void;
+  /** Counts of inline image uploads currently pending or failed. */
+  uploads: () => RichTextUploadsState;
 }
 
-/** A file uploaded by the host. Only its Markdown URL and label enter the document. */
+/** A file uploaded by the host. Only its URL, label and optional dimensions enter the document. */
 export interface RichTextAttachment {
-  /** Images render inline; other files become ordinary Markdown links. */
+  /** Images render inline; other files become ordinary links. */
   kind: "image" | "link";
-  /** HTTP(S) or relative URL. Link attachments also accept mailto: and tel:. */
+  /** HTTP(S) or relative URL, or `cid:` for an inline image in the HTML format. Link attachments also accept mailto: and tel:. */
   url: string;
   /** Image alternative text or the file link's visible text. */
   label: string;
+  /** Stable host asset identifier, kept on the image node for the session and reported by `onAssetsChange`. Never written to the exported value. */
+  id?: string;
+  /** Intrinsic image width in CSS pixels. */
+  width?: number;
+  /** Intrinsic image height in CSS pixels. */
+  height?: number;
 }
 
 /** A block a slash command can turn the current one into. */
@@ -208,6 +235,22 @@ export interface RichTextInputProps {
    * announces it.
    */
   onAttachmentError?: (error: unknown) => void;
+  /**
+   * Decides whether a file from the toolbar picker, clipboard paste or drag-and-drop is uploaded
+   * as an inline image placeholder. Default: files with an `image/` MIME type. Declined paste
+   * and drop events propagate to outer drop zones.
+   */
+  inlineImage?: (file: File, source: RichTextImageSource) => boolean;
+  /**
+   * Called whenever the counts of pending or failed inline image uploads change, so the host
+   * can block submission while uploads are incomplete.
+   */
+  onUploadsChange?: (state: RichTextUploadsState) => void;
+  /**
+   * Called whenever the set of images referenced by the document changes (including after undo,
+   * redo and external value updates), deduplicated by `src`. Imported images carry no `id`.
+   */
+  onAssetsChange?: (assets: RichTextAsset[]) => void;
   /** Offer an @ mention list in the visual view. Off by default. */
   mentions?: RichTextMentions;
   /** Offer a / menu at the start of a block in the visual view: `true` for the block styles and lists, or your own rows. Off by default. */

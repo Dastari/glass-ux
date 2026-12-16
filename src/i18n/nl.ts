@@ -1475,6 +1475,11 @@ export default defineMessagePack("nl", {
     html: "HTML",
     mentions: "Vermeldingen",
     commands: "Commando's",
+    uploadingFile: (name) => `${name} wordt geüpload…`,
+    uploadFailed: (name, reason) => `${name} mislukt: ${reason}`,
+    cancelUpload: "Annuleer",
+    retryUpload: "Opnieuw proberen",
+    removeUpload: "Verwijderen",
   },
   addressField: {
     street: "Straat",

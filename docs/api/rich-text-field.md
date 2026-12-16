@@ -21,13 +21,16 @@ Markdown or HTML input bound to a string form field, with Field label and reserv
 | format | `RichTextFormat \| undefined` | "html", "markdown" | no | — | `markdown` (default) or `html`. With `html`, the value, form submission and source view are HTML fragments, never converted through Markdown: for mail and other HTML documents. |
 | hint | `ReactNode` | See type | no | — | The message line's resting text. Only when the format or consequence is not obvious (R2.8). |
 | id | `string \| undefined` | See type | no | — | ID of the active editing surface. Field supplies a label when wrapped. |
+| inlineImage | `((file: File, source: RichTextImageSource) => boolean) \| undefined` | See type | no | — | Decides whether a file from the toolbar picker, clipboard paste or drag-and-drop is uploaded as an inline image placeholder. Default: files with an `image/` MIME type. Declined paste and drop events propagate to outer drop zones. |
 | label | `ReactNode` | See type | no | — | Names the control. Omit only when a group legend or `aria-label` names it instead. |
 | maxHeight | `number \| undefined` | See type | no | — | Maximum content height, in CSS pixels; longer documents scroll. Default 480. |
 | mentions | `RichTextMentions \| undefined` | See type | no | — | Offer an @ mention list in the visual view. Off by default. |
 | minHeight | `number \| undefined` | See type | no | — | Minimum content height, in CSS pixels. Default 160. Toolbar height is additional. |
+| onAssetsChange | `((assets: RichTextAsset[]) => void) \| undefined` | See type | no | — | Called whenever the set of images referenced by the document changes (including after undo, redo and external value updates), deduplicated by `src`. Imported images carry no `id`. |
 | onAttachmentError | `((error: unknown) => void) \| undefined` | See type | no | — | Reports an upload failure to the host instead of the default toast. The Attach button shows the failure in place, its tooltip carries the message and a status region announces it. |
 | onDiscard | `((report: RichTextDiscardReport) => void) \| undefined` | See type | no | — | HTML format: called when importing HTML (`value`, a paste or `insertHtml`) drops unsafe elements, attributes or styles in the editor's safety floor, or drops unsupported elements or inline styles outside kept blocks. Not called when nothing was dropped. |
 | onError | `((error: Error) => void) \| undefined` | See type | no | — | Receives an editing-engine error; the original Markdown remains available in source view. |
+| onUploadsChange | `((state: RichTextUploadsState) => void) \| undefined` | See type | no | — | Called whenever the counts of pending or failed inline image uploads change, so the host can block submission while uploads are incomplete. |
 | onViewChange | `((view: RichTextView) => void) \| undefined` | See type | no | — | Called when a person chooses Visual or the source view. |
 | optional | `boolean \| undefined` | false, true | no | — | Marks the label "Optional". Prefer this over marking required fields. |
 | placeholder | `string \| undefined` | See type | no | — | Prompt shown in an empty document. Default "Write a document…". |

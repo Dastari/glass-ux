@@ -1475,6 +1475,11 @@ export default defineMessagePack("zh-Hans", {
     html: "HTML",
     mentions: "提及",
     commands: "命令",
+    uploadingFile: (name) => `正在上传 ${name}…`,
+    uploadFailed: (name, reason) => `${name} 失败：${reason}`,
+    cancelUpload: "取消",
+    retryUpload: "重试",
+    removeUpload: "移除",
   },
   addressField: {
     street: "街道",

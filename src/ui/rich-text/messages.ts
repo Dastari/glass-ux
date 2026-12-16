@@ -47,6 +47,11 @@ export const richTextMessages = defineMessages("richText", {
   html: "HTML",
   mentions: 'Mentions',
   commands: 'Commands',
+  uploadingFile: (name: string) => `Uploading ${name}…`,
+  uploadFailed: (name: string, reason: string) => `${name} failed: ${reason}`,
+  cancelUpload: "Cancel",
+  retryUpload: "Retry",
+  removeUpload: "Remove",
 })
 
 declare module "../../lib/i18n/catalog.js" {

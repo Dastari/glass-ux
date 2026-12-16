@@ -1475,6 +1475,11 @@ export default defineMessagePack("de", {
     html: "HTML",
     mentions: "Erwähnungen",
     commands: "Befehle",
+    uploadingFile: (name) => `${name} wird hochgeladen…`,
+    uploadFailed: (name, reason) => `${name} fehlgeschlagen: ${reason}`,
+    cancelUpload: "Abbrechen",
+    retryUpload: "Erneut versuchen",
+    removeUpload: "Entfernen",
   },
   addressField: {
     street: "Straße",

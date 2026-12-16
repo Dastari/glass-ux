@@ -29,15 +29,18 @@ The editing engine loads only when this component renders.
 | editorRef | `Ref<RichTextHandle> \| undefined` | See type | no | — | The host's handle: focus at the start or end, and insert HTML below the caret. |
 | format | `RichTextFormat \| undefined` | "html", "markdown" | no | "markdown" | `markdown` (default) or `html`. With `html`, the value, form submission and source view are HTML fragments, never converted through Markdown: for mail and other HTML documents. |
 | id | `string \| undefined` | See type | no | — | ID of the active editing surface. Field supplies a label when wrapped. |
+| inlineImage | `((file: File, source: RichTextImageSource) => boolean) \| undefined` | See type | no | — | Decides whether a file from the toolbar picker, clipboard paste or drag-and-drop is uploaded as an inline image placeholder. Default: files with an `image/` MIME type. Declined paste and drop events propagate to outer drop zones. |
 | invalid | `boolean \| undefined` | false, true | no | — | Mark a bare input invalid; RichTextField derives this from validation. |
 | maxHeight | `number \| undefined` | See type | no | 480 | Maximum content height, in CSS pixels; longer documents scroll. Default 480. |
 | mentions | `RichTextMentions \| undefined` | See type | no | — | Offer an @ mention list in the visual view. Off by default. |
 | minHeight | `number \| undefined` | See type | no | 160 | Minimum content height, in CSS pixels. Default 160. Toolbar height is additional. |
 | name | `string \| undefined` | See type | no | — | Native form field name; its value is the document in `format`. |
+| onAssetsChange | `((assets: RichTextAsset[]) => void) \| undefined` | See type | no | — | Called whenever the set of images referenced by the document changes (including after undo, redo and external value updates), deduplicated by `src`. Imported images carry no `id`. |
 | onAttachmentError | `((error: unknown) => void) \| undefined` | See type | no | — | Reports an upload failure to the host instead of the default toast. The Attach button shows the failure in place, its tooltip carries the message and a status region announces it. |
 | onBlur | `((event: FocusEvent<HTMLDivElement>) => void) \| undefined` | See type | no | — | Called when focus leaves the complete editor, including its toolbar. |
 | onDiscard | `((report: RichTextDiscardReport) => void) \| undefined` | See type | no | — | HTML format: called when importing HTML (`value`, a paste or `insertHtml`) drops unsafe elements, attributes or styles in the editor's safety floor, or drops unsupported elements or inline styles outside kept blocks. Not called when nothing was dropped. |
 | onError | `((error: Error) => void) \| undefined` | See type | no | — | Receives an editing-engine error; the original Markdown remains available in source view. |
+| onUploadsChange | `((state: RichTextUploadsState) => void) \| undefined` | See type | no | — | Called whenever the counts of pending or failed inline image uploads change, so the host can block submission while uploads are incomplete. |
 | onValueChange | `((value: string) => void) \| undefined` | See type | no | — | The next document after an edit, in `format`. View changes do not rewrite the document. |
 | onViewChange | `((view: RichTextView) => void) \| undefined` | See type | no | — | Called when a person chooses Visual or the source view. |
 | placeholder | `string \| undefined` | See type | no | — | Prompt shown in an empty document. Default "Write a document…". |

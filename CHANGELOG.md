@@ -4,7 +4,7 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
-## Unreleased
+## 0.20.2
 
 ### Added
 
@@ -57,6 +57,7 @@ has upgrade steps in the [migration guide](docs/migration.md).
 
 ### Fixed
 
+- RichTextInput reserves room for the view switch border so both icons fit at 112.5% UI scale.
 - Tabs: `unsaved` now shows its dot and name in a strip with no close, keep, move or context
   menu; before, only those strips drew it.
 

@@ -689659,7 +689659,7 @@
 		}
 	],
 	"packageName": "glass-ux",
-	"packageVersion": "0.20.1",
+	"packageVersion": "0.20.2",
 	"readme": [
 		{
 			"kind": "text",
@@ -689676,7 +689676,7 @@
 		},
 		{
 			"kind": "code",
-			"text": "```sh\npnpm add https://github.com/Dastari/glass-ux/releases/download/v0.20.1/glass-ux-0.20.1.tgz\n```"
+			"text": "```sh\npnpm add https://github.com/Dastari/glass-ux/releases/download/v0.20.2/glass-ux-0.20.2.tgz\n```"
 		},
 		{
 			"kind": "text",

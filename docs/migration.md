@@ -3,6 +3,13 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.1 → 0.20.2
+
+No code edits are needed. Markdown remains the default for RichTextInput and RichTextField.
+For HTML drafts, set `format="html"` and supply your application's `sanitizeHtml` policy for
+untrusted content. If you upload inline images, use `onDeclinedFiles` to receive the other
+files from a mixed paste or drop. Fully declined events still bubble to the outer handler.
+
 ## 0.20.0 → 0.20.1
 
 No code edits are needed. Review:

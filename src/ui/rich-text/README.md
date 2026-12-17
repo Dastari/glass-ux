@@ -81,8 +81,9 @@ and resolves `{ kind: "image" | "link", url, label, id?, width?, height? }`. Ima
 configures the picker. Inline image files can also be pasted from the clipboard or dropped
 at the drop coordinates; `inlineImage(file, source)` decides whether a file from `"picker"`,
 `"paste"` or `"drop"` uploads inline (default: files with an `image/` MIME type). Handled
-pastes and drops stop propagation so an outer drop zone does not add the file twice; declined
-files propagate as usual. While an inline image uploads, a placeholder holds the insertion
+pastes and drops stop propagation so an outer drop zone does not add the file twice.
+If all files are declined, the event bubbles as usual. For a mixed paste or drop, use
+`onDeclinedFiles(files, source)` to attach the remaining files in their original order. While an inline image uploads, a placeholder holds the insertion
 point with a local object-URL preview (revoked when settled) and Cancel, or an error message
 with Retry and Remove on failure. Placeholders and temporary blob URLs never enter the
 exported value, and undo/redo never resurrects a finished upload as pending. `onUploadsChange`

@@ -178,6 +178,7 @@ function UploadProvider({
   format,
   uploadAttachment,
   inlineImage,
+  onDeclinedFiles,
   onAttachmentError,
   onUploadsChange,
   onStatusMessage,
@@ -187,7 +188,7 @@ function UploadProvider({
   children,
 }: Pick<
   RichTextInputProps,
-  "uploadAttachment" | "inlineImage" | "onAttachmentError" | "onUploadsChange" | "disabled" | "readOnly"
+  "uploadAttachment" | "inlineImage" | "onDeclinedFiles" | "onAttachmentError" | "onUploadsChange" | "disabled" | "readOnly"
 > & {
   format: EditorFormat;
   view: RichTextView;
@@ -201,6 +202,7 @@ function UploadProvider({
     uploadAttachment,
     isImageUrl,
     inlineImage,
+    onDeclinedFiles,
     onAttachmentError,
     onUploadsChange,
     onStatusMessage,
@@ -560,6 +562,7 @@ export function RichTextEngine({
   slashCommands,
   editorRef,
   inlineImage,
+  onDeclinedFiles,
   onUploadsChange,
   onAssetsChange,
   sanitizeHtml: _sanitize,
@@ -642,6 +645,7 @@ export function RichTextEngine({
           format={format}
           uploadAttachment={props.uploadAttachment}
           inlineImage={inlineImage}
+          onDeclinedFiles={onDeclinedFiles}
           onAttachmentError={props.onAttachmentError}
           onUploadsChange={onUploadsChange}
           onStatusMessage={setUploadStatus}

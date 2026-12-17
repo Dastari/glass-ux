@@ -12,6 +12,8 @@
     container: rich-text / inline-size;
   }
   .fa-rich-text-toolbar {
+    /* Two square icon segments, shared track padding and room for the glass rim. */
+    --_view-switch-width: calc(var(--control-h-sm) * 2 - var(--space-half) * 2 + var(--border-width) * 2);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
@@ -22,7 +24,7 @@
   .fa-rich-text-toolbar:has(> .fa-rich-text-modes-slot) {
     /* Formatting keeps its natural row before the view switch gives up its labels. */
     grid-template-columns: minmax(0, max-content) minmax(
-        calc(var(--control-h-sm) * 2 - var(--space-half) * 2),
+        var(--_view-switch-width),
         1fr
       );
   }
@@ -41,7 +43,7 @@
     align-self: flex-start;
     grid-column: 2;
     grid-row: 1;
-    min-width: calc(var(--control-h-sm) * 2 - var(--space-half) * 2);
+    min-width: var(--_view-switch-width);
   }
   .fa-rich-text-toolbar > .fa-rich-text-status {
     grid-column: 1 / -1;
@@ -54,7 +56,7 @@
       grid-column: 1;
       grid-row: 2;
       justify-self: end;
-      width: calc(var(--control-h-sm) * 2 - var(--space-half) * 2);
+      width: var(--_view-switch-width);
     }
   }
   .fa-rich-text-skeleton-action {

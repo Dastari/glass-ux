@@ -297,6 +297,7 @@ describe("RichTextInput inline image uploads", () => {
   it("stops propagation for accepted inline images and lets host-declined files propagate to outer drop zones", async () => {
     const outerFiles = vi.fn();
     const outerPaste = vi.fn();
+    const declined = vi.fn();
     const upload = vi.fn(async (file: File) => ({
       kind: "image" as const,
       url: `https://files.northstar.example/${file.name}`,
@@ -316,6 +317,7 @@ describe("RichTextInput inline image uploads", () => {
             format="markdown"
             initial="Body"
             uploadAttachment={upload}
+            onDeclinedFiles={declined}
             inlineImage={(file, source) => file.type === "image/png" && source !== "picker"}
           />
         </div>
@@ -350,6 +352,15 @@ describe("RichTextInput inline image uploads", () => {
     dispatchPaste(surface, [png2]);
     await waitFor(() => expect(upload).toHaveBeenCalledTimes(2));
     expect(outerPaste).toHaveBeenCalledTimes(1);
+
+    expect(declined).not.toHaveBeenCalled();
+    dispatchDrop(surface, [pdf, png, jpg]);
+    dispatchPaste(surface, [png2, pdf]);
+    expect(declined.mock.calls).toEqual([[[pdf, jpg], "drop"], [[pdf], "paste"]]);
+    expect(outerFiles).toHaveBeenCalledTimes(1);
+    expect(outerPaste).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(4));
+    expect(upload.mock.calls.map(([file]) => file)).toEqual([png, png2, png, png2]);
 
     // Picker with inlineImage returning false keeps Attach button's ordinary flow.
     rerender(

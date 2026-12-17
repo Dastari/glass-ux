@@ -52,6 +52,7 @@ import { richTextUploadMessages } from "./upload-messages.js";
 import type {
   RichTextAttachment,
   RichTextImageSource,
+  RichTextInputProps,
   RichTextUploadsState,
 } from "./rich-text.js";
 import { isSafeRichTextUrl } from "./urls.js";
@@ -77,6 +78,7 @@ export interface UploadControllerOptions {
   uploadAttachment?: (file: File) => Promise<RichTextAttachment>;
   isImageUrl: (url: string) => boolean;
   inlineImage?: (file: File, source: RichTextImageSource) => boolean;
+  onDeclinedFiles?: RichTextInputProps["onDeclinedFiles"];
   onAttachmentError?: (error: unknown) => void;
   onUploadsChange?: (state: RichTextUploadsState) => void;
   onStatusMessage?: (message: string | undefined) => void;
@@ -272,6 +274,23 @@ export class UploadController {
   isInlineImage(file: File, source: RichTextImageSource): boolean {
     if (this.options.inlineImage) return Boolean(this.options.inlineImage(file, source));
     return /^image\//i.test(file.type);
+  }
+
+  handleTransfer(event: Event, files: File[], source: "paste" | "drop", point?: { x: number; y: number }) {
+    if (!files.length) return false;
+    const accepted: File[] = [];
+    const declined: File[] = [];
+    for (const file of files) {
+      const batch = this.isInlineImage(file, source) ? accepted : declined;
+      batch.push(file);
+    }
+    // Stop lower-priority Lexical handlers, but let fully declined events bubble to the host.
+    if (!accepted.length) return true;
+    event.preventDefault();
+    event.stopPropagation();
+    this.enqueue(accepted, { point, focus: true });
+    if (declined.length) this.options.onDeclinedFiles?.(declined, source);
+    return true;
   }
 
   enqueue(
@@ -700,18 +719,7 @@ export function ImageUploadPlugin({
         if (!editor.isEditable()) return false;
         const data = "clipboardData" in event ? event.clipboardData : null;
         if (!data || data.types.includes("application/x-lexical-editor")) return false;
-        const files = extractTransferFiles(data);
-        if (files.length === 0) return false;
-        const accepted = files.filter((file) => controller.isInlineImage(file, "paste"));
-        if (accepted.length === 0) {
-          // Leave the event un-prevented so an outer handler receives declined files,
-          // while preventing Lexical's lower-priority paste handler from consuming it.
-          return true;
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        controller.enqueue(accepted, { focus: true });
-        return true;
+        return controller.handleTransfer(event, extractTransferFiles(data), "paste");
       },
       COMMAND_PRIORITY_NORMAL,
     );
@@ -732,20 +740,10 @@ export function ImageUploadPlugin({
       DROP_COMMAND,
       (event) => {
         if (!editor.isEditable()) return false;
-        const files = extractTransferFiles(event.dataTransfer);
-        if (files.length === 0) return false;
-        const accepted = files.filter((file) => controller.isInlineImage(file, "drop"));
-        if (accepted.length === 0) {
-          // Declined files propagate untouched to any outer dropzone (such as FileDrop).
-          return true;
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        controller.enqueue(accepted, {
-          point: { x: event.clientX, y: event.clientY },
-          focus: true,
+        return controller.handleTransfer(event, extractTransferFiles(event.dataTransfer), "drop", {
+          x: event.clientX,
+          y: event.clientY,
         });
-        return true;
       },
       COMMAND_PRIORITY_NORMAL,
     );

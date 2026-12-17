@@ -242,6 +242,11 @@ export interface RichTextInputProps {
    */
   inlineImage?: (file: File, source: RichTextImageSource) => boolean;
   /**
+   * Receives the declined files in original order when the editor handles part of a paste
+   * or drop inline. If all files are declined the event bubbles instead.
+   */
+  onDeclinedFiles?: (files: File[], source: "paste" | "drop") => void;
+  /**
    * Called whenever the counts of pending or failed inline image uploads change, so the host
    * can block submission while uploads are incomplete.
    */

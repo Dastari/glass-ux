@@ -26,6 +26,7 @@ so they never compete with the table's or the page's. Give the pane a bounded he
 | locale | `string \| undefined` | See type | no | — | The locale of built-in wording and numbers. Default: the app's. |
 | onClose | `(() => void) \| undefined` | See type | no | — | Closes the pane. Escape in the pane calls it too. Return focus to what opened the pane. |
 | onExpand | `(() => void) \| undefined` | See type | no | — | Opens the record on its own page: shows an expand button. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a record spanning the phone screen. Beside a collection the pane stays framed. |
 | ref | `Ref<HTMLElement> \| undefined` | See type | no | — | Moves focus into the pane when it opens or the host focuses it after a row opens it. |
 | stepper | `RecordStepper \| undefined` | See type | no | — | Where the record sits in the collection's order, from `useRecordStepper`. Leave out for no position or stepping. |
 | title | `ReactNode` | See type | yes | — | The record's name, as the pane's heading. |

@@ -282,6 +282,8 @@ export interface LoginFlowLabels {
 
 /** Props for {@link LoginFlow}. */
 export interface LoginFlowProps {
+  /** Default auto selects a standalone sign-in page when its host spans the phone. Use framed for embedded sign-in. Ignored with surface={false}. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** What people sign in with. Sets the label, `autocomplete` and validation. Default "email". */
   identifier?: LoginIdentifierKind
   /** Prefills the identifier (a remembered email). The entered identifier is kept across views. */

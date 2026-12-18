@@ -349,7 +349,7 @@ export default function EntitySettingsSection() {
     <SectionPage>
       <Specimen
         title="Settings dialog"
-        description="A large dialog with the entity's identity, a tab rail and one form across the tabs. Tabs mark unsaved changes and errors; Save enables after a change, and closing with changes asks first. On phones it is a bottom sheet with the tabs as chips."
+        description="A large dialog with the entity's identity, a tab rail and one form across the tabs. Tabs mark unsaved changes and errors; Save enables after a change, and closing with changes asks first. On touch phones it fills the screen and shows the tabs as chips."
         specimenKey="entity-settings:default:0"
       >
         <Button icon={<IconSettings />} onClick={() => setOpen(true)} data-testid="relay-open">

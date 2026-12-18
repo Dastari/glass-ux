@@ -25,6 +25,7 @@ resizes the dialog.
 | onOpenChange | `((open: boolean) => void) \| undefined` | See type | no | — | Called with the next open state when the dialog opens or closes. While `dirty`, a dismissal first asks to discard and only reports false once the person confirms. Pair with `open` to control it. |
 | onSectionChange | `((section: string) => void) \| undefined` | See type | no | — | Write the section to the URL when it is a place (R6.2). |
 | open | `boolean \| undefined` | false, true | no | — | Controls whether the overlay is open. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a full viewport for multiple sections on a touch phone. A single section keeps the usual sheet. |
 | section | `string \| undefined` | See type | no | — | Active section identifier. |
 | sections | `SettingsSection[]` | See type | yes | — | Section definitions in display order. |
 | size | `"lg" \| "xl" \| undefined` | "lg", "xl" | no | "xl" | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |

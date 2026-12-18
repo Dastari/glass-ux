@@ -49,6 +49,7 @@
     user-select: none;
   }
   /* Fills a parent of definite height; in one without, the percentages lapse to --_stage-h. */
+  .fa-lightbox[data-screen] .fa-lightbox-stage,
   .fa-lightbox-viewer[data-frame="inline"] .fa-lightbox-stage {
     min-height: 100%;
   }

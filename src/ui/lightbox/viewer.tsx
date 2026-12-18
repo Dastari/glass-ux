@@ -145,7 +145,10 @@ export function LightboxViewer({
   contentNow.current = content
   const pinned = useRef(true)
   const stepping = useRef<number | null>(null)
-  const stageBox = () => ({ width: stage.current?.clientWidth ?? 0, height: stage.current?.clientHeight ?? 0 })
+  // clientWidth/Height round away fractional pixels at larger UI scales. The
+  // observer reports the layout box without the dialog entrance transform.
+  const measured = useRef<DOMRectReadOnly | null>(null)
+  const stageBox = () => measured.current ?? { width: stage.current?.clientWidth ?? 0, height: stage.current?.clientHeight ?? 0 }
   const fitNow = () => fitScale(contentNow.current, stageBox())
   const topNow = () => Math.max(fitNow(), maxZoom)
   const [readout, setReadout] = useState(FITTED)
@@ -220,7 +223,8 @@ export function LightboxViewer({
   useEffect(() => {
     const element = stage.current
     if (!element) return
-    return observeElementSize(element, () => {
+    return observeElementSize(element, ({ contentRect }) => {
+      measured.current = contentRect
       const now = camera.camera()
       camera.moveTo({ ...now, k: pinned.current ? fitNow() : Math.min(topNow(), Math.max(fitNow(), now.k)) })
     })

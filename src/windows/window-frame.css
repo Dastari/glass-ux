@@ -420,3 +420,19 @@
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
 }
+
+@layer components {
+  :root[data-style="flat"] .fa-window[data-screen][data-focused] {
+    outline: none;
+  }
+  .fa-window[data-screen] > .fa-window-appbar :is(.fa-window-controls, .fa-window-actions) .fa-btn {
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+  }
+  /* The workspace switcher includes the primary view. */
+  .fa-wm-window[data-screen] > .fa-window-appbar .fa-window-controls [data-control="minimise"],
+  .fa-window[data-screen] > .fa-window-appbar .fa-window-controls
+    :is([data-control="tile"], [data-control="popout"], [data-control="maximise"], [data-control="fullscreen"]) {
+    display: none;
+  }
+}

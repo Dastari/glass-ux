@@ -573,3 +573,19 @@
   .fa-dialog-side-viewport[data-edge="left"]:dir(rtl) { justify-content: flex-end; }
   .fa-dialog-side-viewport[data-edge="right"]:dir(rtl) { justify-content: flex-start; }
 }
+
+@layer components {
+  :is(.fa-dialog-viewport, .fa-dialog-sheet-viewport)[data-screen] {
+    padding: 0;
+  }
+  .fa-dialog[data-kind][data-screen] {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .fa-dialog[data-screen] > .fa-dialog-handle {
+    display: none;
+  }
+  .fa-dialog[data-screen][data-sheet] .fa-dialog-footer {
+    padding-block-end: var(--inset-dialog);
+  }
+}

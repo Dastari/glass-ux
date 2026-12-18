@@ -1,3 +1,4 @@
+import { HANDSET_QUERY, useMediaQuery } from "glass-ux/hooks";
 import { useMemo, useState } from "react";
 import { IconArchive, IconBellOff, IconChat, IconPhone, IconPin, IconSearch } from "glass-ux/icons";
 import { Button } from "glass-ux/button";
@@ -161,6 +162,7 @@ const SEED_MESSAGES: Record<string, MessageItem[]> = {
  * details inspector on the end edge. Collapses to single-pane drill-down on phones.
  */
 export default function MessagingTemplate() {
+  const handset = useMediaQuery(HANDSET_QUERY);
   const [conversations, setConversations] = useState<ConversationItem[]>(THREADS);
   const [messagesById, setMessagesById] = useState<Record<string, MessageItem[]>>(SEED_MESSAGES);
   const [selectedId, setSelectedId] = useState<string | null>("jun");
@@ -206,9 +208,14 @@ export default function MessagingTemplate() {
   };
 
   return (
-    <div className="@container/screen h-full min-h-0 p-gutter">
+    <div
+      className={
+        handset ? "@container/screen h-full min-h-0" : "@container/screen h-full min-h-0 p-gutter"
+      }
+    >
       <Panel className="h-full min-h-0 overflow-hidden p-0">
         <MessengerLayout
+          presentation={handset ? "fullscreen" : "framed"}
           hasActiveConversation={Boolean(active)}
           detailsOpen={detailsOpen}
           onDetailsOpenChange={setDetailsOpen}

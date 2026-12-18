@@ -259,3 +259,16 @@
 @layer components {
   .fa-login-stage:dir(rtl) { --_inline-sign: -1; }
 }
+
+@layer components {
+  .fa-login[data-screen] {
+    max-inline-size: none;
+  }
+  .fa-login[data-screen] > .fa-login-surface {
+    min-block-size: 100dvh;
+    padding-block: calc(var(--safe-top) + clamp(var(--space-6), 8dvh, var(--space-16)))
+      calc(var(--safe-bottom) + var(--space-6));
+    padding-inline: max(calc((100% - var(--_measure)) / 2), calc(var(--safe-inline-start) + var(--space-6)))
+      max(calc((100% - var(--_measure)) / 2), calc(var(--safe-inline-end) + var(--space-6)));
+  }
+}

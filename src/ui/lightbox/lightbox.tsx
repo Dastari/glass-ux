@@ -4,6 +4,8 @@ import type { ImageViewerOptions } from "./types.js"
 import { LightboxViewer } from "./viewer.js"
 
 export interface LightboxProps extends ImageViewerOptions {
+  /** Default auto selects a full viewport on a touch phone. This does not enter browser full screen. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** The picture shown. Pair with `onIndexChange` to control it. */
   index?: number
   /** The first picture shown when uncontrolled. Default 0. */
@@ -27,6 +29,7 @@ export interface LightboxProps extends ImageViewerOptions {
  * leaves full screen first, then closes. `ImageViewer` is the same viewer in the page.
  */
 export function Lightbox({
+  presentation = "auto",
   images,
   index: indexProp,
   defaultIndex = 0,
@@ -50,7 +53,7 @@ export function Lightbox({
   }
   return (
     <Dialog.Root open={open && Boolean(image)} onOpenChange={change}>
-      <Dialog.Popup size="xl" className="fa-lightbox">
+      <Dialog.Popup presentation={presentation} size="xl" className="fa-lightbox">
         {image ? <LightboxViewer {...options} frame="dialog" images={images} index={index} onIndexChange={setIndex} /> : null}
       </Dialog.Popup>
     </Dialog.Root>

@@ -18,7 +18,7 @@ import type { FileDialogProps } from "./types.js"
  * Keyboard: arrows move, Enter opens, Space selects, Shift extends, ⌘/Ctrl+A selects all loaded,
  * Backspace goes up a level, F2 renames, Delete deletes, typing jumps to a name, and Shift+F10 or
  * the Menu key opens a row's menu. Escape closes; during a run it cancels the run and stays open.
- * On phones it is a bottom sheet, the folders give way to the path line, and places to a menu.
+ * On touch phones it fills the viewport by default, the folders give way to the path line, and places to a menu.
  */
 export function FileDialog(props: FileDialogProps): ReactElement {
   const { open: openProp, defaultOpen = false, onOpenChange, trigger } = props
@@ -39,7 +39,7 @@ export function FileDialog(props: FileDialogProps): ReactElement {
       }}
     >
       {trigger ? <Dialog.Trigger render={trigger} /> : null}
-      <Dialog.Popup size="xl" className="fa-file-dialog" initialFocus={(interaction) => (interaction === "touch" ? true : (browser.current?.initialFocus() ?? true))}>
+      <Dialog.Popup presentation={props.presentation ?? "auto"} size="xl" className="fa-file-dialog" initialFocus={(interaction) => (interaction === "touch" ? true : (browser.current?.initialFocus() ?? true))}>
         <FileBrowser ref={browser} props={props} onClose={() => setOpen(false)} run={run} />
       </Dialog.Popup>
     </Dialog.Root>

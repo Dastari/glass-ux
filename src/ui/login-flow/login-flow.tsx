@@ -1,3 +1,4 @@
+import { useScreenPresentation } from "../../lib/use-screen-presentation.js"
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { cx } from "../../lib/cx.js"
 import { observeElementSizes } from "../../lib/resize-observer.js"
@@ -116,6 +117,8 @@ function useViewTransition(view: LoginView, autoFocus: boolean) {
  * uncontrolled. The entered identifier is kept across views.
  */
 export function LoginFlow(given: LoginFlowProps) {
+  const root = useRef<HTMLDivElement>(null)
+  const screen = useScreenPresentation(given.presentation, root, "login")
   const {
     heading = true,
     headingLevel = 2,
@@ -214,7 +217,7 @@ export function LoginFlow(given: LoginFlowProps) {
   )
 
   return (
-    <div id={id} className={cx("fa-login", className)} data-surface={surface ? "" : undefined} data-busy={busy ? "" : undefined}>
+    <div ref={root} data-screen={surface && screen ? "" : undefined} id={id} className={cx("fa-login", className)} data-surface={surface ? "" : undefined} data-busy={busy ? "" : undefined}>
       <FlowContext value={flow}>
         {surface ? (
           <Surface material="panel" radius="surface" padding="dialog" className="fa-login-surface">

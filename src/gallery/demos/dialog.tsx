@@ -518,7 +518,7 @@ export default function DialogSection() {
 
       <Specimen
         title="Settings dialog"
-        description="An L3 rail of sections beside a scrolling pane, at a fixed height so switching sections never resizes it. In a narrow dialog — a phone sheet, a small window — the rail becomes chips."
+        description="An L3 rail of sections beside a scrolling pane, at a fixed height so switching sections never resizes it. The rail becomes chips in narrow dialogs. On touch phones, multiple sections open full screen."
         wide
         specimenKey="dialog:default:3"
       >

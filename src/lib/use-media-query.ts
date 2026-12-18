@@ -4,22 +4,26 @@ import { useCallback, useSyncExternalStore } from "react"
  * Whether a media query matches. The server (and the first client render) assumes
  * `serverValue`, then the client corrects itself after hydration.
  *
- * Only viewport-level overlays use this — dialogs become sheets and toasts move to the
- * top on phones because they are positioned against the viewport, not a container
- * (R7.1, R21.1). Everything inside a surface uses `@container` instead.
+ * Use for viewport overlays and device capabilities. Inside a surface, use
+ * container queries for layout (R7.1, R21.1).
  * @example
  * const reduced = useMediaQuery("(prefers-reduced-motion: reduce)")
  */
 export function useMediaQuery(query: string, serverValue = false): boolean {
   const subscribe = useCallback(
     (notify: () => void) => {
+      if (typeof matchMedia !== "function") return () => {}
       const list = mediaList(query)
       list.addEventListener("change", notify)
       return () => list.removeEventListener("change", notify)
     },
     [query]
   )
-  return useSyncExternalStore(subscribe, () => mediaList(query).matches, () => serverValue)
+  return useSyncExternalStore(
+    subscribe,
+    () => typeof matchMedia === "function" ? mediaList(query).matches : serverValue,
+    () => serverValue,
+  )
 }
 
 /**
@@ -49,3 +53,6 @@ export const DESKTOP_QUERY = "(width >= 64rem)"
 export function usePhoneLayout() {
   return useMediaQuery(PHONE_QUERY)
 }
+
+/** Phone-sized touch screens, including landscape, with a coarse primary pointer and no hover. */
+export const HANDSET_QUERY = "(pointer: coarse) and (hover: none) and ((width < 48rem) or ((height < 30rem) and (width < 60rem)))"

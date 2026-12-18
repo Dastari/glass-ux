@@ -95,6 +95,8 @@ export type WorkspaceShortcutIds = {
 };
 
 export interface WorkspaceProps {
+  /** Window frame treatment for sheets. Auto drops the rim and shadow on touch phones. Desktop windows keep their frames. */
+  sheetPresentation?: "auto" | "framed" | "fullscreen";
   /** The routed view. Render EntityHeader, WindowFrame.Body and WindowFrame.StatusBar. */
   primary: ReactNode;
   /** Accessible name for the primary window, normally the entity or page title. */
@@ -297,6 +299,7 @@ function writeDockPrefs(key: string, prefs: DockPrefs) {
  * manager so new windows are placed inside it.
  */
 export function Workspace({
+  sheetPresentation = "auto",
   primary,
   primaryLabel,
   dock = true,
@@ -491,6 +494,7 @@ export function Workspace({
       stageRef,
       drag,
       sheet,
+      sheetPresentation,
       sheetLeading: (
         <Button
           variant="ghost"
@@ -501,7 +505,7 @@ export function Workspace({
         />
       ),
     }),
-    [drag, sheet],
+    [drag, sheet, sheetPresentation],
   );
 
   // A phone sheet covers the shell: tell the shell so it can hide its chrome beneath

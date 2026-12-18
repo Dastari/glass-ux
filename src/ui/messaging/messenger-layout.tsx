@@ -1,3 +1,4 @@
+import { useScreenPresentation } from "../../lib/use-screen-presentation.js"
 import { useRef, type ComponentProps, type ReactNode } from "react"
 import { cx } from "../../lib/cx.js"
 import { useMessages } from "../../lib/i18n/index.js"
@@ -9,6 +10,8 @@ import { messagingMessages } from "./messages.js"
 const INLINE_DETAILS_REM = 68
 
 export interface MessengerLayoutProps extends Omit<ComponentProps<"div">, "children"> {
+  /** Default auto selects a screen-wide conversation on a phone, including a sole-child Surface wrapper. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** Conversation list rail (start pane). */
   list: ReactNode
   /** Active thread stage (header, transcript, composer) or empty state. */
@@ -35,6 +38,7 @@ export interface MessengerLayoutProps extends Omit<ComponentProps<"div">, "child
  * gets squeezed.
  */
 export function MessengerLayout({
+  presentation = "auto",
   list,
   thread,
   details,
@@ -48,6 +52,7 @@ export function MessengerLayout({
 }: MessengerLayoutProps) {
   const messages = useMessages(messagingMessages)
   const rootRef = useRef<HTMLDivElement>(null)
+  const screen = useScreenPresentation(presentation, rootRef, "messenger")
   const { width } = useElementSize(rootRef)
   const inlineDetails = width === 0 || width >= remPx() * INLINE_DETAILS_REM
   const showInlineDetails = Boolean(details && detailsOpen && inlineDetails)
@@ -57,6 +62,7 @@ export function MessengerLayout({
     <div
       {...rest}
       ref={rootRef}
+      data-screen={screen ? "" : undefined}
       className={cx("fa-messenger", className)}
       data-active-thread={hasActiveConversation ? "" : undefined}
       data-details-open={showInlineDetails ? "" : undefined}

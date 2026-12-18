@@ -1,3 +1,4 @@
+import { useScreenPresentation } from "../lib/use-screen-presentation.js"
 import { useMessages } from "../lib/i18n/index.js"
 import { windowsMessages } from "./messages.js"
 /**
@@ -40,6 +41,8 @@ export type WindowFrameState =
   WindowLayout | "minimised" | "popout" | "sheet" | "primary";
 
 export interface WindowFrameRootProps extends ComponentProps<"section"> {
+  /** Default auto selects a Workspace sheet on a phone. Fullscreen removes frame decoration without entering browser full screen. */
+  presentation?: "auto" | "framed" | "fullscreen";
   /** The focused window has a stronger edge; others dim their app bar. */
   focused?: boolean;
   /** Controlled view state, including loading, empty and error states. */
@@ -53,6 +56,7 @@ export interface WindowFrameRootProps extends ComponentProps<"section"> {
 }
 
 function Root({
+  presentation = "auto",
   focused = false,
   state,
   material = "panel",
@@ -60,6 +64,7 @@ function Root({
   children,
   ...rest
 }: WindowFrameRootProps) {
+  const screen = useScreenPresentation(presentation === "auto" && state !== "sheet" ? "framed" : presentation)
   return (
     <section
       {...rest}
@@ -68,6 +73,7 @@ function Root({
         "fa-window",
         className,
       )}
+      data-screen={screen ? "" : undefined}
       data-material={material}
       data-focused={focused ? "" : undefined}
       data-state={state}

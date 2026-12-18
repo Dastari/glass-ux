@@ -22,6 +22,7 @@ Move to menu without remounting, and a saved layout keeps ids that no longer res
 | onLayoutChange | `((layout: PaneLayoutState, change: PaneLayoutChange) => void) \| undefined` | See type | no | — | Called once per finished change, never during a drag. A phone's collapsed view reports only closes. |
 | onUnknownPanels | `((ids: readonly string[]) => void) \| undefined` | See type | no | — | Called with ids `panel` could not resolve, and again when that list changes. |
 | panel | `(id: string) => PaneDefinition \| null` | See type | yes | — | Resolves an id. `null` means the id is unknown: it stays in the JSON, dormant and invisible, until it resolves again. Pass a stable function. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a screen-wide single pane on a phone. Split panes keep their boundaries. |
 | storageKey | `string \| null \| undefined` | See type | no | — | Where an uncontrolled layout is remembered (localStorage). Inside a window body it defaults to one key per window kind (`glass-ux.panes:window:<kind>:<name>`); elsewhere nothing is remembered unless you pass one. null turns it off. |
 
 Inherited properties:

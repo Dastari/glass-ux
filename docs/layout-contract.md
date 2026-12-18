@@ -58,6 +58,29 @@ export function ComponentDirectory() {
 }
 ```
 
+## Phone surfaces
+
+`presentation="auto"` checks for a phone-sized viewport with a coarse primary pointer
+and no hover. The same query is available as `HANDSET_QUERY` from `glass-ux/hooks`.
+A narrow mouse window keeps its usual frame.
+
+- Give a dedicated `LoginFlow` a full-width host. Its column stays centred and the
+  page can scroll. Use `presentation="framed"` for an embedded card or `surface={false}`
+  when a parent already supplies the surface.
+- Give `MessengerLayout`, `RecordPane` and `PaneLayout` a bounded height. They drop
+  the outer frame when they span the phone. Keep the host gutter off for an edge-to-edge
+  screen. MessengerLayout also flattens a Surface when it is the only child.
+  PaneLayout keeps its dividers in split view.
+- `FileDialog`, multi-section `SettingsDialog`, `EntitySettingsDialog` and `Lightbox`
+  fill the phone viewport. Ordinary dialogs and single-section settings retain their
+  usual sheet. Use `presentation="framed"` to keep a sheet for a short task.
+- `WindowFrame.Root` adapts in the sheet state. Set `sheetPresentation` on `Workspace`
+  to override that choice for managed windows.
+
+Use `presentation="fullscreen"` to request the flush treatment explicitly. It fills
+the available host for inline layouts and the viewport for overlays. It does not
+request browser full screen. These surfaces include safe-area padding.
+
 ## CSS names and verification
 
 `configureAppearance({ defaults: { style: "flat" } })` selects opaque, undecorated

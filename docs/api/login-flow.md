@@ -39,6 +39,7 @@ uncontrolled. The entered identifier is kept across views.
 | onVerifyTwoFactor | `((submission: TwoFactorSubmission) => Promise<LoginOutcome \| void>) \| undefined` | See type | no | — | Checks a two-factor code. Required when `onSignIn` or `onProviderSignIn` can return `two-factor`. |
 | onViewChange | `((view: LoginView) => void) \| undefined` | See type | no | — | Called with the next view when a link, outcome or back action changes it. |
 | passwordPolicy | `LoginPasswordPolicy \| undefined` | See type | no | — | Rules for a new password (sign-up and reset). The server still enforces its own policy. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | — | Default auto selects a standalone sign-in page when its host spans the phone. Use framed for embedded sign-in. Ignored with surface={false}. |
 | providerLayout | `"grid" \| "list" \| "auto" \| undefined` | "grid", "list", "auto" | no | "auto" | list: one full-width button per row. grid: two columns of short buttons. auto (default): grid from four providers. |
 | providerPlacement | `"above" \| "below" \| undefined` | "above", "below" | no | "above" | Where the providers sit relative to the password form. Default "above". |
 | providers | `readonly LoginProvider[] \| undefined` | See type | no | — | Third-party sign-in options, in display order. |

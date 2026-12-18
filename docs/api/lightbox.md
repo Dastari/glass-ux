@@ -33,6 +33,7 @@ leaves full screen first, then closes. `ImageViewer` is the same viewer in the p
 | onInfoOpenChange | `((open: boolean) => void) \| undefined` | See type | no | — | Called with the next state when the Details button toggles the panel. |
 | onOpenChange | `((open: boolean) => void) \| undefined` | See type | no | — | Called when the open state changes, including keyboard dismissal and outside interaction. |
 | open | `boolean \| undefined` | false, true | no | — | Controls whether the overlay is open. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a full viewport on a touch phone. This does not enter browser full screen. |
 | renderInfo | `((image: LightboxImage, index: number) => ReactNode) \| undefined` | See type | no | — | Details for the current picture: a description, metadata. Supplying it adds a Details button; the panel sits beside the stage, or under it in a narrow box. |
 | slideshowInterval | `number \| undefined` | See type | no | — | Milliseconds each picture stays up in a slideshow, counted once it has loaded. Default 5000. |
 | thumbnails | `boolean \| undefined` | false, true | no | — | Show a strip of thumbnails under the picture when there are several. Default true. |

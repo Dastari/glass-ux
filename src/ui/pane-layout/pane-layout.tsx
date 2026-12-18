@@ -1,3 +1,4 @@
+import { useScreenPresentation } from "../../lib/use-screen-presentation.js"
 /**
  * PaneLayout — panels in a JSON tree of splits and stacks, in one bounded box. Stacks can show
  * tabs; a resize-only layout (`locked`) with no tabs suits mail and dashboards.
@@ -101,6 +102,8 @@ export interface PaneLayoutChange {
 }
 
 export interface PaneLayoutProps extends Omit<ComponentProps<"div">, "children" | "defaultValue"> {
+  /** Default auto selects a screen-wide single pane on a phone. Split panes keep their boundaries. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** Resolves an id. `null` means the id is unknown: it stays in the JSON, dormant and invisible, until it resolves again. Pass a stable function. */
   panel: (id: string) => PaneDefinition | null
   /** The layout, controlled. Pair with `onLayoutChange`. */
@@ -765,6 +768,7 @@ function PhoneView({ stacks, main, phone, setPhone, show }: PhoneViewProps) {
  * Move to menu without remounting, and a saved layout keeps ids that no longer resolve.
  */
 export function PaneLayout({
+  presentation = "auto",
   panel,
   layout: layoutProp,
   defaultLayout,
@@ -783,6 +787,7 @@ export function PaneLayout({
   const scope = useStorageScope()
   const key = storageKey === undefined ? (scope ? `glass-ux.panes:${scope}:${name}` : null) : storageKey
   const rootRef = useRef<HTMLDivElement>(null)
+  const screen = useScreenPresentation(presentation, rootRef)
   const announcer = useRef<HTMLSpanElement>(null)
   const uid = useId()
   const [store] = useState(() => new HostStore(`pane-${uid}`))
@@ -1069,6 +1074,7 @@ export function PaneLayout({
     <div
       {...rest}
       ref={rootRef}
+      data-screen={screen && narrow ? "" : undefined}
       className={cx("fa-pane-layout", className)}
       data-chrome={drawnChrome}
       data-placement={ground ? "overlay" : undefined}

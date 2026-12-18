@@ -69,6 +69,8 @@ export interface SaveTarget {
 }
 
 interface FileDialogBaseProps {
+  /** Default auto selects a full viewport on a touch phone. Framed keeps the usual dialog or bottom sheet. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** Whether the dialog is open. Controlled while defined. */
   open?: boolean
   /** Whether it starts open when uncontrolled. */

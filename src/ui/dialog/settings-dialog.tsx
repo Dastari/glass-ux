@@ -17,6 +17,8 @@ export interface SettingsSection extends VerticalTabItem {
 }
 
 export interface SettingsDialogProps {
+  /** Default auto selects a full viewport for multiple sections on a touch phone. A single section keeps the usual sheet. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** Control that opens the overlay or action. */
   trigger?: ReactElement
   open?: boolean
@@ -58,6 +60,7 @@ export interface SettingsDialogProps {
  * resizes the dialog.
  */
 export function SettingsDialog({
+  presentation = "auto",
   trigger,
   open: openProp,
   onOpenChange,
@@ -89,7 +92,7 @@ export function SettingsDialog({
   return (
     <Dialog.Root {...guard.rootProps}>
       {trigger ? <Dialog.Trigger render={trigger} /> : null}
-      <Dialog.Popup size={size} kind="settings" initialFocus={initialFocus}>
+      <Dialog.Popup presentation={sections.length === 1 && presentation === "auto" ? "framed" : presentation} size={size} kind="settings" initialFocus={initialFocus}>
         <Dialog.Header icon={icon} title={title} subtitle={subtitle} />
         <SettingsSections
           sections={sections}

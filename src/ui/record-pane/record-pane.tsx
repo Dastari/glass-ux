@@ -1,4 +1,5 @@
-import { type KeyboardEvent, type ReactNode, type Ref } from "react"
+import { useScreenPresentation } from "../../lib/use-screen-presentation.js"
+import { useImperativeHandle, useRef, type KeyboardEvent, type ReactNode, type Ref } from "react"
 import { useAnnounce } from "../../hooks/use-announce.js"
 import { IconChevronDown, IconChevronUp, IconClose, IconMaximise } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
@@ -29,6 +30,8 @@ export interface RecordPaneAction {
 }
 
 export interface RecordPaneProps {
+  /** Default auto selects a record spanning the phone screen. Beside a collection the pane stays framed. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** The record's name, as the pane's heading. */
   title: ReactNode
   /** A line under the title: its code, its place. */
@@ -71,6 +74,7 @@ const typing = (target: EventTarget | null) =>
  * so they never compete with the table's or the page's. Give the pane a bounded height.
  */
 export function RecordPane({
+  presentation = "auto",
   title,
   description,
   stepper,
@@ -84,6 +88,9 @@ export function RecordPane({
   locale: localeProp,
   className,
 }: RecordPaneProps) {
+  const root = useRef<HTMLElement>(null)
+  useImperativeHandle(ref, () => root.current!, [])
+  const screen = useScreenPresentation(presentation, root)
   const appLocale = useLocale()
   const locale = localeProp ?? appLocale
   const t = useMessages(recordPaneMessages, { labels, locale })
@@ -128,7 +135,7 @@ export function RecordPane({
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the pane's own keys (J, K, Escape, action shortcuts) while focus is inside it
-    <Panel ref={ref} scroll tabIndex={-1} aria-label={label ?? t.record} className={cx("fa-record-pane", className)} onKeyDown={onKeyDown}>
+    <Panel ref={root} data-screen={screen ? "" : undefined} scroll tabIndex={-1} aria-label={label ?? t.record} className={cx("fa-record-pane", className)} onKeyDown={onKeyDown}>
       <PanelHeader
         title={title}
         description={description}

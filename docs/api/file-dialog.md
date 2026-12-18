@@ -13,7 +13,7 @@ adds shortcuts to common folders in any mode.
 Keyboard: arrows move, Enter opens, Space selects, Shift extends, ⌘/Ctrl+A selects all loaded,
 Backspace goes up a level, F2 renames, Delete deletes, typing jumps to a name, and Shift+F10 or
 the Menu key opens a row's menu. Escape closes; during a run it cancels the run and stays open.
-On phones it is a bottom sheet, the folders give way to the path line, and places to a menu.
+On touch phones it fills the viewport by default, the folders give way to the path line, and places to a menu.
 
 `import { FileDialog } from "glass-ux/file-dialog"`
 
@@ -31,6 +31,7 @@ On phones it is a bottom sheet, the folders give way to the path line, and place
 | onViewChange | `((view: FileDialogView) => void) \| undefined` | See type | no | — | Called with the view the person picks. |
 | open | `boolean \| undefined` | false, true | no | — | Whether the dialog is open. Controlled while defined. |
 | places | `readonly FileDialogPlace[] \| undefined` | See type | no | — | Shortcuts to common folders. The application names them, since a location has no idea what its Documents or Downloads is. Each jumps there, switching location if it needs to. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | — | Default auto selects a full viewport on a touch phone. Framed keeps the usual dialog or bottom sheet. |
 | providers | `readonly FileProvider[]` | See type | yes | — | The locations offered, in order. One hides the location list. |
 | title | `string \| undefined` | See type | no | — | The dialog's title. Default Open, Open files, Choose a folder or Save as. |
 | trigger | `ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | The element that opens it. Omit when controlling `open`. |

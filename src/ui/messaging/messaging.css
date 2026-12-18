@@ -1836,3 +1836,10 @@
     color: var(--fg-subtle);
   }
 }
+
+@layer components {
+  .fa-messenger[data-screen] {
+    border-radius: 0;
+    background: var(--canvas-solid);
+  }
+}

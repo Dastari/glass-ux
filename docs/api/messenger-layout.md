@@ -21,6 +21,7 @@ gets squeezed.
 | hasActiveConversation | `boolean \| undefined` | false, true | no | true | Whether a conversation is currently open; controls single-pane drill-down on narrow containers. |
 | list | `ReactNode` | See type | yes | — | Conversation list rail (start pane). |
 | onDetailsOpenChange | `((open: boolean) => void) \| undefined` | See type | no | — | Called when the details sheet requests closing. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a screen-wide conversation on a phone, including a sole-child Surface wrapper. |
 | thread | `ReactNode` | See type | yes | — | Active thread stage (header, transcript, composer) or empty state. |
 
 Inherited properties:

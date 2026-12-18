@@ -1,3 +1,4 @@
+import { useScreenPresentation } from "../../lib/use-screen-presentation.js"
 import { DirectionPortal } from "../../lib/direction-portal.js"
 import { useMessages } from "../../lib/i18n/index.js"
 import { dialogMessages } from "./messages.js"
@@ -147,6 +148,8 @@ function DialogRoot({ sheet = "auto", children, ...rest }: DialogRootProps) {
 /* ── Surface ────────────────────────────────────────────────────────────────── */
 
 export interface DialogPopupProps {
+  /** Auto selects a full viewport on a touch phone. Default framed keeps the usual dialog or bottom sheet. */
+  presentation?: "auto" | "framed" | "fullscreen"
   /** sm 400 · md 560 · lg 760 · xl 1040 · full. Ignored by phone sheets (full width). */
   size?: DialogSize
   /** `settings` fixes the height so switching sections never resizes the dialog. */
@@ -210,6 +213,7 @@ function initialDialogFocus(popup: HTMLElement | null, interaction: string) {
  * Sheet, the command palette). Internal; consumers use Dialog.Popup.
  */
 export function DialogSurface({
+  presentation = "framed",
   mode,
   edge = "right",
   sheet,
@@ -231,7 +235,9 @@ export function DialogSurface({
     }),
     []
   )
+  const fullscreen = useScreenPresentation(presentation) && mode !== "side" ? "" : undefined
   const data = {
+    "data-screen": fullscreen,
     "data-kind": kind,
     "data-size": size,
     "data-scrolled-top": edges.top ? "" : undefined,
@@ -267,7 +273,7 @@ export function DialogSurface({
       <ModeContext value="sheet">
         <Drawer.Portal render={<DirectionPortal />} container={popupContainer()}>
           <Drawer.Backdrop className="glass-scrim fa-scrim" />
-          <Drawer.Viewport className="fa-dialog-sheet-viewport">
+          <Drawer.Viewport className="fa-dialog-sheet-viewport" data-screen={fullscreen}>
             <Drawer.Popup
               {...rest}
               {...data}
@@ -287,7 +293,7 @@ export function DialogSurface({
     <ModeContext value="dialog">
       <BaseDialog.Portal render={<DirectionPortal />} container={popupContainer()}>
         <BaseDialog.Backdrop className="glass-scrim fa-scrim" />
-        <BaseDialog.Viewport className="fa-dialog-viewport" data-kind={kind}>
+        <BaseDialog.Viewport className="fa-dialog-viewport" data-screen={fullscreen} data-kind={kind}>
           <BaseDialog.Popup
             {...rest}
             {...data}

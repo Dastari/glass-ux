@@ -18,6 +18,7 @@ The same dialog in the page flow, for documentation and screenshots. Real parts,
 | onViewChange | `((view: FileDialogView) => void) \| undefined` | See type | no | — | Called with the view the person picks. |
 | open | `boolean \| undefined` | false, true | no | — | Whether the dialog is open. Controlled while defined. |
 | places | `readonly FileDialogPlace[] \| undefined` | See type | no | — | Shortcuts to common folders. The application names them, since a location has no idea what its Documents or Downloads is. Each jumps there, switching location if it needs to. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | — | Default auto selects a full viewport on a touch phone. Framed keeps the usual dialog or bottom sheet. |
 | providers | `readonly FileProvider[]` | See type | yes | — | The locations offered, in order. One hides the location list. |
 | title | `string \| undefined` | See type | no | — | The dialog's title. Default Open, Open files, Choose a folder or Save as. |
 | trigger | `ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | The element that opens it. Omit when controlling `open`. |

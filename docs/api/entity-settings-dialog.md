@@ -45,6 +45,7 @@ and Cancel / Save. One form spans every tab, so Save sends one document.
 | onTabChange | `((tab: string) => void) \| undefined` | See type | no | — | Called with the `value` of the tab the person selects. Pair with `tab` to control it; without `tab` the dialog tracks the tab itself. |
 | onVerify | `(() => Promise<void>) \| undefined` | See type | no | — | The step-up: resolves once verified, throws if it was declined or failed. |
 | open | `boolean` | false, true | yes | — | Controls whether the overlay is open. |
+| presentation | `"auto" \| "framed" \| "fullscreen" \| undefined` | "auto", "framed", "fullscreen" | no | "auto" | Default auto selects a full viewport on a touch phone. Framed keeps the usual dialog or bottom sheet. |
 | preview | `boolean \| undefined` | false, true | no | false | Render in the page flow, open and non-modal (gallery specimens). |
 | privileged | `readonly string[] \| undefined` | See type | no | [] | Fields (names or prefixes) that need MFA to change (PrivilegedWrite). While the changes include one, Save reads "Verify and save" and runs `onVerify` first. Mark their labels with PrivilegedMark. Reads never need it. |
 | saveDisabledReason | `string \| undefined` | See type | no | — | Why saving is unavailable, while keeping populated fields editable. Blocks submission and verification; does not imply loading. |

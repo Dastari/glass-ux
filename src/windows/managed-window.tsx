@@ -49,6 +49,8 @@ export interface WorkspaceLink {
   drag: DragStore
   /** Phones: windows are full-screen sheets. */
   sheet: boolean
+  /** Presentation of the focused window in sheet mode. */
+  sheetPresentation?: "auto" | "framed" | "fullscreen"
   /** Rendered before the controls in sheet mode (the window switcher). */
   sheetLeading?: ReactNode
 }
@@ -557,6 +559,7 @@ export const ManagedWindow = /* @__PURE__ */ memo(function ManagedWindow({ entry
     <WindowFrame.Root
       ref={frameRef}
       className="fa-wm-window"
+      presentation={link.sheet ? link.sheetPresentation : "framed"}
       focused={focused}
       state={state}
       tabIndex={-1}

@@ -77,6 +77,8 @@ export interface EntitySettingsTab {
 export type EntitySettingsIdentity<T> = Omit<EntityIdentityProps<T>, "tier" | "heading" | "tabs" | "fill" | "size" | "onRemove" | "preview">
 
 export interface EntitySettingsDialogProps<T = unknown> {
+  /** Default auto selects a full viewport on a touch phone. Framed keeps the usual dialog or bottom sheet. */
+  presentation?: "auto" | "framed" | "fullscreen"
   open: boolean
   /** Called with the next open state: `false` on Cancel (after the form resets) or on dismissal, which first asks to discard unsaved changes. Pair with `open`. */
   onOpenChange: (open: boolean) => void
@@ -221,6 +223,7 @@ function focusFirstInvalidIn(panel: Element | null) {
  * - On phones it is a bottom sheet; the rail becomes chips, or a picker past six tabs.
  */
 export function EntitySettingsDialog<T = unknown>({
+  presentation = "auto",
   open,
   onOpenChange,
   confirmOnCancel = false,
@@ -523,7 +526,7 @@ export function EntitySettingsDialog<T = unknown>({
   return (
     <Dialog.Root {...guard.rootProps}>
       {/* Focus starts on the open tab, not the Close button: its tooltip would take the first Esc. */}
-      <Dialog.Popup size={size} kind="settings" aria-label={dialogLabel} initialFocus={() => rootRef.current?.closest(".fa-dialog")?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? true}>
+      <Dialog.Popup presentation={presentation} size={size} kind="settings" aria-label={dialogLabel} initialFocus={() => rootRef.current?.closest(".fa-dialog")?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? true}>
         {body}
         {guard.confirm}
         {dialogs}

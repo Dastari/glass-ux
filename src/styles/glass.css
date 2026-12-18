@@ -1740,3 +1740,29 @@
     }
   }
 }
+
+/* A surface that owns the screen needs an opaque canvas in place of the glass
+   fill, including the rim painted by the material's pseudo-element. */
+@layer components {
+  :root :is(
+    .fa-dialog[data-screen], .fa-window[data-screen], .fa-record-pane[data-screen],
+    .fa-login[data-screen] > .fa-login-surface,
+    .fa-pane-layout[data-screen] > .fa-pane-phone > .fa-pane-phone-main,
+    .fa-surface:has(> .fa-messenger[data-screen]:only-child)
+  ) {
+    border: 0;
+    border-radius: 0;
+    background: var(--canvas-solid);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::before {
+      display: none;
+    }
+  }
+  :is(.fa-dialog, .fa-window, .fa-record-pane, .fa-pane-layout, .fa-messenger)[data-screen] {
+    padding-block: var(--safe-top) var(--safe-bottom);
+    padding-inline: var(--safe-inline-start) var(--safe-inline-end);
+  }
+}

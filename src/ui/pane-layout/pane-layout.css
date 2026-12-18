@@ -280,3 +280,13 @@
     min-height: 100%;
   }
 }
+
+@layer components {
+  .fa-pane-layout[data-screen] > .fa-pane-phone {
+    gap: 0;
+    background: var(--canvas-solid);
+  }
+  .fa-pane-layout[data-screen] > .fa-pane-phone > .fa-pane-phone-tabs {
+    border-block-start: var(--border-width) solid var(--line);
+  }
+}

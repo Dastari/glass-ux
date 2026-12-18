@@ -16,7 +16,7 @@
     --_details-w: clamp(16rem, 24%, 20rem);
     container: messenger / inline-size;
     display: grid;
-    grid-template-columns: var(--_rail-w) minmax(0, 1fr);
+    grid-template-columns: min(var(--_rail-w), 100%) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     inline-size: 100%;
     block-size: 100%;
@@ -52,9 +52,10 @@
 
   /* Single-pane mobile drill-down below 50rem */
   @container messenger (inline-size < 50rem) {
-    .fa-messenger,
-    .fa-messenger[data-details-open] {
-      grid-template-columns: minmax(0, 1fr);
+    /* A container cannot query itself. Let the visible pane span both tracks. */
+    .fa-messenger-rail,
+    .fa-messenger-stage {
+      grid-column: 1 / -1;
     }
     .fa-messenger-rail {
       border-inline-end: 0;

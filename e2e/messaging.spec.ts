@@ -11,6 +11,12 @@ test.describe("Messaging suite @responsive", () => {
     const messenger = page.locator(".fa-messenger").first()
     await expect(messenger).toBeVisible()
 
+    if (await messenger.evaluate(el => el.clientWidth < 700)) {
+      const pane = messenger.locator(".fa-messenger-stage")
+      await expect(pane).toBeVisible()
+      expect(await pane.evaluate(el => Math.abs(el.clientWidth - el.parentElement!.clientWidth))).toBeLessThanOrEqual(1)
+    }
+
     // No horizontal page overflow on desktop or phone
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(2)

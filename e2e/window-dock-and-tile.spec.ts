@@ -142,3 +142,53 @@ test("floating or snapped windows can re-tile via button, title-bar menu, and do
   await page.getByRole("menuitem", { name: "Tile beside the page" }).click();
   await expect(win).toHaveAttribute("data-state", "tiled");
 });
+
+test("Arrange windows respects available columns, keeps the focused frame and recovers on grow", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  const mini = page.getByTestId("mini-workspace");
+  const stage = mini.locator(".fa-wm-workspace-stage");
+  await mini.evaluate(el => { el.style.width = "1260px"; });
+  await page.locator("html").evaluate(el => { el.dataset.style = "flat"; });
+  for (const title of ["Terminal", "Task manager"]) {
+    await mini.getByRole("button", { name: title, exact: true }).click();
+    const frame = mini.locator(".fa-wm-window[data-focused]");
+    await expect(frame).toHaveCSS("outline-style", "solid");
+    await frame.getByRole("button", { name: /Tile beside the page/ }).click();
+  }
+  await expect(stage).toHaveAttribute("data-columns", "2");
+  const active = mini.locator(".fa-wm-window[data-focused]");
+  const id = await active.getAttribute("data-window-id");
+  expect(await active.evaluate(el => parseFloat(getComputedStyle(el).overflowClipMargin))).toBeGreaterThan(0);
+  const arrange = mini.getByRole("button", { name: "Arrange windows" });
+  await arrange.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitemradio", { name: "Side by side" }).click();
+  await expect(page.getByRole("menu", { name: "Arrange windows" })).toBeHidden();
+  await expect(stage).toHaveAttribute("data-columns", "3");
+  await expect(active).toHaveAttribute("data-window-id", id!);
+  await expect(active).toHaveCSS("outline-style", "solid");
+  await mini.evaluate(el => { el.style.width = "840px"; });
+  await expect(stage).toHaveAttribute("data-columns", "2");
+  await mini.evaluate(el => { el.style.width = "1260px"; });
+  await expect(stage).toHaveAttribute("data-columns", "3");
+  await arrange.click();
+  await page.getByRole("menuitemradio", { name: "Stacked" }).click();
+  await expect(stage).toHaveAttribute("data-columns", "2");
+  const divider = stage.locator(".fa-wm-split-handle");
+  await divider.press("ArrowRight");
+  await expect(divider).toHaveAttribute("aria-valuenow", "52");
+  await arrange.click();
+  await page.getByRole("menuitem", { name: "Reset split sizes" }).click();
+  await expect(divider).toHaveAttribute("aria-valuenow", "50");
+  const terminal = mini.locator('[data-window-kind="gallery.terminal"]');
+  const tasks = mini.locator('[data-window-kind="gallery.processes"]');
+  const original = await terminal.elementHandle();
+  await arrange.click();
+  await page.getByRole("menuitem", { name: /^Task manager/ }).click();
+  await expect.poll(async () => (await tasks.boundingBox())!.y < (await terminal.boundingBox())!.y).toBe(true);
+  expect(await original!.evaluate(node => node.isConnected)).toBe(true);
+  await page.locator("html").evaluate(el => { el.dataset.mode = "dark"; });
+  await terminal.locator(".fa-window-body").click();
+  await expect(terminal).toHaveCSS("outline-style", "solid");
+  await expect(tasks).not.toHaveAttribute("data-focused", "");
+});

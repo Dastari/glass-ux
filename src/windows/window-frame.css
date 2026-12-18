@@ -21,6 +21,10 @@
     color: var(--fg);
     outline: none;
   }
+  :root[data-style="flat"] .fa-window[data-focused] {
+    outline: var(--focus-ring-width) solid var(--accent-text);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
   .fa-window[data-focused] {
     --_shadow: var(--shadow-3);
   }

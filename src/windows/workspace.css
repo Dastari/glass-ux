@@ -100,7 +100,8 @@
   @supports (overflow-clip-margin: 1px) {
     .fa-wm-window {
       contain: paint;
-      overflow-clip-margin: var(--space-6);
+      /* Chromium drops calc() lengths here. Keep the scaled equivalent of space-6. */
+      overflow-clip-margin: 1.5rem; /* tokens:allow Chromium requires a literal length */
     }
   }
   .fa-wm-window[data-geometry="frac"],

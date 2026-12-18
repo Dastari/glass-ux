@@ -9,9 +9,15 @@ import { cx } from "../../lib/cx.js";
 import { useTabStop } from "../../lib/tab-stop.js";
 import type { ButtonSize, ButtonVariant } from "../button/index.js";
 
-export interface ButtonLinkProps extends Omit<ComponentProps<"a">, "children"> {
-  /** Visible link label. */
-  children: ReactNode;
+import { Tooltip } from "../tooltip/index.js";
+
+/** Labelled navigation link, or a named icon link with an automatic tooltip. */
+export type ButtonLinkProps = ButtonLinkBase & (
+  | { children: Exclude<ReactNode, null | undefined | boolean> }
+  | { children?: never; icon: ReactElement; "aria-label": string }
+);
+
+interface ButtonLinkBase extends Omit<ComponentProps<"a">, "children"> {
   /** Shared Button appearance. Default: secondary. */
   variant?: ButtonVariant;
   /** Shared control height and insets. Default: md. */
@@ -39,24 +45,27 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   const tabIndex = useTabStop(rest.tabIndex);
+  const iconOnly = children == null;
   const props = {
     ...rest,
     tabIndex,
     className: cx("fa-btn fa-pressable fa-lit", className),
     "data-variant": variant,
     "data-size": size,
+    "data-icon-only": iconOnly ? "" : undefined,
     "data-block": block ? "" : undefined,
   };
   const content = (
     <>
       {icon}
-      <span className="fa-btn-label">{children}</span>
+      {iconOnly ? null : <span className="fa-btn-label">{children}</span>}
       {iconEnd}
     </>
   );
-  return render ? (
+  const link = render ? (
     cloneElement(render, mergeProps(render.props, props), content)
   ) : (
     <a {...props}>{content}</a>
   );
+  return iconOnly ? <Tooltip content={rest["aria-label"]}>{link}</Tooltip> : link;
 }

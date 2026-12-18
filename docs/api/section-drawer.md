@@ -33,6 +33,7 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | actions | `ReactNode` | See type | no | — | Supporting actions rendered in the action slot. |
+| back | `ReactNode` | See type | no | — | Back link or button between the mark and heading, outside the accessible title. |
 | icon | `ReactNode` | See type | no | — | The section's mark or icon. |
 | subtitle | `ReactNode` | See type | no | — | Data only, on a second line under the title: a version, a workspace identifier (R2.2). |
 | title | `ReactNode` | See type | yes | — | The heading or title content. |
@@ -74,7 +75,9 @@ Also accepts the element’s standard HTML attributes and React DOM events.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| edges | `"none" \| "hairline" \| "fade" \| undefined` | "none", "hairline", "fade" | no | — | ScrollArea edge treatment. Defaults to hairline. |
 | fill | `boolean \| undefined` | false, true | no | false | The body does not scroll; its last child fills the remaining height and scrolls itself (a virtualised Tree), so the drawer never shows two scrollbars. |
+| scroll | `"area" \| "native" \| undefined` | "area", "native" | no | — | Use ScrollArea for hover scrollbars and a shared VirtualList viewport. Ignored with fill. |
 
 Inherited properties:
 

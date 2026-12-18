@@ -161,6 +161,7 @@ export interface AppShellProps {
    * @defaultValue false
    */
   focusRegions?: boolean
+  /** Shell root class. Set --shell-gutter here to override the page gutter at the outer edges. Safe areas and focus room still apply. */
   className?: string
 }
 

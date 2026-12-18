@@ -62,6 +62,7 @@
   }
 
   .fa-shell {
+    --_shell-edge: max(var(--focus-reach), var(--shell-gutter, var(--page-gutter)));
     --_inline-sign: 1;
     --_drawer-min: 14rem;
     --_drawer-max: 28rem;
@@ -81,8 +82,8 @@
       "brand top top top"
       "rail drawer work insp";
     height: 100dvh;
-    padding-block: var(--safe-top) max(var(--page-gutter), var(--safe-bottom));
-    padding-inline: max(var(--space-1), var(--safe-inline-start)) max(var(--page-gutter), var(--safe-inline-end));
+    padding-block: var(--safe-top) max(var(--_shell-edge), var(--safe-bottom));
+    padding-inline: max(var(--space-1), var(--safe-inline-start)) max(var(--_shell-edge), var(--safe-inline-end));
     overflow: hidden;
     transition-property: --fa-shell-drawer-track, --fa-shell-inspector-track;
     transition-duration: 0s;
@@ -233,7 +234,7 @@
     flex: none;
     width: var(--inspector-w);
     pointer-events: auto;
-    transform: translateX(calc((100% + var(--page-gutter)) * var(--_inline-sign)));
+    transform: translateX(calc((100% + var(--_shell-edge)) * var(--_inline-sign)));
     transition: transform var(--duration-base) var(--ease-exit);
   }
   @media (width >= 120rem) {
@@ -293,13 +294,13 @@
         "top"
         "work";
       padding-block: var(--safe-top) 0;
-      padding-inline: max(var(--page-gutter), var(--safe-inline-start)) max(var(--page-gutter), var(--safe-inline-end));
+      padding-inline: max(var(--_shell-edge), var(--safe-inline-start)) max(var(--_shell-edge), var(--safe-inline-end));
     }
     .fa-shell[data-has-tabbar] {
       --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
     }
     .fa-shell:not([data-has-tabbar]) .fa-shell-slot-work {
-      padding-bottom: max(var(--page-gutter), var(--safe-bottom));
+      padding-bottom: max(var(--_shell-edge), var(--safe-bottom));
     }
     .fa-shell-slot-brand,
     .fa-shell-slot-rail {
@@ -312,7 +313,7 @@
       z-index: var(--z-shell);
       display: flex;
       justify-content: center;
-      padding-inline: var(--page-gutter);
+      padding-inline: var(--_shell-edge);
       pointer-events: none;
     }
     .fa-shell-slot-tabbar > * {

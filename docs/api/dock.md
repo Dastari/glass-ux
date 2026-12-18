@@ -14,6 +14,7 @@ while no windows are open unless `reserveSpace` is true.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| arrangementMenu | `import("react").ReactNode` | See type | no | — | Workspace's layout menu, separate from the dock position handle. |
 | floatingPosition | `DockCoordinates \| null \| undefined` | See type | no | — | Position of the floating dock inside the workspace stage (CSS pixels from the stage's top-left). |
 | onFloatingPositionChange | `((position: DockCoordinates) => void) \| undefined` | See type | no | — | Called when the person moves the floating dock with the move handle. |
 | onOpenSwitcher | `(() => void) \| undefined` | See type | no | — | Called when the person presses the "All windows" button; open the `WindowSwitcher` here. The button is shown only when this is supplied. |

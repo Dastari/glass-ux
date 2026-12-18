@@ -49,3 +49,16 @@ window manager. Handing a panel to the window manager or a pop-out remounts it.
 The [workspace demo](https://dastari.github.io/glass-ux/components/workspace/) and individual
 window component pages include complete examples and API tables. The TypeDoc reference
 also lists store operations, registry contracts, geometry helpers and descriptor types.
+
+## Arrange windows
+
+The desktop dock offers **Arrange windows** when a tile is open. Auto follows the viewport.
+Side by side uses up to three columns when they fit. Stacked keeps one column for tiles,
+beside the primary view when reserved. All three respect `maxColumns` and minimum widths.
+Narrowing the stage keeps the preferred layout for when it widens again.
+
+Move to first position changes tile order while preserving mounted windows. Reset split
+sizes restores the default widths for two and three columns. Dock placement is independent.
+With a manager `storageKey`, uncontrolled choices persist under its `:tiles` suffix.
+Supply `arrangement` and `onArrangementChange` or `tileOrder` and `onTileOrderChange` to
+control either choice. A controlled value without its callback is read-only.

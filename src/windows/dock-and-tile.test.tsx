@@ -236,3 +236,28 @@ describe("Window Manager dock placement, floating dock, and re-tiling", () => {
     expect(manager.get(id)?.snap).toBeNull();
   });
 });
+
+it("keeps arrangement independent of dock position and restores the preferred layout", async () => {
+  const key = "test.workspace.layout";
+  const manager = createWindowManager({ storageKey: key, channelName: null });
+  manager.open({ kind: "dock-test", params: { n: 1 }, layout: "tiled" });
+  manager.open({ kind: "dock-test", params: { n: 2 }, layout: "tiled" });
+  const content = (
+    <TooltipProvider>
+      <WindowManagerProvider manager={manager}>
+        <Workspace primary={<p>Home</p>} primaryLabel="Home" reservePrimary={false} dockPosition="top" />
+      </WindowManagerProvider>
+    </TooltipProvider>
+  );
+  const view = render(content);
+  const open = () => fireEvent.click(screen.getByRole("button", { name: "Arrange windows" }));
+  open();
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Stacked" }));
+  expect(JSON.parse(localStorage.getItem(key + ":tiles")!).layout).toBe("stacked");
+  expect(document.querySelector<HTMLElement>(".fa-wm-dock")?.dataset.position).toBe("top");
+  view.unmount();
+  render(content);
+  open();
+  expect((await screen.findByRole("menuitemradio", { name: "Stacked" })).getAttribute("aria-checked")).toBe("true");
+  localStorage.removeItem(key + ":tiles");
+});

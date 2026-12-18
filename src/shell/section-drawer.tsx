@@ -1,3 +1,4 @@
+import { ScrollArea } from "../ui/scroll-area/index.js";
 import { useMessages } from "../lib/i18n/index.js"
 import { shellMessages } from "./messages.js"
 /**
@@ -137,6 +138,8 @@ export interface SectionDrawerHeaderProps extends Omit<
 > {
   /** The section's mark or icon. */
   icon?: ReactNode;
+  /** Back link or button between the mark and heading, outside the accessible title. */
+  back?: ReactNode;
   title: ReactNode;
   /** Data only, on a second line under the title: a version, a workspace identifier (R2.2). */
   subtitle?: ReactNode;
@@ -146,6 +149,7 @@ export interface SectionDrawerHeaderProps extends Omit<
 
 function Header({
   icon,
+  back,
   title,
   subtitle,
   actions,
@@ -165,6 +169,12 @@ function Header({
             <span className="fa-shell-drawer-mark">{icon}</span>
           ) : undefined
         }
+        media={back ? (
+          <span className="fa-shell-drawer-leading">
+            {icon ? <span className="fa-tile-icon"><span className="fa-shell-drawer-mark">{icon}</span></span> : null}
+            {back}
+          </span>
+        ) : undefined}
         title={title}
         subtitle={subtitle}
       >
@@ -189,6 +199,7 @@ function Header({
         {...(rest as ComponentProps<"div">)}
         className={cx("fa-shell-drawer-header", className)}
         icon={icon}
+        leading={back}
         title={<h2 className="fa-shell-drawer-title">{title}</h2>}
         subtitle={subtitle}
         toggle={false}
@@ -250,6 +261,10 @@ function Match({ text, query }: SectionDrawerMatchProps) {
 }
 
 export interface SectionDrawerBodyProps extends ComponentProps<"div"> {
+  /** Use ScrollArea for hover scrollbars and a shared VirtualList viewport. Ignored with fill. */
+  scroll?: "native" | "area";
+  /** ScrollArea edge treatment. Defaults to hairline. */
+  edges?: "hairline" | "fade" | "none";
   /**
    * The body does not scroll; its last child fills the remaining height and scrolls itself
    * (a virtualised Tree), so the drawer never shows two scrollbars.
@@ -258,12 +273,24 @@ export interface SectionDrawerBodyProps extends ComponentProps<"div"> {
 }
 
 function Body({
+  scroll,
+  edges,
   fill = false,
   className,
   children,
   ...rest
 }: SectionDrawerBodyProps) {
   const placement = useContext(DrawerPlacement);
+  if (scroll === "area" && !fill) {
+    const area = (
+      <ScrollArea className="fa-shell-drawer-scroll" edges={edges}>
+        <div {...rest} className={cx("fa-shell-drawer-body", className)} data-sidebar-content="" data-area={placement}>
+          {children}
+        </div>
+      </ScrollArea>
+    );
+    return <Scope>{placement === "sheet" ? <Sheet.Body flush className="fa-shell-drawer-scroll-sheet">{area}</Sheet.Body> : area}</Scope>;
+  }
   if (placement === "sheet") {
     // The sheet's body scrolls; the drawer's body only lays the content out inside it.
     return (

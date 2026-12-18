@@ -297,6 +297,8 @@ function DockItem({
 }
 
 export interface DockProps {
+  /** Workspace's layout menu, separate from the dock position handle. */
+  arrangementMenu?: React.ReactNode;
   /** Called when the person presses the "All windows" button; open the `WindowSwitcher` here. The button is shown only when this is supplied. */
   onOpenSwitcher?: () => void;
   /** Where the dock sits: attached to a workspace edge or floating freely over the stage (default `"bottom"`). */
@@ -326,6 +328,7 @@ export interface DockProps {
  * while no windows are open unless `reserveSpace` is true.
  */
 export function Dock({
+  arrangementMenu,
   onOpenSwitcher,
   position = "bottom",
   onPositionChange,
@@ -598,6 +601,7 @@ export function Dock({
       style={floatingStyle}
     >
       {moveHandle}
+      {arrangementMenu}
       {empty ? null : (
         <ul className="fa-wm-dock-list">
           {groups.map((group) => (

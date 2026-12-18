@@ -10,9 +10,10 @@ A button-styled link with native navigation and open-in-new-tab behaviour.
 
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| aria-label | `string \| undefined` | See type | no | — | Defines a string value that labels the current element. |
 | block | `boolean \| undefined` | false, true | no | false | Stretch to the container width. |
-| children | `ReactNode` | See type | yes | — | Visible link label. |
-| icon | `ReactNode` | See type | no | — | Leading icon, automatically sized. |
+| children | `string \| number \| bigint \| ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| Iterable<ReactNode> \| import("react").ReactPortal \| Promise<string \| number \| bigint \| boolean \| import("react").ReactPortal \| ReactElement<unknown, string \| import("react").JSXElementConstructor<any>> \| Iterable<ReactNode> \| null \| undefined> \| undefined` | See type | no | — | The content or component slots rendered inside the component. |
+| icon | `ReactNode \| (ReactNode & ReactElement<unknown, string \| import("react").JSXElementConstructor<any>>)` | See type | no | — | Leading icon, automatically sized. |
 | iconEnd | `ReactNode` | See type | no | — | Trailing icon, automatically sized. |
 | render | `ReactElement<Record<string, unknown>, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | Router-owned anchor. Routing props, styles, ref and event handlers are preserved. |
 | size | `ButtonSize \| undefined` | "xs", "sm", "md", "lg" | no | "md" | Shared control height and insets. Default: md. |

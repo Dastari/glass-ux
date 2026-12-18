@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { ButtonLink } from "../ui/button-link/index.js";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -465,4 +466,22 @@ describe("drawerSurface='canvas' on AppShell and SectionDrawer.Root", () => {
     expect(standalone).not.toHaveClass("glass-panel");
     expect(standalone).toHaveAttribute("data-surface", "canvas");
   });
+});
+
+it("keeps back navigation outside the heading and gives drawer rows one ScrollArea viewport", () => {
+  render(
+    <SectionDrawer.Root aria-label="Records navigation">
+      <SectionDrawer.Header icon={<span>R</span>} back={<ButtonLink href="/records" icon={<svg />} aria-label="Back" />} title="Records" />
+      <SectionDrawer.Body scroll="area" edges="fade">
+        <SectionDrawer.List><SectionDrawer.Item label="One" /></SectionDrawer.List>
+      </SectionDrawer.Body>
+    </SectionDrawer.Root>,
+  );
+  const heading = screen.getByRole("heading", { name: "Records" });
+  const back = screen.getByRole("link", { name: "Back" });
+  expect(heading.contains(back)).toBe(false);
+  expect(back.hasAttribute("data-icon-only")).toBe(true);
+  const row = screen.getByText("One");
+  expect(row.closest(".fa-scroll-viewport")?.parentElement?.dataset.edges).toBe("fade");
+  expect(document.querySelectorAll("[data-scroll-container]")).toHaveLength(1);
 });

@@ -5,6 +5,7 @@ import { DemoScope } from "../demo-scope.js";
 import { ORGANISATION_SETTINGS, moduleRail } from "../fixtures/brand.js";
 import { SectionPage, Specimen } from "../kit.js";
 import {
+  IconArrowLeft,
   IconArchive,
   IconCalendar,
   IconCart,
@@ -27,6 +28,7 @@ import {
 import { AppShell, Rail, SectionDrawer, ShellBrand } from "../../shell/index.js";
 import { CountBadge } from "../../ui/badge/index.js";
 import { BrandMark } from "../../ui/brand/index.js";
+import { ButtonLink } from "../../ui/button-link/index.js";
 import { Button } from "../../ui/button/index.js";
 import { EmptyState } from "../../ui/empty-state/index.js";
 import { Segmented } from "../../ui/segmented/index.js";
@@ -252,8 +254,19 @@ function CanvasDrawerShell() {
           }
           drawer={
             <SectionDrawer.Root aria-label={`${prefix}Canvas drawer sample sections`}>
-              <SectionDrawer.Header title="Projects" />
-              <SectionDrawer.Body>
+              <SectionDrawer.Header
+                title="Projects"
+                back={
+                  <ButtonLink
+                    href="#"
+                    variant="ghost"
+                    size="sm"
+                    icon={<IconArrowLeft />}
+                    aria-label="Back to shell"
+                  />
+                }
+              />
+              <SectionDrawer.Body scroll="area" edges="fade">
                 <SectionDrawer.List>
                   <SectionDrawer.Item
                     icon={<IconFolder />}

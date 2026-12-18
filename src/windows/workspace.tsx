@@ -30,7 +30,9 @@ import {
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
-import { IconWindows } from "../icons/generated/icons.js";
+import { Menu } from "../ui/menu/index.js";
+import { describeWindow } from "./registry.js";
+import { IconColumns, IconWindows } from "../icons/generated/icons.js";
 import { cx } from "../lib/cx.js";
 import { useFlip } from "../lib/flip.js";
 import { observeElementSize } from "../lib/resize-observer.js";
@@ -40,7 +42,7 @@ import { KeymapContext } from "../ui/keymap/context.js";
 import { keymapClaims, type ShortcutCommand } from "../ui/keymap/dispatcher.js";
 import { createDragStore, type DragStore } from "./drag.js";
 import { Dock, WindowSwitcher } from "./dock.js";
-import { SNAP_LAYOUTS, SNAP_ZONES, assignTiles, clamp, fracVars, maxTileColumns, orderTiles, type FracRect } from "./geometry.js";
+import { DEFAULT_SPLITS, SNAP_LAYOUTS, SNAP_ZONES, assignTiles, clamp, fracVars, maxTileColumns, orderTiles, type FracRect } from "./geometry.js";
 import {
   ManagedWindow,
   WorkspaceLinkContext,
@@ -116,6 +118,12 @@ export interface WorkspaceProps {
    * columns whenever the stage is wide enough.
    */
   maxColumns?: 1 | 2 | 3;
+  /** Controlled layout preference. Side by side uses up to three columns where space permits. */
+  arrangement?: "auto" | "side-by-side" | "stacked";
+  /** Called when a layout is chosen in the dock. */
+  onArrangementChange?: (value: "auto" | "side-by-side" | "stacked") => void;
+  /** Called when moving a tile to the front. Supply with tileOrder for controlled ordering. */
+  onTileOrderChange?: (ids: readonly string[]) => void;
   /**
    * Keep a column for the primary view beside tiled windows (default true). When false, tiled
    * windows fill the stage and the primary view shows only while none is tiled: for a page
@@ -229,6 +237,22 @@ function columnVars(
   };
 }
 
+type Arrangement = NonNullable<WorkspaceProps["arrangement"]>;
+interface TilePrefs { layout?: Arrangement; order?: readonly string[] }
+
+function readTiles(key: string | null): TilePrefs {
+  if (!key) return {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return {
+      layout: ["auto", "side-by-side", "stacked"].includes(saved.layout) ? saved.layout : undefined,
+      order: Array.isArray(saved.order) && saved.order.every((id: unknown) => typeof id === "string") ? saved.order : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 interface DockPrefs {
   position?: DockPosition;
   floatingPosition?: DockCoordinates;
@@ -281,6 +305,9 @@ export function Workspace({
   onDockPositionChange,
   dockReserveSpace = false,
   maxColumns: maxColumnsProp,
+  arrangement: controlledArrangement,
+  onArrangementChange,
+  onTileOrderChange,
   reservePrimary = true,
   tileOrder,
   scopes,
@@ -384,12 +411,24 @@ export function Workspace({
   }, []);
   useWindowShortcuts(manager, shortcuts);
 
+  const tileKey = manager.options.storageKey ? manager.options.storageKey + ":tiles" : null;
+  const [tiles, setTiles] = useState<TilePrefs>({});
+  useEffect(() => setTiles(readTiles(tileKey)), [tileKey]);
+  function saveTiles(change: TilePrefs) {
+    const next = { ...tiles, ...change };
+    setTiles(next);
+    if (tileKey && !dockReadOnly) {
+      try { localStorage.setItem(tileKey, JSON.stringify(next)); }
+      catch { /* Keep the in-memory choice when storage is unavailable. */ }
+    }
+  }
+  const arrangement = controlledArrangement ?? tiles.layout ?? "auto";
   const visible = windows.filter((entry) => !entry.poppedOut);
   const tiledIds = orderTiles(
     visible
       .filter((entry) => entry.layout === "tiled" && !entry.minimised)
       .map((entry) => entry.id),
-    tileOrder,
+    tileOrder ?? tiles.order,
   );
   const maxColumns =
     sheet || size.width === 0
@@ -399,15 +438,28 @@ export function Workspace({
           size.width,
           MIN_COLUMN_REM * metrics.rem,
           metrics.gap,
-          maxColumnsProp,
+          arrangement === "stacked"
+            ? Math.min(maxColumnsProp ?? 3, reservePrimary ? 2 : 1) as 1 | 2
+            : maxColumnsProp ?? (arrangement === "side-by-side" ? 3 : undefined),
         );
   // Phones keep the primary view and its sheet navigation as they are.
   const reserve = reservePrimary || sheet;
   const { columns, slots } = assignTiles(tiledIds, maxColumns, reserve);
   // Without a reserved column the tiles cover the stage; the primary view is the fallback.
   const primaryCovered = !reserve && slots.size > 0;
-  const dividers =
-    columns >= 2 ? (splits[String(columns) as "2" | "3"] ?? []) : [];
+  // Clamp only the displayed split. A wider stage restores the user's original widths.
+  // Outer columns lose half a gap, interior columns lose a full one.
+  const edge = size.width ? (MIN_COLUMN_REM * metrics.rem + metrics.gap / 2) / size.width : 0;
+  const middle = size.width ? (MIN_COLUMN_REM * metrics.rem + metrics.gap) / size.width : 0;
+  const dividers: number[] = [];
+  if (columns >= 2) {
+    const saved = splits[columns === 2 ? "2" : "3"];
+    for (let i = 0; i < columns - 1; i++) {
+      const min = i === 0 ? edge : dividers[i - 1]! + middle;
+      const max = 1 - edge - (columns - 2 - i) * middle;
+      dividers.push(clamp(saved[i]!, min, max));
+    }
+  }
 
   const stageVars: Record<string, string | number> = {
     "--_d0": 0,
@@ -467,6 +519,40 @@ export function Workspace({
 
   const dockElement = dock ? (
     <Dock
+      arrangementMenu={!sheet && tiledIds.length > 0 ? (
+        <Menu.Root>
+          <Menu.Trigger render={<Button size="sm" variant="ghost" icon={<IconColumns />} aria-label={messages.arrange} />} />
+          <Menu.Popup aria-label={messages.arrange}>
+            <Menu.RadioGroup value={arrangement} onValueChange={(value) => {
+              if (value !== "auto" && value !== "side-by-side" && value !== "stacked") return;
+              if (controlledArrangement === undefined) saveTiles({ layout: value });
+              onArrangementChange?.(value);
+            }}>
+              <Menu.RadioItem closeOnClick disabled={controlledArrangement !== undefined && !onArrangementChange} value="auto">{messages.automatic}</Menu.RadioItem>
+              <Menu.RadioItem closeOnClick disabled={controlledArrangement !== undefined && !onArrangementChange} value="side-by-side">{messages.sideBySide}</Menu.RadioItem>
+              <Menu.RadioItem closeOnClick disabled={controlledArrangement !== undefined && !onArrangementChange} value="stacked">{messages.stacked}</Menu.RadioItem>
+            </Menu.RadioGroup>
+            <Menu.Item onClick={() => {
+              manager.setSplits(2, DEFAULT_SPLITS["2"]);
+              manager.setSplits(3, DEFAULT_SPLITS["3"]);
+            }}>{messages.resetSplits}</Menu.Item>
+            {tiledIds.length > 1 && (!tileOrder || onTileOrderChange) ? (
+              <Menu.Group>
+                <Menu.GroupLabel>{messages.moveFirst}</Menu.GroupLabel>
+                {tiledIds.map((id, index) => {
+                  const entry = visible.find((item) => item.id === id)!;
+                  const { title, subtitle } = describeWindow(entry.kind, entry.params, messages);
+                  return <Menu.Item key={id} disabled={index === 0} onClick={() => {
+                    const order = [...new Set([id, ...tiledIds, ...(tileOrder ?? tiles.order ?? [])])];
+                    if (!tileOrder) saveTiles({ order });
+                    onTileOrderChange?.(order);
+                  }}>{title}{subtitle ? <> · {subtitle}</> : null}</Menu.Item>;
+                })}
+              </Menu.Group>
+            ) : null}
+          </Menu.Popup>
+        </Menu.Root>
+      ) : null}
       onOpenSwitcher={sheet ? () => setSwitcherOpen(true) : undefined}
       position={activeDockPosition}
       onPositionChange={canRepositionDock ? handleDockPositionChange : undefined}
@@ -532,11 +618,8 @@ export function Workspace({
                 dividers={dividers}
                 manager={manager}
                 stageRef={stageRef}
-                minFraction={
-                  size.width > 0
-                    ? (MIN_COLUMN_REM * metrics.rem) / size.width
-                    : 0.2
-                }
+                minFraction={middle}
+                edgeFraction={edge}
               />
             ))}
 
@@ -661,6 +744,7 @@ function SplitHandle({
   manager,
   stageRef,
   minFraction,
+  edgeFraction,
 }: {
   /** Index of the current item. */
   index: number;
@@ -672,16 +756,15 @@ function SplitHandle({
   manager: WindowManager;
   stageRef: RefObject<HTMLDivElement | null>;
   minFraction: number;
+  edgeFraction: number;
 }) {
   const messages = useMessages(windowsMessages)
 
   const [active, setActive] = useState(false);
   const name = `--_d${index + 1}`;
   const bounds = () => {
-    const min = (index === 0 ? 0 : (dividers[index - 1] ?? 0)) + minFraction;
-    const max =
-      (index === dividers.length - 1 ? 1 : (dividers[index + 1] ?? 1)) -
-      minFraction;
+    const min = index === 0 ? edgeFraction : dividers[index - 1]! + minFraction;
+    const max = index === dividers.length - 1 ? 1 - edgeFraction : dividers[index + 1]! - minFraction;
     return { min, max };
   };
   const commit = (fraction: number) => {

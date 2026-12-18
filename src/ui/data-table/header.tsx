@@ -206,7 +206,7 @@ function HeaderCell({
             {meta.headerIcon}
           </span>
         ) : null}
-        {meta.renderHeader ? meta.renderHeader(headerCtx) : meta.label}
+        {meta.renderHeader ? meta.renderHeader(headerCtx) : <span className="fa-dt-th-text">{meta.label}</span>}
       </span>
       {filtered ? (
         <>

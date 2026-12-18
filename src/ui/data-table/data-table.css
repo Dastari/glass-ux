@@ -289,6 +289,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .fa-dt-th-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .fa-dt-th-icon {
     display: inline-flex;
     flex: none;

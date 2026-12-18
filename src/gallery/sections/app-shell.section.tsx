@@ -3,13 +3,14 @@ import { DemoScope } from "../demo-scope.js"
 import { MOCK_ORGANISATIONS, PORTRAITS, toContextItem } from "../fixtures/organisations.js"
 import { WORKSPACE_SETTINGS, ORGANISATION_SETTINGS, moduleRail } from "../fixtures/brand.js"
 import { ContainerLab, Example, Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
-import { IconAi, IconArchive, IconAlerts, IconCalendar, IconCart, IconChartLine, IconClock, IconDashboard, IconEndpoint, IconFolder, IconHistory, IconInbox, IconNewChat, IconOrganisation, IconReporting, IconSearch, IconSettings, IconTickets, IconToolbox, IconUsers, IconWrench } from "../../icons/generated/icons.js"
+import { IconArrowLeft, IconAi, IconArchive, IconAlerts, IconCalendar, IconCart, IconChartLine, IconClock, IconDashboard, IconEndpoint, IconFolder, IconHistory, IconInbox, IconNewChat, IconOrganisation, IconReporting, IconSearch, IconSettings, IconTickets, IconToolbox, IconUsers, IconWrench } from "../../icons/generated/icons.js"
 import { AccountButton, AppFrame, AppShell, EntityHeader, EntityHeaderSkeleton, Rail, SearchTrigger, SectionDrawer, ShellBrand, TabBar, TopBar, TopBarSettingsButton,  } from "../../shell/index.js"
 import { ContextSwitcher } from "../../shell/context-switcher/index.js"
 import { ActionBar } from "../../ui/actions/index.js"
 import { CountBadge, StatusBadge, StatusDot } from "../../ui/badge/index.js"
 import { BrandMark } from "../../ui/brand/index.js"
 import { Breadcrumb } from "../../ui/breadcrumb/index.js"
+import { ButtonLink } from "../../ui/button-link/index.js"
 import { Button } from "../../ui/button/index.js"
 import { EmptyState } from "../../ui/empty-state/index.js"
 import { Menu } from "../../ui/menu/index.js"
@@ -231,8 +232,8 @@ function CanvasDrawerShell() {
           }
           drawer={
             <SectionDrawer.Root aria-label={`${prefix}Canvas drawer sample sections`}>
-              <SectionDrawer.Header title="Projects" />
-              <SectionDrawer.Body>
+              <SectionDrawer.Header title="Projects" back={<ButtonLink href="#" variant="ghost" size="sm" icon={<IconArrowLeft />} aria-label="Back to shell" />} />
+              <SectionDrawer.Body scroll="area" edges="fade">
                 <SectionDrawer.List>
                   <SectionDrawer.Item icon={<IconFolder />} label="All projects" count={12} active />
                   <SectionDrawer.Item icon={<IconArchive />} label="Archived" count={4} />

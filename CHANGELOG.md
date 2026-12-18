@@ -4,6 +4,20 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## Unreleased
+
+- MessengerLayout now uses the full available width for the active thread or conversation list in a narrow pane.
+
+- Workspace adds a dock menu for automatic, side-by-side and stacked tiles, ordering and
+  resetting column widths (#77). Flat windows outline the active frame (#76). Chromium
+  keeps the paint margin around windows (#71).
+- SectionDrawer.Header accepts a `back` control outside the heading. ButtonLink accepts
+  an icon with a required accessible name (#69). SectionDrawer.Body supports
+  `scroll="area" edges="fade"` with padding inside the shared virtual list viewport (#72).
+- Set `--shell-gutter` on AppShell to adjust its outer gap independently of page content (#73).
+- Portrait and avatar tiles keep their unframed appearance in every glass variant (#70).
+  Long DataTable column names end with an ellipsis beside the header icon (#74).
+
 ## 0.20.2
 
 ### Added

@@ -3,6 +3,7 @@ import { DemoScope } from "glass-ux/gallery/demo-scope";
 import { ORGANISATION_SETTINGS, moduleRail } from "glass-ux/gallery/fixtures/brand";
 import { SectionPage, Specimen } from "glass-ux/gallery/kit";
 import {
+  IconArrowLeft,
   IconArchive,
   IconCalendar,
   IconCart,
@@ -25,6 +26,7 @@ import {
 import { AppShell, Rail, SectionDrawer, ShellBrand } from "glass-ux/shell";
 import { CountBadge } from "glass-ux/badge";
 import { BrandMark } from "glass-ux/brand";
+import { ButtonLink } from "glass-ux/button-link";
 import { Button } from "glass-ux/button";
 import { EmptyState } from "glass-ux/empty-state";
 import { Segmented } from "glass-ux/segmented";
@@ -250,8 +252,19 @@ function CanvasDrawerShell() {
           }
           drawer={
             <SectionDrawer.Root aria-label={`${prefix}Canvas drawer sample sections`}>
-              <SectionDrawer.Header title="Projects" />
-              <SectionDrawer.Body>
+              <SectionDrawer.Header
+                title="Projects"
+                back={
+                  <ButtonLink
+                    href="#"
+                    variant="ghost"
+                    size="sm"
+                    icon={<IconArrowLeft />}
+                    aria-label="Back to shell"
+                  />
+                }
+              />
+              <SectionDrawer.Body scroll="area" edges="fade">
                 <SectionDrawer.List>
                   <SectionDrawer.Item
                     icon={<IconFolder />}

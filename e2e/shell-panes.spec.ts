@@ -215,3 +215,25 @@ test.describe("AppShell drawerSurface='canvas' (#68)", () => {
     expect(rtl.borderLeft).toBe(0);
   });
 });
+
+test("canvas drawer keeps its back link outside the title and focus room inside the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/components/app-shell");
+  const frame = page.getByTestId("canvas-drawer-shell");
+  const drawer = frame.locator(".fa-shell-drawer");
+  await expect(drawer.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+  const back = drawer.getByRole("link", { name: "Back to shell" });
+  await expect(back).toHaveAttribute("data-icon-only", "");
+  const viewport = drawer.locator('.fa-scroll[data-edges="fade"] .fa-scroll-viewport');
+  await expect(viewport).toBeVisible();
+  const room = await viewport.evaluate(el => {
+    const view = el.getBoundingClientRect();
+    const row = el.querySelector(".fa-shell-drawer-item")!.getBoundingClientRect();
+    return Math.min(row.left - view.left, view.right - row.right, row.top - view.top);
+  });
+  expect(room).toBeGreaterThanOrEqual(4);
+  const shell = frame.locator(".fa-shell");
+  await shell.evaluate(el => el.style.setProperty("--shell-gutter", "0px"));
+  await expect(shell).toHaveCSS("padding-inline-end", "4px");
+  await expect(shell).toHaveCSS("padding-bottom", "4px");
+});

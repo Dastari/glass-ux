@@ -337,6 +337,8 @@ function useSidebarConfig() {
 export interface SidebarHeaderProps extends Omit<ComponentProps<"div">, "title"> {
   /** The product or section mark. It stays in icon mode, where the expand button appears over it on hover and focus. */
   icon?: ReactNode
+  /** Leading action after the mark, hidden in icon mode. */
+  leading?: ReactNode
   /** The product, workspace or section name. */
   title?: ReactNode
   /** Data only, on a second line under the title: a plan, a workspace identifier (R2.2). */
@@ -351,7 +353,7 @@ export interface SidebarHeaderProps extends Omit<ComponentProps<"div">, "title">
 }
 
 /** The top of the sidebar: a mark, title and subtitle, actions and the collapse button. Free-form children follow the title. */
-function SidebarHeader({ icon, title, subtitle, actions, toggle = true, className, children, ...rest }: SidebarHeaderProps) {
+function SidebarHeader({ icon, leading, title, subtitle, actions, toggle = true, className, children, ...rest }: SidebarHeaderProps) {
   const messages = useMessages(sidebarMessages)
   const ctx = useSidebarInternal()
   const { collapsible } = useSidebarConfig()
@@ -369,6 +371,7 @@ function SidebarHeader({ icon, title, subtitle, actions, toggle = true, classNam
           {icon}
         </span>
       ) : null}
+      {iconMode ? null : leading}
       {title || subtitle || children ? (
         <div className={cx("fa-sidebar-title-block", classes.titleBlock)}>
           {title ? <div className="fa-sidebar-title">{title}</div> : null}

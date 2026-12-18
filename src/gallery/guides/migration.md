@@ -3,6 +3,13 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.2 → 0.20.3
+
+No code edits are required. Review full-width screens on touch phones. Use
+`presentation="framed"` to keep a frame or sheet, or `sheetPresentation="framed"`
+for managed Workspace windows. See the [layout contract](layout-contract.md).
+DataTable keeps its standard toolbar unless you set `toolbarMode="compact"`.
+
 ## 0.20.1 → 0.20.2
 
 No code edits are needed. Markdown remains the default for RichTextInput and RichTextField.

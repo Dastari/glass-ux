@@ -4,7 +4,13 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
-## Unreleased
+## 0.20.3
+
+- DataTable adds `toolbarMode="compact"` for trailing search and options controls.
+  Two-line rows keep portraits and status dots visible, and selected cards retain
+  their highlight under Liquid Glass.
+- Nine screen surfaces adapt to touch phones with full-screen dialogs and
+  edge-to-edge layouts. Embedded surfaces can keep their frames.
 
 - MessengerLayout now uses the full available width for the active thread or conversation list in a narrow pane.
 

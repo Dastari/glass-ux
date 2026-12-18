@@ -418,6 +418,8 @@ export interface DataTableProps<T extends RowData> {
    * button that opens the field, and an active query shows as a "Search: …" chip.
    */
   search?: DataTableSearch<T>;
+  /** "compact" places search and table options at the end of the column header or beside the card count. Filters, hidden fields and export move into options. Custom toolbar content keeps its own row. Default "standard". */
+  toolbarMode?: "standard" | "compact";
   /** The table's own controls (a view switch, Refresh), at the end of the toolbar. */
   toolbar?: ReactNode;
   /**

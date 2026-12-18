@@ -113,9 +113,10 @@ import {
 import { FilterBar } from "./filters/bar.js";
 import { emptyText } from "./search/empty-text.js";
 import { normalizeSearch } from "./search/types.js";
-import type {
-  SearchHandle,
-  ToolbarSearchBinding,
+import {
+  ToolbarSearch,
+  type SearchHandle,
+  type ToolbarSearchBinding,
 } from "./search/toolbar-search.js";
 import { cellFilter, CellFilterItems } from "./filters/cell-menu.js";
 import { useFilterController } from "./filters/controller.js";
@@ -829,13 +830,15 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     : 0;
   const chrome =
     (selectable ? SELECT_WIDTH : 0) + (reorderable ? GRIP_WIDTH : 0);
+  const compactTools = props.toolbarMode === "compact";
+  const headerButtons = compactTools && search && mode === "table" ? 2 : 1;
   const layout = useMemo(() => {
     const first = computeColumnLayout(
       layoutColumns,
-      contentWidth - chrome - trailWidth(1),
+      contentWidth - chrome - trailWidth(headerButtons),
     );
-    if (!first.autoHidden.length && !userHidden.size)
-      return { ...first, trailButtons: 1 };
+    if (headerButtons === 2 || (!first.autoHidden.length && !userHidden.size))
+      return { ...first, trailButtons: headerButtons };
     return {
       ...computeColumnLayout(
         layoutColumns,
@@ -844,7 +847,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       trailButtons: 2,
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- trailWidth is derived from buttonRem
-  }, [layoutColumns, contentWidth, chrome, buttonRem, userHidden]);
+  }, [layoutColumns, contentWidth, chrome, buttonRem, userHidden, headerButtons]);
 
   const visibleColumns = useMemo(
     () => columnInfos(layout.visible, metaById, pinnedSet),
@@ -3170,44 +3173,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   );
   const offerSort = mode === "cards" && cardSort && sortableColumns.length > 0;
   // Before measuring, a table is taken as narrow: the button then only ever appears, never overlaps.
-  const sortFolded = offerSort && (!measured || widthRem < CARD_SORT_FOLD_REM);
-  const settingsMenu = useMemo(
-    () => (
-      <SettingsMenu
-        sort={
-          sortFolded ? (
-            <SortGroups
-              columns={sortableColumns}
-              sorting={sorting}
-              controller={headerController}
-            />
-          ) : undefined
-        }
-        columns={mode === "cards" && renderCard ? NO_COLUMNS : settingsColumns}
-        columnGroups={props.columnGroups}
-        userHidden={userHidden}
-        autoHidden={autoHiddenSet}
-        density={effectiveDensity}
-        controller={headerController}
-        expandAll={cardExpandAll}
-      />
-    ),
-    [
-      sortFolded,
-      sortableColumns,
-      sorting,
-      mode,
-      Boolean(renderCard),
-      settingsColumns,
-      props.columnGroups,
-      userHidden,
-      autoHiddenSet,
-      effectiveDensity,
-      headerController,
-      cardExpandAll,
-    ],
-  );
-
+  const sortFolded = offerSort && (compactTools || !measured || widthRem < CARD_SORT_FOLD_REM);
   const exportColumns: DataTableExportColumn<T>[] = [
     // A flat file has no indent: each row states its depth.
     ...(tree
@@ -3270,6 +3236,52 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       setNotice(error instanceof Error ? error.message : messages.exportFailed);
     }
   };
+  const [searchOpen, setSearchOpen] = useState(false);
+  const exportRef = useRef(runExport);
+  exportRef.current = runExport;
+  const canExport = Boolean(props.export);
+  const customCards = mode === "cards" && Boolean(renderCard);
+  const settingsMenu = useMemo(() => {
+    const activeCount = filterController.active.length + toggles.filter((toggle) => toggle.checked).length;
+    return (
+      <>
+        {compactTools && searchBinding ? (
+          <ToolbarSearch binding={searchBinding} narrow iconOnly expanded={searchOpen} onExpandedChange={setSearchOpen} />
+        ) : null}
+        <SettingsMenu
+          compact={compactTools ? {
+            filters: filterController,
+            toggles,
+            count: activeCount,
+            countText: formatNumber(activeCount, 0, locale),
+            details: mode === "table" && hiddenColumns.length ? { count: hiddenColumns.length, expanded: expandAll } : undefined,
+            runExport: canExport ? (format) => void exportRef.current(format) : undefined,
+          } : undefined}
+          sort={
+            sortFolded ? (
+              <SortGroups
+                columns={sortableColumns}
+                sorting={sorting}
+                controller={headerController}
+              />
+            ) : undefined
+          }
+          columns={customCards ? NO_COLUMNS : settingsColumns}
+          columnGroups={props.columnGroups}
+          userHidden={userHidden}
+          autoHidden={autoHiddenSet}
+          density={effectiveDensity}
+          controller={headerController}
+          expandAll={cardExpandAll}
+        />
+      </>
+    );
+  }, [
+    compactTools, searchBinding, searchOpen, filterController, toggles, locale,
+    mode, hiddenColumns.length, expandAll, canExport, sortFolded, sortableColumns,
+    sorting, headerController, customCards, settingsColumns, props.columnGroups,
+    userHidden, autoHiddenSet, effectiveDensity, cardExpandAll,
+  ]);
   const onCopy = (event: React.ClipboardEvent<HTMLDivElement>) => {
     if (
       (event.target as Element).closest(
@@ -3509,6 +3521,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               data-scrolled-top={edges.top ? "" : undefined}
               data-scrolled-bottom={edges.bottom ? "" : undefined}
               data-scrolled-left={edges.left ? "" : undefined}
+              data-scrolled-right={edges.right ? "" : undefined}
+              data-compact-tools={compactTools ? "" : undefined}
               data-refetching={refetching ? "" : undefined}
               data-measured={measured ? "" : undefined}
               data-tier={statusOnly ? "status" : undefined}
@@ -3518,7 +3532,17 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               style={rootVars}
             >
               <span ref={probeRef} className="fa-dt-probe" aria-hidden />
-              {toolbar ||
+              {compactTools ? (
+                <>
+                  {toolbar ? <div className="fa-dt-toolbar">{toolbar}</div> : null}
+                  {mode === "cards" ? (
+                    <div className="fa-dt-card-tools">
+                      <span className="fa-truncate">{countLabelText}</span>
+                      {settingsMenu}
+                    </div>
+                  ) : null}
+                </>
+              ) : toolbar ||
               props.export ||
               hasFilterBar ||
               searchBinding ||
@@ -3592,7 +3616,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                         pageSelection={pageSelection(selection, selectOrder)}
                         pageRowCount={selectOrder.length}
                         loadedRows={Boolean(infinite)}
-                        hiddenCount={hiddenColumns.length}
+                        hiddenCount={compactTools ? 0 : hiddenColumns.length}
                         expandedAll={expandAll}
                         columnMenu={columnMenu}
                         controller={headerController}

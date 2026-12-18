@@ -1,3 +1,4 @@
+import { NarrowDemo as CompactTableDemo } from "glass-ux/gallery/sections/data-table-filters.section";
 import {
   useCallback,
   useContext,
@@ -2364,6 +2365,15 @@ function DataTableSection() {
         layout="bare"
       >
         <CopyableDemo />
+      </Specimen>
+
+      <Specimen
+        title="Compact header"
+        description='Use toolbarMode="compact" to put search and options in the header. Options includes filters, hidden fields and export. Cards show the same controls beside the count.'
+        layout="bare"
+        wide
+      >
+        <CompactTableDemo compact />
       </Specimen>
 
       <ContainerLab>

@@ -189,6 +189,7 @@ export default defineMessagePack("ko", {
     fitContent: "내용에 맞춤",
     resetWidth: "너비 재설정",
     hideColumn: "열 숨기기",
+    tableOptions: "표 옵션",
     columnsDensity: "열 및 표시 밀도",
     sortColumnsDensity: "정렬, 열 및 표시 밀도",
     columns: "열",

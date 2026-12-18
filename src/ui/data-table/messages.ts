@@ -53,6 +53,7 @@ const defaults = {
   fitContent: "Fit to content",
   resetWidth: "Reset width",
   hideColumn: "Hide column",
+  tableOptions: "Table options",
   columnsDensity: "Columns and density",
   sortColumnsDensity: "Sort, columns and density",
   columns: "Columns",

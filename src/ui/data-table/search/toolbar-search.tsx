@@ -184,6 +184,7 @@ function SearchChip({
 export interface ToolbarSearchProps {
   binding: ToolbarSearchBinding;
   /** The toolbar is too narrow for the field: an icon button (or the chip) opens it. */
+  iconOnly?: boolean;
   narrow: boolean;
   expanded: boolean;
   /** Called with `true` when the narrow field opens (the button or chip, or a focus request) and `false` when focus leaves it or Escape is pressed in an empty field. Pair with `expanded`. */
@@ -194,6 +195,7 @@ export interface ToolbarSearchProps {
 export function ToolbarSearch({
   binding,
   narrow,
+  iconOnly,
   expanded,
   onExpandedChange,
   ref,
@@ -273,7 +275,7 @@ export function ToolbarSearch({
       data-mode="collapsed"
       data-expanded={open ? "" : undefined}
     >
-      {active ? (
+      {active && !iconOnly ? (
         <SearchChip
           query={binding.value}
           ariaKeyshortcuts={ariaKeyshortcuts}
@@ -288,10 +290,11 @@ export function ToolbarSearch({
         <Button
           ref={triggerRef}
           size="sm"
-          variant="secondary"
+          variant={iconOnly ? active ? "soft" : "ghost" : "secondary"}
           className="fa-dt-search-button"
           icon={<IconSearch />}
           aria-label={binding.label}
+          aria-description={iconOnly && active ? binding.value : undefined}
           aria-expanded={open}
           aria-keyshortcuts={ariaKeyshortcuts}
           shortcut={shortcut}

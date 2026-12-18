@@ -204,6 +204,7 @@ export default defineMessagePack("ar", {
     fitContent: "ملاءمة المحتوى",
     resetWidth: "إعادة ضبط العرض",
     hideColumn: "إخفاء العمود",
+    tableOptions: "خيارات الجدول",
     columnsDensity: "الأعمدة والكثافة",
     sortColumnsDensity: "الترتيب والأعمدة والكثافة",
     columns: "الأعمدة",

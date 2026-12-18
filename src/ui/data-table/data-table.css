@@ -2201,3 +2201,75 @@
     animation: fa-spin var(--duration-spin) linear infinite;
   }
 }
+
+@layer components {
+  /* Reserve the same corner room for a portrait and its status as for the
+     row's other controls. The virtualised row keeps its measured height. */
+  .fa-dt-cell .fa-entity[data-tier="row"][data-size="lg"] {
+    --_slot-row: min(var(--tile-icon-box), calc(var(--_row-h) - var(--space-3)));
+  }
+  .fa-dt-cell .fa-entity[data-tier="row"][data-size="md"] {
+    --_slot-row: min(var(--control-h-sm), calc(var(--_row-h) - var(--space-3)));
+  }
+  .fa-dt-cell .fa-entity-glyph:is([data-avatar], [data-portrait]) > .fa-entity-dot {
+    inset-block-end: 0;
+    inset-inline-end: 0;
+  }
+  .fa-dt-cell .fa-avatar {
+    max-inline-size: calc(var(--_row-h) - var(--space-2));
+    max-block-size: calc(var(--_row-h) - var(--space-2));
+  }
+
+  .fa-dt-card-tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+    min-block-size: var(--_head-base);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+  }
+  .fa-dt-card-tools > .fa-truncate {
+    margin-inline-end: auto;
+  }
+  :is(.fa-dt-trail, .fa-dt-card-tools) > .fa-dt-search[data-mode="collapsed"] {
+    min-inline-size: 0;
+    flex: none;
+  }
+  :is(.fa-dt-trail, .fa-dt-card-tools):has(> .fa-dt-search[data-expanded]) {
+    z-index: var(--z-raised);
+  }
+  :is(.fa-dt-trail, .fa-dt-card-tools) .fa-dt-search-overlay {
+    inset-inline: auto var(--space-2);
+    inline-size: min(var(--_w), calc(100cqi - var(--space-6)));
+    background: var(--surface-2);
+    border-radius: var(--radius-control);
+  }
+  .fa-dt-settings[data-filter-count]::before {
+    content: attr(data-filter-count);
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+    padding-inline: var(--space-half);
+    min-inline-size: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: var(--type-caption-size);
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
+@layer components {
+  /* Even required columns can overflow a narrow host. Keep the controls in reach. */
+  .fa-dt[data-compact-tools] .fa-dt-head-row > .fa-dt-trail {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: var(--z-sticky);
+  }
+  .fa-dt[data-compact-tools][data-scrolled-right] .fa-dt-head-row > .fa-dt-trail {
+    background: linear-gradient(var(--glass-fill-inset), var(--glass-fill-inset)), var(--_sticky-base);
+  }
+}

@@ -138,11 +138,7 @@ export function FilterBar({
   // Toggles that are on count as active filters for the strip (chips, the fold, Clear).
   const active = controller.active;
   const chipCount = active.length + onToggles.length;
-  const clearAll = () => {
-    for (const toggle of toggles)
-      if (toggle.checked) toggle.onCheckedChange(false);
-    controller.clearAll();
-  };
+  const clearAll = () => clearFilters(controller, toggles);
   const barRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -284,47 +280,7 @@ export function FilterBar({
             aria-label={m.filters}
             finalFocus={() => !menuOpening.current}
           >
-            {columns.length ? (
-              <Menu.Group>
-                {columns.map((column) => (
-                  <Menu.Item
-                    key={column.id}
-                    icon={<IconFilter />}
-                    trail={controller.hintOf(column.id) ?? undefined}
-                    onClick={() => {
-                      menuOpening.current = true;
-                      const button = controller.filtersButton();
-                      controller.open(column.id, button, button);
-                    }}
-                  >
-                    {column.label}
-                  </Menu.Item>
-                ))}
-              </Menu.Group>
-            ) : null}
-            {toggles.length ? (
-              <Menu.Group>
-                {toggles.map((toggle) => (
-                  <Menu.CheckboxItem
-                    key={toggle.id}
-                    checked={toggle.checked}
-                    onCheckedChange={(checked) =>
-                      toggle.onCheckedChange(checked)
-                    }
-                    closeOnClick={false}
-                  >
-                    {toggle.label}
-                  </Menu.CheckboxItem>
-                ))}
-              </Menu.Group>
-            ) : null}
-            {anyOn ? (
-              <Menu.Group>
-                <Menu.Item icon={<IconClose />} onClick={clearAll}>
-                  {m.clearFilters}
-                </Menu.Item>
-              </Menu.Group>
-            ) : null}
+            <FilterMenuItems controller={controller} toggles={toggles} menuOpening={menuOpening} />
           </Menu.Popup>
         </Menu.Root>
       ) : null}
@@ -453,4 +409,66 @@ export function FilterBar({
       ) : null}
     </div>
   );
+}
+
+/** Shared by the toolbar and the compact table options menu. */
+export function FilterMenuItems({ controller, toggles, menuOpening }: {
+  controller: FilterController;
+  toggles: readonly DataTableFilterToggle[];
+  menuOpening: { current: boolean };
+}) {
+  const m = useDataTableMessages();
+  const { columns } = controller;
+  const anyOn = controller.active.length > 0 || toggles.some((toggle) => toggle.checked);
+  return (
+    <>
+      {columns.length ? (
+        <Menu.Group>
+          {columns.map((column) => (
+            <Menu.Item
+              key={column.id}
+              icon={<IconFilter />}
+              trail={controller.hintOf(column.id) ?? undefined}
+              onClick={() => {
+                menuOpening.current = true;
+                const button = controller.filtersButton();
+                controller.open(column.id, button, button);
+              }}
+            >
+              {column.label}
+            </Menu.Item>
+          ))}
+        </Menu.Group>
+      ) : null}
+      {toggles.length ? (
+        <Menu.Group>
+          {toggles.map((toggle) => (
+            <Menu.CheckboxItem
+              key={toggle.id}
+              checked={toggle.checked}
+              onCheckedChange={(checked) =>
+                toggle.onCheckedChange(checked)
+              }
+              closeOnClick={false}
+            >
+              {toggle.label}
+            </Menu.CheckboxItem>
+          ))}
+        </Menu.Group>
+      ) : null}
+      {anyOn ? (
+        <Menu.Group>
+          <Menu.Item icon={<IconClose />} onClick={() => clearFilters(controller, toggles)}>
+            {m.clearFilters}
+          </Menu.Item>
+        </Menu.Group>
+      ) : null}
+    </>
+  );
+}
+
+function clearFilters(controller: FilterController, toggles: readonly DataTableFilterToggle[]) {
+  for (const toggle of toggles)
+    if (toggle.checked) toggle.onCheckedChange(false);
+  controller.clearAll();
 }

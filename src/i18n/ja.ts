@@ -189,6 +189,7 @@ export default defineMessagePack("ja", {
     fitContent: "内容に合わせる",
     resetWidth: "幅をリセット",
     hideColumn: "列を非表示",
+    tableOptions: "表のオプション",
     columnsDensity: "列と表示密度",
     sortColumnsDensity: "並べ替え、列、表示密度",
     columns: "列",

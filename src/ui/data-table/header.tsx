@@ -23,6 +23,7 @@ import {
   IconChevronDown,
   IconClose,
   IconColumns,
+  IconSliders,
   IconEyeOff,
   IconFilter,
   IconFitWidth,
@@ -36,6 +37,8 @@ import {
 import { Button } from "../button/index.js";
 import { Menu, type MenuPrimitive } from "../menu/index.js";
 import { Tooltip } from "../tooltip/index.js";
+import { FilterMenuItems } from "./filters/bar.js";
+import type { DataTableFilterToggle } from "./types.js";
 import { SelectCheckbox } from "./checkbox.js";
 import {
   buildColumnGroupSpans,
@@ -917,7 +920,16 @@ export function SettingsMenu({
   controller,
   expandAll,
   sort,
+  compact,
 }: {
+  compact?: {
+    filters: FilterController;
+    toggles: readonly DataTableFilterToggle[];
+    count: number;
+    countText: string;
+    details?: { count: number; expanded: boolean };
+    runExport?: (format: "csv" | "tsv") => void;
+  };
   /** Very narrow cards: the sort choices, when there is no room for their own button. */
   sort?: ReactNode;
   /** Cards: expand-all, which has no header to live in. */
@@ -932,6 +944,8 @@ export function SettingsMenu({
   controller: HeaderController;
 }) {
   const m = useDataTableMessages();
+  const openingFilter = useRef(false);
+  const label = compact ? m.tableOptions : sort ? m.sortColumnsDensity : m.columnsDensity;
   const partitioned = useMemo(
     () => partitionSettingsColumns(columns, columnGroups),
     [columns, columnGroups],
@@ -956,22 +970,45 @@ export function SettingsMenu({
     </Menu.CheckboxItem>
   );
   return (
-    <Menu.Root>
+    <Menu.Root onOpenChange={(open) => { if (open) openingFilter.current = false; }}>
       <Menu.Trigger
         render={
           <Button
             variant="ghost"
             size="sm"
-            className="fa-dt-settings"
-            icon={<IconColumns />}
-            aria-label={sort ? m.sortColumnsDensity : m.columnsDensity}
+            className={compact ? "fa-dt-settings fa-dt-filters-button" : "fa-dt-settings"}
+            icon={compact ? <IconSliders /> : <IconColumns />}
+            data-filter-count={compact?.count ? compact.countText : undefined}
+            aria-description={compact?.count ? m.filterCount(compact.count) : undefined}
+            aria-label={label}
           />
         }
       />
       <Menu.Popup
         align="end"
-        aria-label={sort ? m.sortColumnsDensity : m.columnsDensity}
+        aria-label={label}
+        finalFocus={() => !openingFilter.current}
       >
+        {compact ? (
+          <Menu.Group>
+            {compact.filters.columns.length || compact.toggles.length ? (
+              <Menu.Submenu icon={<IconFilter />} label={m.filters} count={compact.count || undefined}>
+                <FilterMenuItems controller={compact.filters} toggles={compact.toggles} menuOpening={openingFilter} />
+              </Menu.Submenu>
+            ) : null}
+            {compact.details ? (
+              <Menu.CheckboxItem checked={compact.details.expanded} onCheckedChange={controller.toggleExpandAll}>
+                {m.moreColumns(compact.details.count)}
+              </Menu.CheckboxItem>
+            ) : null}
+            {compact.runExport ? (
+              <Menu.Submenu label={m.export}>
+                <Menu.Item onClick={() => compact.runExport?.("csv")}>{m.downloadCsv}</Menu.Item>
+                <Menu.Item onClick={() => compact.runExport?.("tsv")}>{m.copyTable}</Menu.Item>
+              </Menu.Submenu>
+            ) : null}
+          </Menu.Group>
+        ) : null}
         {sort}
         {columns.length ? (
           <Menu.Group>

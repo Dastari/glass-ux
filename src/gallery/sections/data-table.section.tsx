@@ -1,3 +1,4 @@
+import { NarrowDemo as CompactTableDemo } from "./data-table-filters.section.js";
 import {
   useCallback,
   useContext,
@@ -2429,6 +2430,10 @@ function DataTableSection() {
             />
           </span>
         </Example>
+      </Specimen>
+
+      <Specimen title="Compact header" description='Use toolbarMode="compact" to put search and options in the header. Options includes filters, hidden fields and export. Cards show the same controls beside the count.' layout="bare" wide>
+        <CompactTableDemo compact />
       </Specimen>
 
       <ContainerLab>

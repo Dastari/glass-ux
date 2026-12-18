@@ -189,6 +189,7 @@ export default defineMessagePack("de", {
     fitContent: "An Inhalt anpassen",
     resetWidth: "Breite zurücksetzen",
     hideColumn: "Spalte ausblenden",
+    tableOptions: "Tabellenoptionen",
     columnsDensity: "Spalten und Dichte",
     sortColumnsDensity: "Sortieren, Spalten und Dichte",
     columns: "Spalten",

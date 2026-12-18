@@ -83,6 +83,7 @@ and tree rows with lazy children (`tree`).
 | state | `Partial<DataTableState> \| undefined` | See type | no | — | Controlled slices. A slice left out is owned by the table. |
 | status | `ReactNode` | See type | no | — | Extra status bar content (connection state, last sync). |
 | toolbar | `ReactNode` | See type | no | — | The table's own controls (a view switch, Refresh), at the end of the toolbar. |
+| toolbarMode | `"compact" \| "standard" \| undefined` | "compact", "standard" | no | — | "compact" places search and table options at the end of the column header or beside the card count. Filters, hidden fields and export move into options. Custom toolbar content keeps its own row. Default "standard". |
 | tree | `DataTableTree<T> \| undefined` | See type | no | — | Hierarchical rows: see `DataTableTree`. The grid becomes a `treegrid`. With `renderRowDetail` a row's panel comes first, then its children, under one expander. |
 | updatedAt | `number \| Date \| undefined` | See type | no | — | When the data was last refreshed (status bar: "Updated 2 min ago"). |
 | view | `DataTableView \| undefined` | "table", "auto", "cards" | no | "auto" | `"auto"` (the default) shows cards below `cardBreakpoint` and the table above it. `"table"` and `"cards"` hold that view at any width. For a person's choice of view, put a `Segmented` in `toolbar` and switch between `"auto"` and `"cards"`, so a phone still gets cards. |

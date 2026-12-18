@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react"
 import { Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
 import { toWhere, type WhereInput } from "../../adapters/graphql-orm/index.js"
 import { Disclosure } from "../../ui/accordion/index.js"
-import { DataTable, FilterEditor, filterColumns, useTableUrlState, type DataTableState, type FilterSpec } from "../../ui/data-table/index.js"
+import { EntityIdentity } from "../../ui/entity/index.js"
+import { columnIdOf, createDataTableColumns, filters, DataTable, FilterEditor, filterColumns, useTableUrlState, type DataTableState, type FilterSpec } from "../../ui/data-table/index.js"
 import { Popover } from "../../ui/popover/index.js"
 import { deviceColumns, deviceSearch, ORDER_FIELDS } from "./data-table-filters.columns.js"
 import { createDeviceServer, SORTABLE, type Device, type DevicePage, type DeviceQuery } from "./data-table-filters.fixtures.js"
@@ -99,18 +100,45 @@ const NARROW_FILTERS: ColumnFiltersState = [
   { id: "site", value: { op: "in", values: ["Mossbridge", "Cedar Annex"] } },
 ]
 
-function NarrowDemo() {
-  const [state, setState] = useState<DataTableState>({ sorting: DEFAULT_SORTING, filters: NARROW_FILTERS, search: "orb", pagination: { pageIndex: 0, pageSize: 25 }, selection: {} })
+const compactColumns = [
+  createDataTableColumns<Device>().accessor("hostname", {
+    header: "Device",
+    priority: 1,
+    width: 14,
+    minWidth: 6,
+    sortable: true,
+    cardRole: "title",
+    filter: filters.text({ field: "Hostname", nullable: false }),
+    cell: ({ row: { original: device } }) => (
+      <EntityIdentity
+        tier="row"
+        size="lg"
+        name={device.hostname}
+        portrait={{ name: device.user ?? device.hostname }}
+        secondary={device.user ?? "No one signed in"}
+        state={device.online ? { id: "online", label: "Online", tone: "success" } : { id: "offline", label: "Offline", tone: "warning" }}
+      />
+    ),
+  }),
+  ...deviceColumns.filter((column) => !["hostname", "online"].includes(columnIdOf(column))),
+]
+
+export function NarrowDemo({ compact = false }: { compact?: boolean }) {
+  const [state, setState] = useState<DataTableState>({ sorting: DEFAULT_SORTING, filters: compact ? [] : NARROW_FILTERS, search: compact ? "" : "orb", pagination: { pageIndex: 0, pageSize: 25 }, selection: {} })
   const where = useMemo(() => toWhere(state.filters, deviceColumns, { search: { query: state.search, spec: deviceSearch } }), [state.filters, state.search])
   const { page, pending } = useDevicePage({ where, sorting: state.sorting, page: { limit: 25, offset: state.pagination.pageIndex * 25 } }, false)
   return (
-    <div className="gallery-lab-frame dtf-narrow" data-lab-frame="narrow" data-testid="dtf-narrow">
+    <div className="gallery-lab-frame dtf-narrow" data-lab-frame="narrow" data-testid={compact ? "dtf-compact" : "dtf-narrow"}>
       <DataTable<Device>
-        id="gallery-devices-filters-narrow"
-        label="Devices (narrow)"
+        id={compact ? "gallery-devices-filters-compact" : "gallery-devices-filters-narrow"}
+        label={compact ? "Devices (compact controls)" : "Devices (narrow)"}
+        toolbarMode={compact ? "compact" : "standard"}
+        selectable={!compact}
+        cardBreakpoint={compact ? 18 : undefined}
+        export={compact}
         rows={page?.rows ?? []}
         rowCount={page?.rowCount}
-        columns={deviceColumns}
+        columns={compact ? compactColumns : deviceColumns}
         getRowId={getRowId}
         state={state}
         onStateChange={setState}

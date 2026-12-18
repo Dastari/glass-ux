@@ -189,6 +189,7 @@ export default defineMessagePack("zh-Hans", {
     fitContent: "适应内容",
     resetWidth: "重置宽度",
     hideColumn: "隐藏列",
+    tableOptions: "表格选项",
     columnsDensity: "列与显示密度",
     sortColumnsDensity: "排序、列与显示密度",
     columns: "列",

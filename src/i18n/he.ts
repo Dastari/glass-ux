@@ -189,6 +189,7 @@ export default defineMessagePack("he", {
     fitContent: "התאמה לתוכן",
     resetWidth: "איפוס רוחב",
     hideColumn: "הסתרת עמודה",
+    tableOptions: "אפשרויות טבלה",
     columnsDensity: "עמודות וצפיפות",
     sortColumnsDensity: "מיון, עמודות וצפיפות",
     columns: "עמודות",

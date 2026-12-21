@@ -469,7 +469,7 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
       />
       <Segmented<CornerShape>
         size="sm"
-        className="fa-fit-3"
+        className="docs-corners-switch"
         aria-label="Corners"
         value={cornerShape}
         onValueChange={setCornerShape}
@@ -486,7 +486,7 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
       />
       <Segmented
         size="sm"
-        className="fa-fit-2 docs-glass-only"
+        className="fa-fit-3 docs-glass-only"
         aria-label="Animations"
         value={flat || appearance.motion === "reduced" ? "reduced" : "full"}
         disabled={flat}
@@ -498,7 +498,7 @@ function Toolbar({ expanded = false }: { expanded?: boolean }) {
       />
       <Segmented
         size="sm"
-        className="fa-fit-1"
+        className="fa-fit-2"
         aria-label="Density"
         value={appearance.density}
         onValueChange={(density) => update({ density })}
@@ -539,6 +539,7 @@ function HeaderAppearance() {
               variant="ghost"
               size="sm"
               icon={<IconSettings />}
+              aria-label="Appearance"
               className="docs-appearance-button"
             >
               Appearance

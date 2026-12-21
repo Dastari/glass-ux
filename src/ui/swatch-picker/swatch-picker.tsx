@@ -192,7 +192,7 @@ export function SwatchPicker<V extends string = string>({
             </MenuPrimitive.Trigger>
           </Tooltip>
           <Menu.Popup align="start" className="fa-swatch-picker-menu">
-            <MenuPrimitive.RadioGroup value={current ?? null} onValueChange={(next: V) => setCurrent(next)}>
+            <MenuPrimitive.RadioGroup<V | null> value={current ?? null} onValueChange={(next) => { if (next !== null) setCurrent(next) }}>
               {options.map((option) => (
                 <MenuPrimitive.RadioItem
                   key={option.value}

@@ -121,18 +121,29 @@ it("operates real menus, dates, switches, data rows and toasts", async () => {
 
 it("preserves installed browser mocks and restores only missing APIs", () => {
   const existing = window.matchMedia;
-  const original = Object.getOwnPropertyDescriptor(
-    Element.prototype,
-    "setPointerCapture",
-  );
-  Reflect.deleteProperty(Element.prototype, "setPointerCapture");
-  const undo = installGlassTestEnvironment();
-  expect(window.matchMedia).toBe(existing);
-  const div = document.createElement("div");
-  div.setPointerCapture(42);
-  expect(div.hasPointerCapture(42)).toBe(true);
-  undo();
-  expect(Element.prototype.setPointerCapture).toBeUndefined();
-  if (original)
-    Object.defineProperty(Element.prototype, "setPointerCapture", original);
+  // jsdom now supplies pointer capture. Simulate a host missing the whole API
+  // so the shim's setter and query share the same capture state.
+  const prototype = Element.prototype;
+  const keys = ["setPointerCapture", "hasPointerCapture", "releasePointerCapture"] as const;
+  const originals = Object.getOwnPropertyDescriptors(prototype);
+  for (const key of keys) Reflect.deleteProperty(prototype, key);
+  try {
+    const undo = installGlassTestEnvironment();
+    try {
+      expect(window.matchMedia).toBe(existing);
+      const div = document.createElement("div");
+      div.setPointerCapture(42);
+      expect(div.hasPointerCapture(42)).toBe(true);
+      div.releasePointerCapture(42);
+      expect(div.hasPointerCapture(42)).toBe(false);
+    } finally {
+      undo();
+    }
+    for (const key of keys) expect(Object.hasOwn(prototype, key)).toBe(false);
+  } finally {
+    for (const key of keys) {
+      const descriptor = originals[key];
+      if (descriptor) Object.defineProperty(prototype, key, descriptor);
+    }
+  }
 });

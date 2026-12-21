@@ -61,7 +61,7 @@ export class PinEngine {
   /** Where the React side renders the radius handle, when the map is editable. */
   readonly radiusHost: HTMLElement
 
-  constructor(private readonly options: PinEngineOptions) {
+  constructor(options: PinEngineOptions) {
     const { config, center, zoom } = options
     this.config = config
     this.map = new MapLibreMap({

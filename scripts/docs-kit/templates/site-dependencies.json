@@ -1,12 +1,12 @@
 {
   "@tailwindcss/vite": "4.3.5",
-  "@tanstack/react-router": "1.170.46",
-  "@vitejs/plugin-react": "6.3.0",
-  "prettier": "^3.10.1",
+  "@tanstack/react-router": "1.171.0",
+  "@vitejs/plugin-react": "6.3.1",
+  "prettier": "^3.10.3",
   "react": "19.3.1",
   "react-dom": "19.3.1",
   "tailwindcss": "4.3.5",
   "typedoc": "0.28.20",
   "typescript": "~6.0.3",
-  "vite": "8.3.8"
+  "vite": "8.4.4"
 }

@@ -3,6 +3,11 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.3 → 0.20.4
+
+No code edits are required. Applications sharing a TanStack Router instance with
+Glass UX should align their `@tanstack/react-router` dependency with 1.171.0.
+
 ## 0.20.2 → 0.20.3
 
 No code edits are required. Review full-width screens on touch phones. Use

@@ -4,6 +4,12 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.20.4
+
+- Updated TanStack Router to 1.171.0, Table to 9.3.3, Virtual to 3.15.4 and Form to 1.33.6.
+- Updated Base UI to 1.10.0, Lexical to 0.54.0 and MapLibre GL to 6.23.0.
+- Refreshed fonts, tooling, test dependencies and the Next.js integration fixture.
+
 ## 0.20.3
 
 - DataTable adds `toolbarMode="compact"` for trailing search and options controls.

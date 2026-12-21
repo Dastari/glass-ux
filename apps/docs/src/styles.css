@@ -86,12 +86,39 @@
     min-width: 0;
   }
   .docs-header .docs-toolbar {
+    gap: var(--space-1);
     flex: 1 1 0;
     min-width: 0;
     justify-content: flex-end;
   }
   .docs-header-appearance > .docs-appearance-button {
     display: none;
+  }
+  /* Optics and corners fold before the palette. Below the width of all
+     three together, keep both choices in the Appearance popover. */
+  @container (80rem <= width < 110rem) {
+    .docs-toolbar > :is(.docs-variant-switch, .docs-corners-switch) {
+      max-width: 5.5rem;
+    }
+    .docs-toolbar > .docs-background-select {
+      width: 5.5rem;
+    }
+  }
+  @container (38.5rem <= width < 80rem) {
+    .docs-header .docs-toolbar {
+      gap: calc(var(--space-1) * 0.75);
+    }
+    .docs-toolbar > :is(.docs-variant-switch, .docs-corners-switch),
+    .docs-appearance-button .fa-btn-label {
+      display: none;
+    }
+    .docs-header-appearance > .docs-appearance-button {
+      display: inline-flex;
+      width: var(--control-h-sm);
+      margin-inline-start: var(--space-1);
+      padding-inline: 0;
+      flex: none;
+    }
   }
   @container (width < 38.5rem) {
     .docs-header .docs-toolbar {

@@ -451,6 +451,7 @@ describe("usePaneLayout", () => {
     expect(screen.queryAllByRole("separator")).toHaveLength(0)
     expect(count("files").mounts).toBe(0)
     act(() => handle.reveal("logs"))
+    await act(async () => { await vi.dynamicImportSettled() })
     expect(await screen.findByRole("dialog", { name: "Logs" })).toBeInTheDocument()
     expect(hostOf("logs").closest('[role="dialog"]')).not.toBeNull()
     expect(onLayoutChange).not.toHaveBeenCalled()

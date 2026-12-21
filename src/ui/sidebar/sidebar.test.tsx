@@ -287,6 +287,7 @@ describe("icon mode", () => {
     expect(reports).toHaveAttribute("aria-expanded", "false")
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }))
     // The flyout's menu parts load after an icon-mode sidebar with sub-menus mounts.
+    await act(async () => { await vi.dynamicImportSettled() })
     await waitFor(() => expect(screen.getByRole("button", { name: "Reports" })).toHaveAttribute("aria-haspopup", "menu"))
     const trigger = screen.getByRole("button", { name: "Reports" })
     fireEvent.click(trigger)
@@ -352,6 +353,7 @@ describe("phone", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false")
     fireEvent.click(trigger)
     // The sheet's module loads when the phone layout first applies.
+    await act(async () => { await vi.dynamicImportSettled() })
     const sheet = await screen.findByRole("dialog", { name: "Workspace" })
     expect(within(sheet).getByRole("navigation", { name: "Workspace" })).toBeInTheDocument()
     expect(trigger).toHaveAttribute("aria-expanded", "true")

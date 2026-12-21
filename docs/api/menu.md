@@ -194,13 +194,13 @@ Inherited properties:
 | --- | --- | --- | --- | --- | --- |
 | children | `React.ReactNode` | See type | no | — | The content of the component. |
 | className | `string \| ((state: import("@base-ui/react").ContextMenuRadioGroupState) => string \| undefined) \| undefined` | See type | no | — | CSS class applied to the element, or a function that returns a class based on the component's state. |
-| defaultValue | `any` | See type | no | — | The uncontrolled value of the radio item that should be initially selected.  To render a controlled radio group, use the `value` prop instead. |
+| defaultValue | `Value \| undefined` | See type | no | — | The uncontrolled value of the radio item that should be initially selected.  To render a controlled radio group, use the `value` prop instead. |
 | disabled | `boolean \| undefined` | false, true | no | — | Whether the component should ignore user interaction. |
-| onValueChange | `((value: any, eventDetails: MenuRadioGroup.ChangeEventDetails) => void) \| undefined` | See type | no | — | Function called when the selected value changes. |
+| onValueChange | `((value: Value, eventDetails: MenuRadioGroup.ChangeEventDetails) => void) \| undefined` | See type | no | — | Function called when the selected value changes. |
 | ref | `Ref<HTMLDivElement> \| undefined` | See type | no | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | render | `React.ReactElement<unknown, string \| React.JSXElementConstructor<any>> \| ComponentRenderFn<HTMLProps, import("@base-ui/react").ContextMenuRadioGroupState> \| undefined` | See type | no | — | Allows you to replace the component's HTML element with a different tag, or compose it with another component.  Accepts a `ReactElement` or a function that returns the element to render. |
 | style | `React.CSSProperties \| ((state: import("@base-ui/react").ContextMenuRadioGroupState) => React.CSSProperties \| undefined) \| undefined` | See type | no | — | Style applied to the element, or a function that returns a style object based on the component's state. |
-| value | `any` | See type | no | — | The controlled value of the radio item that should be currently selected.  To render an uncontrolled radio group, use the `defaultValue` prop instead. |
+| value | `Value \| undefined` | See type | no | — | The controlled value of the radio item that should be currently selected.  To render an uncontrolled radio group, use the `defaultValue` prop instead. |
 
 Also accepts the element’s standard HTML attributes and React DOM events.
 

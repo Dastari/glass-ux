@@ -498,6 +498,7 @@ export function FilterBar({
       ref={barRef}
       className="fa-dt-filterbar"
       data-compact={compact ? "" : undefined}
+      data-query={query && !searchOpen ? "" : undefined}
       data-search={
         search
           ? searchOpen

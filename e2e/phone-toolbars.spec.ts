@@ -49,6 +49,15 @@ for (const width of WIDTHS) {
     );
     // The strip folds in the frame after the chip appears, so wait for the line to settle.
     await expect.poll(async () => overlaps(await boxes(controls))).toEqual([]);
+    // Wrapping the trailing tools must not alternate the query between a chip and a field.
+    const stable = await table.locator(".fa-dt-filterbar").evaluate(async (bar) => {
+      for (let frame = 0; frame < 8; frame++) {
+        await new Promise(requestAnimationFrame);
+        if (!bar.querySelector(".fa-dt-search-chip")) return false;
+      }
+      return true;
+    });
+    expect(stable).toBe(true);
     const toolbar = await table.locator(".fa-dt-toolbar").evaluate((node) => ({
       client: node.clientWidth,
       scroll: node.scrollWidth,

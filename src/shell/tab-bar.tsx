@@ -602,7 +602,7 @@ function Accessory({ icon, label, render, className, ...rest }: TabBarAccessoryP
     props: mergeProps<"a">(
       {
         className: cx("glass-chrome fa-tabbar-accessory-control fa-pressable", className),
-        "data-floating": "",
+        ...{ "data-floating": "" },
         "aria-label": label,
         type: render ? undefined : "button",
         children: icon,

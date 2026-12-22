@@ -45,11 +45,13 @@
     --_min: var(--_chip-min);
     min-inline-size: var(--_min);
   }
-  /* A narrow line with an active query: the strip claims the chip's narrowest beside Filters, so
+  /* Base the line break on the query, independent of whether it currently renders as a chip.
+     Otherwise wrapping the tools can widen the strip enough to bring the field back in a loop.
+     A narrow line with an active query: the strip claims the chip's narrowest beside Filters, so
      the table's own tools wrap under it when both will not fit. A Filters label longer than this
      allows wraps inside the strip, and nothing overlaps in any language. */
   @container fa-dt (inline-size < 36rem) {
-    .fa-dt > .fa-dt-toolbar > .fa-dt-filterbar:has(.fa-dt-search-chip) {
+    .fa-dt > .fa-dt-toolbar > .fa-dt-filterbar[data-query] {
       --_basis: 11.75rem;
       flex-wrap: wrap;
     }

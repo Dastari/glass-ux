@@ -20,8 +20,8 @@ test("Surface documents its own theme geometry and card material", async ({
 });
 
 for (const appearance of [
-  { density: "comfortable", uiScale: 1, radiusScale: 1, borderWidth: 1 },
-  { density: "compact", uiScale: 1.125, radiusScale: 1.4, borderWidth: 1.5 },
+  { glassVariant: "classic", density: "comfortable", uiScale: 1, radiusScale: 1, borderWidth: 1 },
+  { glassVariant: "hybrid", density: "compact", uiScale: 1.125, radiusScale: 1.4, borderWidth: 1.5 },
 ]) {
   test(`showcase follows theme geometry in ${appearance.density} density`, async ({
     page,
@@ -57,7 +57,12 @@ for (const appearance of [
       };
       probe.style.padding = "var(--inset-tile)";
       probe.style.borderRadius = "var(--radius-tile)";
+      // Hybrid paints the Fresnel rim on the card border itself.
+      if (document.documentElement.dataset.glassVariant === "hybrid" &&
+          CSS.supports("background-clip: border-area"))
+        probe.style.borderWidth = "var(--border-width-strong)";
       const tile = {
+        border: panel.borderTopWidth,
         padding: panel.paddingLeft,
         radius: panel.borderTopLeftRadius,
       };
@@ -96,10 +101,7 @@ for (const appearance of [
     });
     expect(geometry.sidebar).toEqual({ ...geometry.expected, padding: "0px" });
     expect(geometry.drawerSearchInset).toBe(geometry.drawerInset);
-    expect(geometry.card).toEqual({
-      ...geometry.tile,
-      border: geometry.expected.border,
-    });
+    expect(geometry.card).toEqual(geometry.tile);
     expect(
       geometry.groups.every(
         (group) =>

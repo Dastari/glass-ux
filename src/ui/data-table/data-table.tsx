@@ -8,6 +8,7 @@ import { exportCsv, exportTsv, type DataTableExportColumn } from "./export.js";
 import { writeClipboardText } from "../../lib/clipboard.js";
 import { readingKey } from "../../lib/direction.js";
 import { ActionMenuItems } from "../actions/index.js";
+import { hasSwipeActions } from "../actions/swipe-types.js";
 import { normaliseColumnOrder, moveColumn } from "./column-order.js";
 import { DragDropProvider } from "../drag-drop/index.js";
 import { useHasDragDropProvider } from "../drag-drop/drag-drop.js";
@@ -25,6 +26,8 @@ import {
 } from "@tanstack/react-table";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -285,6 +288,9 @@ const CARD_SORT_FOLD_REM = 36;
 
 /** Below this width (rem) the filter strip's own controls take less of the line. */
 const FILTERS_COMPACT_REM = 30;
+
+/** `swipeActions`: nothing of it loads, listens or renders in a table without them. */
+const CardSwipe = /* @__PURE__ */ lazy(() => import("./card-swipe.js")) as unknown as typeof import("./card-swipe.js").default;
 
 /** The columns menu with no column choices: a host's own cards decide what they show. */
 const NO_COLUMNS: ReadonlyArray<{
@@ -2954,6 +2960,14 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       }
     : undefined;
 
+  // Swiping is a shortcut to the ⋯ menu, on cards that have the list's width to themselves.
+  const swipes =
+    mode === "cards" &&
+    !cardGrid &&
+    hasActions &&
+    !renderRowActions &&
+    hasSwipeActions(props.swipeActions);
+
   let body: ReactElement;
   if (showSkeleton) {
     body =
@@ -3052,7 +3066,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         {...rowsContainerProps}
         {...cardGridProps}
         role="rowgroup"
-        className="fa-dt-cards"
+        className={cx("fa-dt-cards", swipes && "fa-swipe")}
       >
         <CardList<T>
           renderCard={renderCard}
@@ -3717,6 +3731,16 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                   resolve={resolveRowMenu}
                   onRun={onRun}
                 />
+              ) : null}
+              {swipes && props.swipeActions ? (
+                <Suspense fallback={null}>
+                  <CardSwipe<T>
+                    scrollRef={scrollRef}
+                    swipe={props.swipeActions}
+                    resolve={resolveRowMenu}
+                    onRun={onRun}
+                  />
+                </Suspense>
               ) : null}
               {mode === "table" ? (
                 <ColumnMenu

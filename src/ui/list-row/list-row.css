@@ -33,4 +33,42 @@
     height: var(--icon-sm);
     color: var(--fg-muted);
   }
+  .fa-list-row-static {
+    align-items: center;
+    min-height: var(--item-h);
+    padding-inline: var(--space-2-5);
+    color: var(--fg);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+  .fa-list-row[data-wrap] .fa-list-row-text {
+    overflow-wrap: anywhere;
+  }
+  a.fa-list-row {
+    text-decoration: none;
+  }
+  .fa-list-row > .fa-list-row-disclosure {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--fg-subtle);
+  }
+
+  /* ── A row with actions: the ⋯ sits over the row's end, so a press fills the row ── */
+  .fa-list-row-slide {
+    --swipe-gap: var(--space-1);
+    --swipe-radius: var(--radius-item);
+    --_menu: calc(var(--control-h-sm) + var(--space-3));
+    position: relative;
+  }
+  .fa-list-row-slide > .fa-list-row {
+    padding-inline-end: var(--_menu);
+  }
+  .fa-list-row-menu {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-1);
+    display: flex;
+    align-items: center;
+  }
 }

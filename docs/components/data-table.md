@@ -106,6 +106,16 @@ For a complete server result, supply `onExport({ format, columns, filters, sort,
 The callback owns fetching and delivering that export. Local export does not fetch unloaded
 rows. Selections retained from earlier pages use their cached records.
 
+## Swipe actions
+
+`swipeActions={{ start: ["done"], end: ["archive"] }}` names actions from the row's own `actions` (or
+`getRowActions`) that a touch swipe reveals beside a card. The ⋯ menu keeps them all, so a
+`renderCard` card must still place `card.actions`. A swipe never runs an action, and a revealed one
+confirms and reports as it does from the menu; `onAction` receives it with the surface `"menu"`.
+Swiping works on cards in one column. The table view, a grid of cards (`cardMinWidth`) and a table
+with `renderRowActions` ignore the prop. See
+[Swipe actions](compact-compositions.md#swipe-actions) for how a row opens and closes.
+
 ## Controls in cells
 
 The table is one tab stop: arrow keys move between rows, and Tab from the focused row reaches

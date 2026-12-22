@@ -1,0 +1,97 @@
+/*
+ * ListGroup — an inset grouped list.
+ *
+ *   HEADER
+ *   ╭──────────────────────────────╮
+ *   │ (icon) Title            … ›  │   one surface clips every row's press to its corners
+ *   │        ──────────────────────│   hairlines start at the text and run to the edge
+ *   │        Title            … ›  │
+ *   ╰──────────────────────────────╯
+ *   Footer
+ */
+@layer components {
+  .fa-list-group {
+    --_px: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .fa-list-group-header,
+  .fa-list-group-footer {
+    padding-inline: var(--_px);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    overflow-wrap: anywhere;
+  }
+  .fa-list-group-header {
+    font-weight: var(--weight-medium);
+  }
+  .fa-list-group-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: clip;
+  }
+  .fa-list-group-item {
+    position: relative;
+    min-width: 0;
+  }
+  .fa-list-group-item:empty {
+    display: none;
+  }
+
+  /* A row fills the group: the group's corners are the press state's corners. */
+  .fa-list-group-item .fa-list-row {
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--_px);
+    border-radius: 0;
+  }
+  .fa-list-group-item .fa-list-row-slide {
+    --swipe-gap: 0px;
+    --swipe-radius: 0;
+  }
+  .fa-list-group-item .fa-list-row-slide > .fa-list-row {
+    padding-inline-end: calc(var(--_menu) + var(--space-1));
+  }
+  .fa-list-group-item .fa-list-row:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-list-group-item > :is(.fa-setting-row, .fa-fact-list) {
+    padding-inline: var(--_px);
+  }
+  .fa-list-group-item > .fa-setting-row {
+    padding-block: var(--space-2);
+  }
+  .fa-list-group-item > .fa-setting-row > .fa-setting-row-inner {
+    min-height: calc(var(--target-min) - var(--space-4));
+  }
+  /* A property list's own hairlines run to the edge too. */
+  .fa-list-group-item > .fa-fact-list[data-variant="rows"] {
+    padding-inline-end: 0;
+  }
+  .fa-list-group-item > .fa-fact-list[data-variant="rows"] > div {
+    min-height: var(--target-min);
+    padding-inline-end: var(--_px);
+  }
+
+  /* ── Hairlines ─────────────────────────────────────────────────────────── */
+  /* Drawn as a border, which forced colours keep. */
+  .fa-list-group-item:where(:not(:first-child)) .fa-list-row-text::before,
+  .fa-list-group-item:where(:not(:first-child)) > :not(.fa-list-row, .fa-list-row-frame)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    border-block-start: var(--border-width) solid var(--line);
+    pointer-events: none;
+  }
+  /* No inline inset: it starts where the text does, whatever the icon's width. The group clips
+     its far end. */
+  .fa-list-group-item .fa-list-row-text::before {
+    inline-size: 100vw;
+  }
+  .fa-list-group-item > :not(.fa-list-row, .fa-list-row-frame)::before {
+    inset-inline: var(--_px) 0;
+  }
+}

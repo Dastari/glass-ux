@@ -262,6 +262,7 @@ const familyMembers = {
     "ai-status-strip",
   ],
   lightbox: ["image-viewer"],
+  "list-row": ["list-group"],
   "emoji-picker": ["emoji-popover"],
   "file-dialog": ["file-conflict-dialog", "file-dialog-preview"],
   "notification-list": ["notification-popover"],

@@ -202,7 +202,10 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R6.6** Tabs and rail items that overflow move into a menu, and the active one always stays
   visible.
 - **R6.7** On phones the Rail becomes the TabBar, a floating pill above the safe area, with at
-  most five tabs. The rest move into its More sheet (R6.6); the TabBar does not scroll.
+  most five tabs. The rest move into its More sheet (R6.6); the TabBar does not scroll. Large
+  text grows labels until they fill their tabs before any tab moves. One round control, such as
+  search, may sit beside it in `TabBar.Dock`; a page's own bottom action replaces the bar with
+  `TabBar.Override` rather than stacking above it.
 - **R6.8** Below the navigation's container threshold, a section rail becomes the horizontal
   tab strip (its overflow in More, R6.6), and section navigation may give way to the section
   drawer. Show a section drawer only when it holds real navigation.

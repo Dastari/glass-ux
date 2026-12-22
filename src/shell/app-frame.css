@@ -33,6 +33,8 @@
   }
   .fa-frame-body > .fa-sidebar-inset {
     padding-block-end: var(--_tabbar-space);
+    /* The inset may be the scroller itself: focus scrolls a field clear of the bar. */
+    scroll-padding-block-end: var(--_tabbar-space);
   }
 
   /* Docked flush under the bar, a `sidebar` pane draws only its inner-edge divider: no
@@ -64,7 +66,10 @@
   /* ── Phone: the sidebar is a sheet; the tab bar floats over the workspace ── */
   @media (width < 48rem) {
     .fa-frame[data-has-tabbar] {
-      --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
+      --_tabbar-space: calc(var(--tabbar-occupied, var(--bottombar-h)) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
+    }
+    .fa-frame[data-tabbar-hidden] {
+      --_tabbar-space: var(--safe-bottom);
     }
     .fa-frame-tabbar {
       position: absolute;
@@ -73,7 +78,7 @@
       z-index: var(--z-shell);
       display: flex;
       justify-content: center;
-      padding-inline: var(--page-gutter);
+      padding-inline: min(var(--page-gutter), 5vw);
       pointer-events: none;
     }
     .fa-frame-tabbar > * {

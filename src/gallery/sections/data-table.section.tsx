@@ -34,6 +34,7 @@ import {
 import { defineActions } from "../../ui/actions/index.js";
 import { Badge } from "../../ui/badge/index.js";
 import { Button, ButtonGroup } from "../../ui/button/index.js";
+import { FloatingSearch } from "../../ui/input/index.js";
 import { Segmented, type SegmentedOption } from "../../ui/segmented/index.js";
 import { Switch } from "../../ui/switch/index.js";
 import { Skeleton } from "../../ui/skeleton/index.js";
@@ -63,6 +64,7 @@ import {
   type DataTableSearch,
   type DataTableState,
   type DataTableTree,
+  useDataTableSearch,
 } from "../../ui/data-table/index.js";
 import type { Domain } from "../../ui/sparkline/index.js";
 import {
@@ -1600,6 +1602,40 @@ function SoftwareTable({
   );
 }
 
+/** The table's search in a floating field: the same debounce, commit and announcement. */
+function ExternalSearchTable() {
+  const scope = useContext(DemoScope);
+  const field = useDataTableSearch();
+  const [search, setSearch] = useState("");
+  const rows = useMemo(
+    () => searchRows(SOFTWARE, search, SOFTWARE_SEARCH, softwareColumns),
+    [search],
+  );
+  return (
+    <div className="flex w-full flex-col gap-3" data-testid="dt-external-search">
+      <DataTable<Software>
+        id="gallery-external-search"
+        label={scope ? `Software, external search: ${scope}` : "Software, external search"}
+        rows={rows}
+        rowCount={rows.length}
+        columns={softwareColumns}
+        getRowId={(row) => row.id}
+        state={{ search }}
+        onStateChange={(next, change) => {
+          if (change === "search") setSearch(next.search ?? "");
+        }}
+        search={{ ...SOFTWARE_SEARCH, placement: "external", controller: field.controller }}
+        height="auto"
+        selectable={false}
+        noun={{ one: "application", other: "applications" }}
+      />
+      <div className="relative flex justify-end">
+        <FloatingSearch {...field.fieldProps} />
+      </div>
+    </div>
+  );
+}
+
 /* ── Copyable values: a CopyButton in a cell joins the row's tab stop ───────────── */
 interface Adapter {
   id: string;
@@ -2432,6 +2468,9 @@ function DataTableSection() {
         </Example>
       </Specimen>
 
+      <Specimen title="External search" description="placement: &quot;external&quot; leaves the field out of the toolbar. useDataTableSearch connects any SearchField or FloatingSearch to the table, with the toolbar's debounce, commit on Enter or blur, and return to the first page." layout="bare" wide>
+        <ExternalSearchTable />
+      </Specimen>
       <Specimen title="Compact header" description='Use toolbarMode="compact" to put search and options in the header. Options includes filters, hidden fields and export. Cards show the same controls beside the count.' layout="bare" wide>
         <CompactTableDemo compact />
       </Specimen>

@@ -13,14 +13,16 @@ import type { ReactNode } from "react"
 import { cx } from "../lib/cx.js"
 import { SidebarProvider, SidebarTrigger, type SidebarProviderProps } from "../ui/sidebar/index.js"
 import { TopBarLeadingContext } from "./frame-context.js"
+import { TabBarHostProvider, TabBarSlot, tabBarHostProps, useTabBarHost } from "./tab-bar-host.js"
 
 export interface AppFrameProps extends SidebarProviderProps {
   /** The TopBar, across the full width above the sidebar. */
   topBar: ReactNode
   /**
-   * Phone navigation (a TabBar). Below 48rem it floats over the bottom of the frame, and the
+   * Phone navigation (a TabBar, or a TabBar.Dock). Below 48rem it floats over the bottom of the frame, and the
    * workspace reserves its height at the end so the last content scrolls clear of it. Hidden
-   * at wider widths, where the sidebar carries the navigation.
+   * at wider widths, where the sidebar carries the navigation. A page replaces or hides it with
+   * `TabBar.Override`.
    */
   tabBar?: ReactNode
   /**
@@ -47,15 +49,18 @@ export interface AppFrameProps extends SidebarProviderProps {
  * ```
  */
 export function AppFrame({ topBar, tabBar, sidebarTrigger = true, className, children, ...rest }: AppFrameProps) {
+  const tabBarHost = useTabBarHost(".fa-sidebar-inset")
   return (
-    <SidebarProvider {...rest} className={cx("fa-frame", className)} data-has-tabbar={tabBar ? "" : undefined}>
+    <TabBarHostProvider host={tabBarHost}>
+    <SidebarProvider {...rest} className={cx("fa-frame", className)} {...tabBarHostProps(tabBarHost, tabBar)}>
       <div className="fa-frame-top">
         <TopBarLeadingContext value={sidebarTrigger ? <SidebarTrigger size="md" className="fa-shell-topbar-frame-toggle" /> : null}>
           {topBar}
         </TopBarLeadingContext>
       </div>
       <div className="fa-frame-body">{children}</div>
-      {tabBar ? <div className="fa-frame-tabbar">{tabBar}</div> : null}
+      <TabBarSlot host={tabBarHost} tabBar={tabBar} className="fa-frame-tabbar" />
     </SidebarProvider>
+    </TabBarHostProvider>
   )
 }

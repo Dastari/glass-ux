@@ -24,6 +24,7 @@
  *   --fa-shell-drawer-track / --fa-shell-inspector-track
  *                   the registered copies the grid reads, so each commits on its own delay
  *   --_tabbar-space room reserved under the workspace for the floating phone tab bar
+ *   --tabbar-occupied the measured height of what is in the tab bar's slot (tab-bar-host.tsx)
  *   --_rail-col     the rail's track, and the brand's above it: wider while the rail has labels
  */
 @property --fa-shell-drawer-track {
@@ -297,9 +298,9 @@
       padding-inline: max(var(--_shell-edge), var(--safe-inline-start)) max(var(--_shell-edge), var(--safe-inline-end));
     }
     .fa-shell[data-has-tabbar] {
-      --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
+      --_tabbar-space: calc(var(--tabbar-occupied, var(--bottombar-h)) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
     }
-    .fa-shell:not([data-has-tabbar]) .fa-shell-slot-work {
+    .fa-shell:is(:not([data-has-tabbar]), [data-tabbar-hidden]) .fa-shell-slot-work {
       padding-bottom: max(var(--_shell-edge), var(--safe-bottom));
     }
     .fa-shell-slot-brand,
@@ -313,7 +314,8 @@
       z-index: var(--z-shell);
       display: flex;
       justify-content: center;
-      padding-inline: var(--_shell-edge);
+      /* The default gutter is capped, so large text does not take the tabs' room. */
+      padding-inline: max(var(--focus-reach), var(--shell-gutter, min(var(--page-gutter), 5vw)));
       pointer-events: none;
     }
     .fa-shell-slot-tabbar > * {

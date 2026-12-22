@@ -8,4 +8,5 @@ export {
   type InputSkeletonProps,
   type SearchFieldProps,
 } from "./input.js"
+export { FloatingSearch, type FloatingSearchProps } from "./floating-search.js"
 export { NormalisedInput, type NormalisedInputProps } from "./normalised-input.js"

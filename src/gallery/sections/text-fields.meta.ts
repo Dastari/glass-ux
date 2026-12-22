@@ -5,5 +5,5 @@ export const meta: SectionMeta = {
   title: "Text fields",
   group: "Components",
   order: 110,
-  summary: "Input, SearchField and Textarea: one glass field box with icon, unit, clear, reveal and keyboard-hint slots.",
+  summary: "Input, SearchField, FloatingSearch and Textarea: one glass field box with icon, unit, clear, reveal and keyboard-hint slots.",
 }

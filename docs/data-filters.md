@@ -270,6 +270,21 @@ other pages. It never fetches: unloaded branches, other pages and later batches 
 - **Virtualisation**: when lines come and go above the viewport, or a panel measures itself, the
   first line in view stays where it is. An expand-all from far down the list does not move it.
 
+## A search field outside the toolbar
+
+`search.placement: "external"` leaves the field out of the toolbar. `useDataTableSearch` gives a
+`controller` for the table and `fieldProps` for a `SearchField` or `FloatingSearch` anywhere on
+the screen. It behaves as the toolbar's field does: a 220 ms pause, commit on Enter or blur, the
+first page, the result announcement, and `/` inside the table. The table still owns the `search`
+state, controlled or not.
+
+```tsx
+const search = useDataTableSearch()
+
+<DataTable {...table} search={{ fields: ["name"], placement: "external", controller: search.controller }} />
+<FloatingSearch {...search.fieldProps} />
+```
+
 ## Adapt the server shape
 
 The table's filter and search state is backend-neutral: each column's `FilterSpec` names the

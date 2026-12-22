@@ -3,27 +3,48 @@
  * tiny label; the active tab's icon sits on an accent-soft capsule. Condensed (while
  * content scrolls down) the labels fold away into the icons and the pill shrinks toward
  * the screen edge. Condensing is transform and opacity only: the bar's box never changes,
- * so nothing is laid out while it moves, and the condensed scale keeps every tab at least
- * --target-min tall.
+ * so nothing is laid out while it moves, and the condensed scale keeps every tab a touch
+ * target: TabBar raises it (--tabbar-condensed-min) when the tabs are narrow.
+ *
+ * Large text: the capsule, icon and padding stop growing at a share of the phone's width, and
+ * TabBar draws the labels at the size that fits (--tabbar-label), so tabs stay in the bar.
+ * Nothing changes at the standard text size.
+ *
+ * TabBar.Dock puts one round control of the pill's height beside it, or a FloatingSearch.
  *
  * Component tokens
  *   --_capsule-w / --_capsule-h   the active capsule behind the icon
  *   --_condensed                  the pill's scale while condensed
  *   --_fold                       how far an icon moves to the centre when its label folds
- *   --_tab-min                    the narrowest readable tab: below it, tabs move into More
+ *   --_tab-min                    a tab with its full capsule: the most a long label asks for
+ *   --_tab-target                 the least a tab measures each way: --target-min, but 44 CSS
+ *                                 pixels at most, since four targets that follow 200% text are
+ *                                 wider than a phone
+ *   --tabbar-h                    the pill's height, which the control beside it shares
  */
 @layer components {
-  .fa-tabbar {
+  .fa-tabbar,
+  .fa-tabbar-dock {
     --_capsule-w: 3.25rem;
-    --_capsule-h: var(--control-h-sm);
+    --_capsule-h: min(var(--control-h-sm), 10vw);
+    --_label-line: min(var(--type-overline-line), 5vw);
+    --_label-gap: min(var(--space-half), 0.625vw);
+    --_pad-block: min(var(--space-1-5), 2vw);
     --_condensed: 0.9;
-    --_fold: calc((var(--type-overline-line) + var(--space-half)) / 2);
+    --_fold: calc((var(--_label-line) + var(--_label-gap)) / 2);
     --_tab-min: calc(var(--_capsule-w) + var(--space-1-5) * 2);
+    --_tab-target: min(var(--target-min), 44px);
+    --tabbar-h: calc(
+      max(var(--_tab-target), var(--_capsule-h) + var(--_label-gap) + var(--_label-line)) + var(--_pad-block) * 2 +
+        var(--border-width) * 2
+    );
+  }
+  .fa-tabbar {
     display: flex;
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: var(--space-1-5) var(--space-2);
+    padding: var(--_pad-block) min(var(--space-2), 2.5vw);
     border-radius: var(--radius-full);
     transform-origin: 50% 100%;
     transition: transform var(--duration-glide) var(--ease-glide);
@@ -36,7 +57,7 @@
     min-width: 0;
     width: 100%;
     align-items: stretch;
-    gap: var(--space-half);
+    gap: var(--_label-gap);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -72,11 +93,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-half);
+    gap: var(--_label-gap);
     width: 100%;
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-    padding: 0 var(--space-1-5);
+    min-width: var(--_tab-target);
+    min-height: var(--_tab-target);
+    /* The capsule keeps its width while the tab has it; the padding gives way first. */
+    padding: 0 clamp(0px, (100% - var(--_capsule-w)) / 2, var(--space-1-5));
     border: 0;
     border-radius: var(--radius-full);
     background-color: transparent;
@@ -96,16 +118,16 @@
     transition-timing-function: var(--ease-standard), var(--ease-spring);
   }
   .fa-tabbar-icon > svg {
-    width: var(--icon-lg);
-    height: var(--icon-lg);
+    width: min(var(--icon-lg), 7vw);
+    height: min(var(--icon-lg), 7vw);
   }
   .fa-tabbar-label {
     min-width: 0;
     max-width: 100%;
     text-overflow: ellipsis;
     overflow: hidden;
-    font-size: var(--type-overline-size);
-    line-height: var(--type-overline-line);
+    font-size: var(--tabbar-label, var(--type-overline-size));
+    line-height: var(--_label-line);
     font-weight: var(--weight-medium);
     white-space: nowrap;
     transition-property: transform, opacity;
@@ -126,7 +148,7 @@
   }
 
   .fa-tabbar[data-condensed] {
-    transform: scale(var(--_condensed));
+    transform: scale(max(var(--_condensed), var(--tabbar-condensed-min, 0)));
   }
   .fa-tabbar[data-condensed] .fa-tabbar-icon {
     transform: translateY(var(--_fold));
@@ -134,6 +156,102 @@
   .fa-tabbar[data-condensed] .fa-tabbar-label {
     opacity: 0;
     transform: translateY(calc(var(--_fold) * -1)) scale(0.6);
+  }
+
+  /* ── Long press, while labels are drawn below the reader's text size ─────── */
+  .fa-tabbar-list[data-fitted] .fa-tabbar-item {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .fa-tabbar-preview {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% + var(--space-3));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-surface);
+    color: var(--fg);
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line);
+    text-align: center;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+  .fa-tabbar-preview > svg {
+    inline-size: var(--icon-2xl);
+    block-size: var(--icon-2xl);
+  }
+
+  /* ── Dock: the pill and one round control beside it ────────────────────── */
+  .fa-tabbar-dock {
+    --floating-search-size: var(--tabbar-h);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: min(var(--space-2), 2.5vw);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .fa-tabbar-dock > .fa-tabbar {
+    flex: 1 1 0;
+    transition:
+      transform var(--duration-glide) var(--ease-glide),
+      opacity var(--duration-fast) var(--ease-standard),
+      visibility 0s;
+  }
+  .fa-tabbar-accessory,
+  .fa-tabbar-dock > .fa-floating-search {
+    flex: none;
+    transform-origin: 50% 100%;
+    transition: transform var(--duration-glide) var(--ease-glide);
+  }
+  .fa-tabbar-accessory-control {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--tabbar-h);
+    block-size: var(--tabbar-h);
+    padding: 0;
+    border-radius: var(--radius-full);
+    color: var(--fg-muted);
+    font: inherit;
+    text-decoration: none;
+  }
+  .fa-tabbar-accessory-control:hover {
+    color: var(--fg);
+  }
+  .fa-tabbar-accessory-control > svg {
+    inline-size: min(var(--icon-lg), 7vw);
+    block-size: min(var(--icon-lg), 7vw);
+  }
+  .fa-tabbar[data-condensed] ~ :is(.fa-tabbar-accessory, .fa-floating-search:not([data-expanded])) {
+    transform: scale(max(var(--_condensed), var(--tabbar-condensed-min, 0)));
+  }
+  /* An open search covers the dock: what is under it leaves the tab order with it. */
+  .fa-tabbar-dock:has(> .fa-floating-search[data-expanded]) > :is(.fa-tabbar, .fa-tabbar-accessory) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* ── The shell's slot (tab-bar-host.tsx) ───────────────────────────────── */
+  .fa-tabbar-host {
+    display: contents;
+  }
+  .fa-tabbar-override {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  :is(.fa-tabbar-host, .fa-tabbar-override)[hidden] {
+    display: none;
   }
 
   /* ── More (rows inside a bottom Sheet) ─────────────────────────────────── */
@@ -147,6 +265,24 @@
   }
   .fa-tabbar-more-section {
     padding-block-end: var(--space-2);
+  }
+  .fa-tabbar-more-group {
+    padding-block-start: var(--space-3);
+  }
+  .fa-tabbar-more-group:first-child {
+    padding-block-start: 0;
+  }
+  /* Rows a person may not see render nothing: the heading goes with them. */
+  .fa-tabbar-more-group:not(:has(li)) {
+    display: none;
+  }
+  .fa-tabbar-more-label {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    font-weight: var(--weight-medium);
   }
   .fa-tabbar-more-item {
     width: 100%;

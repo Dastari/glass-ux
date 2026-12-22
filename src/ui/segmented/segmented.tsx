@@ -1,10 +1,11 @@
 import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
-import { createContext, use, useId, useRef, type FocusEvent, type ReactNode } from "react"
+import { createContext, use, useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from "react"
 import { IconCheck, IconChevronDown } from "../../icons/generated/icons.js"
 import { cx } from "../../lib/cx.js"
 import { useGlide } from "../../lib/glide.js"
 import { fitForm, nextFitForm, overflowsOwnBox, useFitForm } from "../../lib/fit-form.js"
+import { observeElementSizes } from "../../lib/resize-observer.js"
 import { useControllable } from "../../lib/use-controllable.js"
 import { useScrollEdges } from "../../lib/use-scroll-edges.js"
 import { useLocale } from "../../lib/locale/use-locale.js"
@@ -59,7 +60,10 @@ export interface SegmentedProps<V extends string = string> {
   size?: SegmentedSize
   /** Show icons only; labels become accessible names. Still folds to the menu when even the icons do not fit. */
   iconOnly?: boolean
-  /** Fill the container; segments share the width equally. A block never collapses. */
+  /**
+   * Fill the container; segments share the width equally. A block never collapses: when a label
+   * does not fit its share, the segments stack, one per row, and a longer label wraps. While
+   * stacked, the Up and Down arrows move between segments. */
   block?: boolean
   /** What happens when the options do not fit. Default: the host's SegmentedCollapseContext, else "auto". */
   collapse?: SegmentedCollapse
@@ -123,6 +127,32 @@ export function nextSegmentedForm(
 ): { form: SegmentedForm; failed: { form: SegmentedForm; room: number } | null } {
   const { full, icons, parentRoom, ownRoom, overflowing } = fit
   return nextFitForm(SEGMENTED_FORMS, shown, { widths: { full, icons }, parentRoom, ownRoom, overflowing }, failed)
+}
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect
+
+/**
+ * Whether a block's equal shares are too narrow for its widest segment. The widest comes from
+ * the off-screen row and the block's width from its container, so neither depends on the answer.
+ */
+function useStacked(rootRef: RefObject<HTMLElement | null>, measureRef: RefObject<HTMLElement | null>, enabled: boolean, signature: string) {
+  const [stacked, setStacked] = useState(false)
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current
+    const row = measureRef.current
+    if (!enabled || !root || !row) return
+    const check = () => {
+      const widest = Math.max(0, ...Array.from(row.children, (item) => item.getBoundingClientRect().width))
+      const pad = Number.parseFloat(getComputedStyle(root).paddingLeft) || 0
+      setStacked(widest * row.children.length + pad * 2 > root.clientWidth + 1)
+    }
+    check()
+    const observer = observeElementSizes(check)
+    observer.observe(root)
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [rootRef, measureRef, enabled, signature])
+  return enabled && stacked
 }
 
 /**
@@ -195,22 +225,25 @@ export function Segmented<V extends string = string>({
   })
   const form: SegmentedForm = collapse === "menu" ? "menu" : auto ? measured : iconOnly && canIcons ? "icons" : "full"
   const compact = form === "icons"
+  const shares = block && form === "full"
+  const stacked = useStacked(rootRef, measureRef, shares, signature)
 
   const choose = (picked: V) => setCurrent(picked)
 
   // The indicator glides to the pressed segment (its own CSS variables; no re-render per frame).
   const indicatorRef = useRef<HTMLSpanElement | null>(null)
-  const ready = useGlide(indicatorRef, "[data-pressed]", "x", [current, form, options.length])
+  const ready = useGlide(indicatorRef, "[data-pressed]", stacked ? "y" : "x", [current, form, stacked, options.length])
 
   const shared = {
     id,
     "data-size": size,
     "data-form": form,
+    "data-stacked": stacked ? "" : undefined,
     "data-invalid": invalid ? "" : undefined,
     "data-tone": tone === "accent" ? undefined : tone,
   }
-  // The natural width with labels, measured off-screen whatever the form (auto only).
-  const measureRow = auto ? (
+  // The natural widths with labels, measured off-screen whatever the form (auto and block).
+  const measureRow = auto || shares ? (
     <span className="fa-segmented-measure" aria-hidden>
       <span ref={measureRef} className="fa-segmented-measure-row">
         {options.map((option) => (
@@ -352,6 +385,7 @@ export function Segmented<V extends string = string>({
       aria-describedby={row?.descriptionId}
       {...aria}
       ref={rootRef}
+      orientation={stacked ? "vertical" : "horizontal"}
       value={current === undefined ? [] : [current]}
       onValueChange={(next) => {
         const picked = next[0]

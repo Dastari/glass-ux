@@ -2,13 +2,14 @@ import { useMessages } from "../../lib/i18n/index.js"
 import { fieldMessages } from "./messages.js"
 import { Field as BaseField } from "@base-ui/react/field";
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
-import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentProps, type ReactNode } from "react";
 import { IconAlert } from "../../icons/generated/icons.js";
 import { cx } from "../../lib/cx.js";
 import { numberFormat } from "../../lib/locale/intl.js";
 import { useLocale } from "../../lib/locale/use-locale.js";
 import { Skeleton } from "../skeleton/index.js";
 import { TruncatedText } from "../truncated-text/index.js";
+import { useKeepFocusInView } from "./keep-focus-in-view.js";
 
 export type FieldOrientation = "vertical" | "horizontal";
 /** The "on" colour of choice controls. Status tones only when the choice is a status (R3.3). */
@@ -71,12 +72,21 @@ export interface FieldProps extends Omit<
    * never moves anything (R9.1). auto: only rendered when there is a hint, error or counter.
    */
   message?: "reserve" | "auto";
+  /**
+   * The most lines the hint, warning or error takes. By default a message keeps to its one
+   * reserved line on wide fields with a precise pointer (the tooltip holds the rest), and wraps
+   * in full on a touch screen or in a field narrow for its text size. `1` keeps one line
+   * everywhere, a larger number wraps up to that many lines everywhere, and `Infinity` always
+   * wraps in full. One line stays reserved; only a message that wraps grows the slot.
+   */
+  messageLines?: number;
   children: ReactNode;
 }
 
 /**
  * A labelled control with a reserved message line. The hint, the error and the counter
- * share one caption-high line under the control, so validation never shifts the layout.
+ * share one caption-high line under the control, so validation that fits it never shifts the
+ * layout. A message that wraps (`messageLines`) grows the line and keeps the focused control in view.
  * Base UI Field wires the label, description and aria-invalid to whatever control sits
  * inside (Input, Select, Switch, Checkbox, Slider…).
  */
@@ -94,6 +104,7 @@ function FieldBase({
   nativeLabel = true,
   legend,
   message,
+  messageLines,
   invalid,
   className,
   children,
@@ -119,26 +130,56 @@ function FieldBase({
     </BaseField.Label>
   ) : null;
 
+  const slotRef = useRef<HTMLDivElement>(null);
+  useKeepFocusInView(slotRef, hasError ? error : null);
+  const lines =
+    messageLines === undefined
+      ? undefined
+      : Number.isFinite(messageLines)
+        ? Math.max(1, Math.floor(messageLines))
+        : Number.POSITIVE_INFINITY;
+  const text = (content: ReactNode) => (
+    <TruncatedText
+      className="fa-field-message-text"
+      lines={lines !== undefined && Number.isFinite(lines) ? lines : 1}
+    >
+      {content}
+    </TruncatedText>
+  );
+
   const messageText = hasError ? (
     <BaseField.Error match className="fa-field-error">
       <IconAlert />
-      <TruncatedText className="fa-field-message-text">{error}</TruncatedText>
+      {text(error)}
     </BaseField.Error>
   ) : warning ? (
     <BaseField.Description className="fa-field-warning">
       <IconAlert />
-      <TruncatedText className="fa-field-message-text">{warning}</TruncatedText>
+      {text(warning)}
     </BaseField.Description>
   ) : hint ? (
     <BaseField.Description className="fa-hint fa-field-hint">
-      <TruncatedText className="fa-field-message-text">{hint}</TruncatedText>
+      {text(hint)}
     </BaseField.Description>
   ) : null;
 
   const messageLine =
     reserve || messageText || counter ? (
-      <div className="fa-field-message">
-        <div className="fa-field-message-slot" aria-live="polite">
+      <div
+        className="fa-field-message"
+        data-wrap={
+          lines === undefined
+            ? "auto"
+            : lines === Number.POSITIVE_INFINITY
+              ? "all"
+              : undefined
+        }
+      >
+        <div
+          ref={slotRef}
+          className="fa-field-message-slot"
+          aria-live="polite"
+        >
           {messageText}
         </div>
         {counter ? (

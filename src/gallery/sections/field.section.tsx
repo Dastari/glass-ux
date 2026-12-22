@@ -82,9 +82,25 @@ export default function FieldSection() {
 
       <Specimen
         title="The message line never moves anything"
-        description="The error replaces the hint in the same line, so the field below stays put. A long message truncates; its full text is in the tooltip."
+        description="The error replaces the hint in the same line, so the field below stays put. With a precise pointer a long message truncates and its full text is in the tooltip; on a touch screen it wraps."
       >
         <StabilityDemo />
+      </Specimen>
+
+      <Specimen
+        title="Messages that wrap"
+        description="A field narrow for its text size wraps its message in full. messageLines sets it for one field: 1 keeps a single line, Infinity always wraps."
+      >
+        <div className="w-60 max-w-full" data-testid="field-message-narrow">
+          <Field label="Order number" error="Use a number that is not already taken by another order">
+            <Input defaultValue="1042" />
+          </Field>
+        </div>
+        <div className="w-80 max-w-full" data-testid="field-message-lines">
+          <Field label="Reference" messageLines={Infinity} hint="Shown on the invoice, the packing slip and every message to the customer">
+            <Input defaultValue="NS-1042" />
+          </Field>
+        </div>
       </Specimen>
 
       <Specimen
@@ -217,7 +233,7 @@ export default function FieldSection() {
           "Put two fields side by side, or widen a control to fill a row.",
           "Restate the label in the hint or the placeholder.",
           "Put errors anywhere but the field's own message line.",
-          "Let a message wrap and push the next field down.",
+          "Rely on a message longer than one line where the field is wide.",
           "Show an error before the user has left the field.",
         ]}
       />

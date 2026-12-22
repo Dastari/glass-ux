@@ -204,6 +204,8 @@
     --topbar-h: 4rem;
     --bottombar-h: 4rem;
     --inspector-w: clamp(22rem, 24vw, 34rem);
+    /* Phone toasts start this far below the safe area: under the shell's top bar. */
+    --toast-offset-top: calc(var(--topbar-h) + var(--space-2));
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);

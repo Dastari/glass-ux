@@ -234,15 +234,17 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R7.5** Every component must work in the container lab's five boxes, from a phone column to
   a wide desktop pane.
 - **R7.6** A control with several forms collapses within the box it is given: Segmented steps
-  from labels to icons to a menu, SwatchPicker from swatches to a menu. A toolbar must let its
+  from labels to icons to a menu (a `block` stacks its segments), SwatchPicker from swatches to a menu. A toolbar must let its
   controls shrink so they see a constrained box, and must never overflow: use the `fa-fit-row`
   recipe and mark the order in which controls give way (`fa-fit-1` first).
 
 ## R8 · Text and figures
 
 - **R8.1** Truncate single-line names and identifiers with `TruncatedText`; the full text
-  appears in a tooltip only when it was cut.
-- **R8.2** Wrap prose; never truncate a sentence.
+  appears in a tooltip only when it was cut. Where names differ only at the end, or touch is
+  the main input, wrap them instead (`EntityIdentity wrap`).
+- **R8.2** Wrap prose; never truncate a sentence. A Field's message wraps in full on touch and
+  in a narrow field; on a wide field with a precise pointer it keeps its reserved line.
 - **R8.3** Do not silently clip content: truncate with access to the full value, wrap, or
   scroll.
 - **R8.4** Identifiers, measurements and columns of numbers use tabular figures.
@@ -257,7 +259,8 @@ follows a fine pointer and a glint on the rim nearest it.
 ## R9 · Stability
 
 - **R9.1** Reserve the space used by errors, hints, progress and status. A message never moves
-  the fields or buttons that follow it.
+  the fields or buttons that follow it. A Field message too long for its line on touch or in a
+  narrow field is the exception: it wraps, and the focused control stays in view.
 - **R9.2** Buttons confirm pending, success and failure in place, at a stable width.
 - **R9.3** Skeletons match the loaded geometry box for box.
 - **R9.4** Live updates patch values in place; a changed value may flash its own cell.
@@ -330,7 +333,8 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R13.5** Tooltips hold one line and nothing interactive. Popovers hold small, non-blocking
   content; a menu never holds form fields.
 - **R13.6** Toasts appear in the bottom corner at the reading end on desktop and at the top on phones, at most three at
-  once.
+  once. On phones they start `--toast-offset-top` below the safe area, which clears the shell's
+  top bar; set it on `:root` for a header of another height.
 - **R13.7** A dialog with unsaved changes asks before it closes.
 - **R13.8** Assistant questions and approvals are never modal; they wait above the composer.
   The host supplies the authorization policy.

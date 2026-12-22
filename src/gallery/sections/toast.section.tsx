@@ -68,6 +68,12 @@ export default function ToastSection() {
         </div>
       </Specimen>
 
+      <Specimen title="Narrow for its text" description="A phone at large text: the tile and the close button share the first line, and the words take the full width below.">
+        <div className="w-52 max-w-full" data-testid="toast-narrow">
+          <ToastPreview tone="success" title="Site added" action="View" />
+        </div>
+      </Specimen>
+
       <Specimen title="Over imagery" backdrop>
         <div className="flex w-full flex-col items-start gap-3">
           <ToastPreview tone="success" title="NST-C106 restarted" description="Back online after 48 s." />
@@ -98,6 +104,7 @@ export default function ToastSection() {
           ["--success-soft", "Success tile"],
           ["--danger-soft", "Danger tile"],
           ["--shadow-3", "Elevation"],
+          ["--toast-offset-top", "Phone start below the safe area; clears --topbar-h"],
           ["--z-toast", "Stacking"],
           ["--duration-slower", "Stack movement"],
         ]}

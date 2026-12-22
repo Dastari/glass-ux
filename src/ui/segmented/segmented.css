@@ -15,6 +15,7 @@
  *   menu    the track holds one trigger drawn as the chosen pill, the chosen option's icon
  *           and label and a chevron ("RMM ▾"); the options are in a menu with a check
  * data-scroll: collapse="none" — the segments scroll sideways inside the track instead.
+ * data-stacked: a block whose labels do not fit their equal shares — one segment per row.
  * data-readonly: a recorded answer — full contrast, the chosen pill, no hover, press or
  * pointer cursor (the segments are a read-only radio group, not buttons).
  */
@@ -119,6 +120,27 @@
     flex: 1 1 0;
     min-width: 0;
   }
+  .fa-segmented[data-stacked] {
+    flex-direction: column;
+    height: auto;
+    min-height: var(--_h);
+  }
+  .fa-segmented[data-stacked] > .fa-segmented-item {
+    flex: none;
+    min-height: calc(var(--_h) - var(--_pad) * 2);
+    padding-block: var(--space-1);
+  }
+  .fa-segmented[data-stacked] > .fa-segmented-item > .fa-segmented-label {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* Stacked segments touch, so each one is its own full target. */
+  @media (pointer: coarse) {
+    .fa-segmented[data-stacked] > .fa-segmented-item {
+      min-height: var(--target-min);
+    }
+  }
   .fa-segmented-item:hover:not([data-disabled], [data-pressed]) {
     background-color: var(--fill-hover);
     color: var(--fg);
@@ -203,10 +225,19 @@
     top: var(--_pad);
     bottom: var(--_pad);
   }
+  .fa-segmented[data-stacked] > .fa-segmented-indicator {
+    inset-block: 0 auto;
+    inset-inline: var(--_pad);
+    width: auto;
+  }
   /* Pressing a segment compresses the liquid droplet slightly before it launches across. */
   .fa-segmented:not([data-disabled], [data-readonly]):has(> .fa-segmented-item:active:not([data-disabled]))
     > .fa-segmented-indicator {
     scale: 1 0.92;
+  }
+  .fa-segmented[data-stacked]:not([data-disabled], [data-readonly]):has(> .fa-segmented-item:active:not([data-disabled]))
+    > .fa-segmented-indicator {
+    scale: 0.98 1;
   }
 
   /* ── Menu form: the chosen pill as a menu button ──────────────────────────── */

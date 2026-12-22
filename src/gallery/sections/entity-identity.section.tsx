@@ -53,6 +53,11 @@ const ORG_PROPS = entity(ORG, {
   secondary: "214 endpoints · 9 sites",
 })
 
+const DEPOT_PROPS = entity({ id: "ndc-0001", name: "Northern distribution centre 0001", kind: "Site" }, {
+  icon: <IconOrganisation />,
+  state: { id: "active", label: "Active", tone: "success" },
+  facts: ["Mossbridge", "48 endpoints"],
+})
 const STATES: Array<{ label: string; item: Item; icon: ReactNode; state: EntityState; facts: string[]; count?: EntityIdentityProps["count"] }> = [
   { label: "neutral", item: PERSON, icon: <IconUser />, state: { id: "away", label: "Away", tone: "neutral" }, facts: ["AzureAD\\AveryQuinn", "Orbit Workspace"] },
   { label: "accent", item: TICKET, icon: <IconTickets />, state: { id: "open", label: "Open", tone: "accent" }, facts: ["Power outage — North studio", "Avery Quinn"] },
@@ -139,6 +144,22 @@ export default function EntityIdentitySection() {
               <EntityIdentity tier="row" size={size} kind="Person" name={["Noor Haddad", "Tomas Lind", "Ada Okoro"][index]!} secondary="Field technician" icon={<IconUser />} portrait={{ name: ["Noor Haddad", "Tomas Lind", "Ada Okoro"][index]!, src: PORTRAITS[index + 2] }} />
             </div>
           ))}
+        </div>
+      </Specimen>
+
+      <Specimen
+        title="Wrapping names"
+        description="wrap lets a long name take more lines, in full or up to a number of them. The state and the ⋯ stay on the first line. A header under 30rem wraps by default."
+        layout="stack"
+      >
+        <div className="flex w-72 max-w-full flex-col gap-4" data-testid="entity-wrap">
+          <EntityIdentity {...DEPOT_PROPS} tier="header" heading="h4" />
+          <EntityIdentity {...DEPOT_PROPS} tier="compact" heading="h4" wrap />
+          <EntityIdentity {...DEPOT_PROPS} tier="row" wrap />
+          <EntityIdentity {...DEPOT_PROPS} tier="row" wrap={2} name="Northern distribution centre and cold store annexe, loading bay 0002" />
+          <div className="w-36">
+            <EntityIdentity {...DEPOT_PROPS} tier="row" wrap />
+          </div>
         </div>
       </Specimen>
 

@@ -46,6 +46,9 @@ export function placeGlide(indicator: HTMLElement, target: HTMLElement | null, a
     extent -= left
     start -= left
     indicator.style.left = `${left}px`
+  } else {
+    // An indicator that changed axis (a stacked Segmented) drops the horizontal anchor.
+    indicator.style.removeProperty("left")
   }
   const last = previous.get(indicator)
   if (last !== undefined && last !== start) indicator.setAttribute("data-direction", start > last ? "forward" : "backward")

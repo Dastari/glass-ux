@@ -33,7 +33,7 @@ import { Tooltip } from "../tooltip/index.js"
 import { TruncatedText } from "../truncated-text/index.js"
 import { ENTITY_TIER_LIMITS, selectEntityTier, type EntityTier } from "./tier.js"
 import { popupContainer } from "../../lib/popup-container.js"
-import { useRemPx } from "../../lib/rem.js"
+import { remPx, useRemPx } from "../../lib/rem.js"
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect
 
@@ -170,6 +170,15 @@ export interface EntityIdentityProps<T = unknown> extends Omit<HTMLAttributes<HT
   onRemove?: () => void
   /** Chip only: open the preview card on hover and focus (default true). */
   preview?: boolean
+  /**
+   * Header, compact and row: let the name take more than one line. `true` wraps it in full, a
+   * number is the most lines before it is cut, and `false` keeps one line. A name with no spaces
+   * breaks rather than overflows. The state and the ⋯ menu stay on the first line. Default: one
+   * line, except in a header under 30rem, where the name wraps in full. A row or compact
+   * identity that wraps and is very narrow for its text size gives up its glyph or tile first and
+   * keeps the state dot.
+   */
+  wrap?: boolean | number
   /** Overrides for named content slots. */
   slots?: EntitySlots
 }
@@ -210,16 +219,35 @@ function openHandler(onOpen?: () => void) {
   }
 }
 
-/** The name, truncating with a tooltip only when cut (R8.1). */
-function Name({ name, title, className }: { name: string; title?: ReactNode; className: string }) {
+/** `data-wrap` for a tier: in full, a few lines, one line, or undefined for the tier's default. */
+function wrapMode(wrap: boolean | number | undefined) {
+  if (wrap === undefined) return undefined
+  if (wrap === true || wrap === Number.POSITIVE_INFINITY) return "all"
+  return typeof wrap === "number" && wrap >= 2 ? "lines" : "none"
+}
+
+/** The name, truncating with a tooltip only when cut (R8.1). `wrap` as a number clamps its lines. */
+function Name({ name, title, className, wrap }: { name: string; title?: ReactNode; className: string; wrap?: boolean | number }) {
+  const lines = wrapMode(wrap) === "lines" ? Math.floor(wrap as number) : 1
   if (title !== undefined && title !== name) {
+    if (lines > 1) {
+      return (
+        <TruncatedText className={className} text={name} lines={lines}>
+          {title}
+        </TruncatedText>
+      )
+    }
     return (
       <span className={className} title={name}>
         {title}
       </span>
     )
   }
-  return <TruncatedText className={className}>{name}</TruncatedText>
+  return (
+    <TruncatedText className={className} lines={lines}>
+      {name}
+    </TruncatedText>
+  )
 }
 
 function Line({ children, className }: { children: ReactNode; className: string }) {
@@ -365,6 +393,8 @@ interface Parts<T> {
   onRemove?: () => void
   /** Preview content or its availability. */
   preview?: boolean
+  /** How many lines the name may take. */
+  wrap?: boolean | number
   /** Overrides for named content slots. */
   slots?: EntitySlots
 }
@@ -375,9 +405,9 @@ interface TierProps<T> {
 }
 
 function split<T>({ tier: _tier, fill: _fill, target: _target, ...props }: EntityIdentityProps<T>, targets: readonly T[]): TierProps<T> {
-  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, maxActions, href, onOpen, heading, size, onRemove, preview, slots, ...dom } = props
+  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, maxActions, href, onOpen, heading, size, onRemove, preview, wrap, slots, ...dom } = props
   return {
-    parts: { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, targets, maxActions, href, onOpen, heading, size, onRemove, preview, slots },
+    parts: { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, secondary, metric, tabs, actions, targets, maxActions, href, onOpen, heading, size, onRemove, preview, wrap, slots },
     dom,
   }
 }
@@ -392,8 +422,8 @@ function WithContextMenu<T>({ actions, targets, name, children }: { actions?: Ac
   )
 }
 
-function TitleText({ name, title, href, onOpen }: { name: string; title?: ReactNode; href?: string; onOpen?: () => void }) {
-  const text = <Name name={name} title={title} className="fa-entity-name" />
+function TitleText({ name, title, href, onOpen, wrap }: { name: string; title?: ReactNode; href?: string; onOpen?: () => void; wrap?: boolean | number }) {
+  const text = <Name name={name} title={title} className="fa-entity-name" wrap={wrap} />
   if (!href && !onOpen) return text
   if (!href) {
     return (
@@ -412,6 +442,17 @@ function TitleText({ name, title, href, onOpen }: { name: string; title?: ReactN
 interface HeaderFit {
   metric: boolean
   available?: number
+}
+
+/** The name's width on one line, whatever its wrapping: a wrapped name only reports the box it was given. */
+function naturalNameWidth(element: HTMLElement | null) {
+  if (!element) return 0
+  if (getComputedStyle(element).whiteSpace === "nowrap") return element.scrollWidth
+  const inline = element.style.whiteSpace
+  element.style.whiteSpace = "nowrap"
+  const width = element.scrollWidth
+  element.style.whiteSpace = inline
+  return width
 }
 
 /**
@@ -443,7 +484,7 @@ function useHeaderFit(rowRef: RefObject<HTMLDivElement | null>, hasMetric: boole
     const metricRoom = metricEl && (metricEl.offsetWidth > 0 || hiddenHere) ? metricWidth.current + gap : 0
     const titleGap = titleline ? Number.parseFloat(getComputedStyle(titleline).columnGap) || 0 : 0
     // scrollWidth is the full text even while it is cut; the heading is never wider than it.
-    const titleNatural = (nameEl?.scrollWidth ?? 0) + (stateEl ? titleGap + stateEl.offsetWidth : 0)
+    const titleNatural = naturalNameWidth(nameEl) + (stateEl ? titleGap + stateEl.offsetWidth : 0)
     const headingNatural = Math.max(titleNatural, factsEl?.scrollWidth ?? 0)
     const tileRoom = tile && tile.offsetWidth > 0 ? tile.offsetWidth + gap : 0
     const actions = actionsEl ? getComputedStyle(actionsEl) : null
@@ -489,7 +530,7 @@ function useHeaderFit(rowRef: RefObject<HTMLDivElement | null>, hasMetric: boole
 }
 
 function HeaderTier<T>({ parts, dom }: TierProps<T>) {
-  const { name, title, icon, image, avatar, portrait, state, count, tags, facts, metric, tabs, actions, targets, maxActions, href, onOpen, heading = "h1", slots } = parts
+  const { name, title, icon, image, avatar, portrait, state, count, tags, facts, metric, tabs, actions, targets, maxActions, href, onOpen, heading = "h1", wrap, slots } = parts
   const Heading = heading
   const factsNode = factsText(facts)
   const rowRef = useRef<HTMLDivElement>(null)
@@ -505,14 +546,14 @@ function HeaderTier<T>({ parts, dom }: TierProps<T>) {
     ) : null
   const stateNode = slots?.state !== undefined ? slots.state : state ? <EntityStateBadge state={state} /> : null
   return (
-    <header {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="header" data-metric={metric && !metricFits ? "hidden" : undefined}>
+    <header {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="header" data-wrap={wrapMode(wrap)} data-metric={metric && !metricFits ? "hidden" : undefined}>
       <WithContextMenu actions={actions} targets={targets} name={name}>
         <div ref={rowRef} className="fa-entity-row" data-header-anchor="row">
           {icon || image || avatar || portrait ? <EntityTile icon={icon} image={image} avatar={avatar} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} /> : null}
           <div className="fa-entity-heading">
             <div className="fa-entity-titleline">
               <Heading className="fa-entity-title">
-                <TitleText name={name} title={title} href={href} onOpen={onOpen} />
+                <TitleText name={name} title={title} href={href} onOpen={onOpen} wrap={wrap} />
               </Heading>
               <TitleBadges tags={tags} state={stateNode} size="md" />
             </div>
@@ -528,19 +569,29 @@ function HeaderTier<T>({ parts, dom }: TierProps<T>) {
 }
 
 function CompactTier<T>({ parts, dom }: TierProps<T>) {
-  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, actions, targets, href, onOpen, heading = "h2", slots } = parts
+  const { name, title, kind, icon, image, avatar, portrait, state, count, tags, facts, actions, targets, href, onOpen, heading = "h2", wrap, slots } = parts
+  const rootRef = useRef<HTMLDivElement>(null)
+  const wraps = wrapMode(wrap)
+  const tight = useTightWrap(rootRef, wraps === "all" || wraps === "lines", COMPACT_TILE_MIN_REM)
   const Heading = heading
   const factsNode = factsText(facts)
   const stateNode = slots?.state !== undefined ? slots.state : state ? <EntityStateBadge state={state} size="sm" /> : null
   const menu = slots?.actions !== undefined ? slots.actions : actions && targets.length ? <ActionMenu set={actions} targets={targets} label={name} size="md" /> : null
   return (
     <WithContextMenu actions={actions} targets={targets} name={name}>
-      <div {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="compact" role="group" aria-label={accessibleName(name, kind)}>
-        <EntityTile icon={icon} image={image} avatar={avatar} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} />
+      <div ref={rootRef} {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="compact" data-wrap={wraps} role="group" aria-label={accessibleName(name, kind)}>
+        {!tight ? (
+          <EntityTile icon={icon} image={image} avatar={avatar} portrait={portrait} state={state} count={count} labelled={false} badge={slots?.badge} />
+        ) : state ? (
+          // Its badge goes at this width too, so the dot names the state.
+          <span className="fa-entity-lone-dot">
+            <EntityBadge state={state} />
+          </span>
+        ) : null}
         <div className="fa-entity-heading">
           <div className="fa-entity-titleline">
             <Heading className="fa-entity-title">
-              <TitleText name={name} title={title} href={href} onOpen={onOpen} />
+              <TitleText name={name} title={title} href={href} onOpen={onOpen} wrap={wrap} />
             </Heading>
             <TitleBadges tags={tags} state={stateNode} size="sm" />
           </div>
@@ -552,18 +603,43 @@ function CompactTier<T>({ parts, dom }: TierProps<T>) {
   )
 }
 
+/** Under these widths, in rem so they follow the text size, a wrapping row or compact header drops its glyph or tile for the name (R7.4). */
+const ROW_GLYPH_MIN_REM = 10
+const COMPACT_TILE_MIN_REM = 14
+
+function useTightWrap(ref: RefObject<HTMLElement | null>, enabled: boolean, minRem: number) {
+  const [tight, setTight] = useState(false)
+  useIsomorphicLayoutEffect(() => {
+    const row = ref.current
+    if (!enabled || !row) return
+    const measure = () => setTight(row.offsetWidth > 0 && row.offsetWidth < minRem * remPx())
+    measure()
+    return typeof ResizeObserver === "undefined" ? undefined : observeElementSize(row, measure)
+  }, [ref, enabled, minRem])
+  return enabled && tight
+}
+
 function RowTier<T>({ parts, dom }: TierProps<T>) {
   const locale = useLocale()
-  const { name, title, kind, icon, avatar, portrait, state, facts, secondary, actions, targets, href, onOpen, size, slots } = parts
+  const { name, title, kind, icon, avatar, portrait, state, facts, secondary, actions, targets, href, onOpen, size, wrap, slots } = parts
+  const rowRef = useRef<HTMLDivElement>(null)
+  const wraps = wrapMode(wrap)
+  const tight = useTightWrap(rowRef, wraps === "all" || wraps === "lines", ROW_GLYPH_MIN_REM)
   const second = secondary ?? factsText(facts)
   const hasActions = Boolean(actions && targets.length)
   const interactive = Boolean(href || onOpen || hasActions)
   const content = (
     <>
       {/* A count would bury a 20px glyph; rows say it in their second line. */}
-      <EntityGlyph icon={icon} avatar={avatar} portrait={portrait} state={state} labelled={!interactive} />
+      {!tight ? (
+        <EntityGlyph icon={icon} avatar={avatar} portrait={portrait} state={state} labelled={!interactive} />
+      ) : state ? (
+        <span className="fa-entity-lone-dot">
+          <EntityBadge state={state} labelled={!interactive} />
+        </span>
+      ) : null}
       <span className="fa-entity-text">
-        <Name name={name} title={title} className="fa-entity-title" />
+        <Name name={name} title={title} className="fa-entity-title" wrap={wrap} />
         {second ? <Line className="fa-entity-secondary">{second}</Line> : null}
       </span>
     </>
@@ -598,7 +674,7 @@ function RowTier<T>({ parts, dom }: TierProps<T>) {
   const menu = slots?.actions !== undefined ? slots.actions : hasActions && actions ? <ActionMenu set={actions} targets={targets} label={name} /> : null
   return (
     <WithContextMenu actions={actions} targets={targets} name={name}>
-      <div {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="row" data-size={rowSize(size)} data-interactive={interactive ? "" : undefined}>
+      <div ref={rowRef} {...dom} {...stateData(state)} className={cx("fa-entity", dom.className)} data-tier="row" data-wrap={wraps} data-size={rowSize(size)} data-interactive={interactive ? "" : undefined}>
         {main}
         {menu ? <span className="fa-entity-actions">{menu}</span> : null}
       </div>

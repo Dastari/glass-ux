@@ -266,6 +266,14 @@
     min-width: 0;
   }
 
+  /* It does not fit at its natural width: the icon and some inset go before the label is cut. */
+  .fa-tabs-list[data-tight] > .fa-tab {
+    padding-inline: var(--space-2);
+  }
+  .fa-tabs-list[data-tight] > .fa-tab > .fa-icon {
+    display: none;
+  }
+
   /* The underline glides (fa-glide): its leading edge springs to the new tab and the
      trailing edge follows, so it stretches across the gap and gathers on arrival. */
   .fa-tabs-indicator {

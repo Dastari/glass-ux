@@ -4,6 +4,11 @@
  * fans out while hovered or focused (timers pause meanwhile). The tone shows in the tile
  * icon only — the card itself stays neutral glass. Toasts arrive on the materialise
  * spring and leave on the exit tween.
+ *
+ * On phones the viewport starts --toast-offset-top below the safe area. The token clears the
+ * shell's top bar (--topbar-h) by default; an application with another header sets it on :root.
+ * A toast that is narrow for its text size stacks: the tile and the close button share the
+ * first line and the words take the full width below them.
  */
 @layer components {
   .fa-toast-viewport {
@@ -19,13 +24,16 @@
     bottom: max(var(--page-gutter), var(--safe-bottom));
   }
   .fa-toast-viewport[data-position="top"] {
-    top: calc(var(--safe-top) + var(--space-2));
+    /* The token leaves the safe area out, so it is counted once. */
+    --_top: calc(var(--safe-top) + var(--toast-offset-top));
+    top: var(--_top);
     inset-inline-end: var(--page-gutter);
     inset-inline-start: var(--page-gutter);
     width: auto;
   }
 
   .fa-toast {
+    container: fa-toast / inline-size;
     /* component tokens: stack geometry */
     --_gap: var(--space-2); /* between toasts when fanned out */
     --_peek: var(--space-2-5); /* how much of each toast shows behind the front one */
@@ -84,6 +92,10 @@
   .fa-toast[data-starting-style],
   .fa-toast[data-ending-style] {
     transform: translateY(calc(150% * var(--_dir) * -1));
+  }
+  /* From above the screen's edge, not from over the header. */
+  .fa-toast-viewport[data-position="top"] .fa-toast:is([data-starting-style], [data-ending-style]) {
+    transform: translateY(calc(-150% - var(--_top)));
   }
   .fa-toast[data-limited] {
     opacity: 0;
@@ -150,6 +162,38 @@
   .fa-toast-action,
   .fa-toast-close {
     flex: none;
+  }
+
+  /* Narrow for the text size (rem follows it): words get the full width, and stay whole. */
+  @container fa-toast (width < 14rem) {
+    .fa-toast-content {
+      display: grid;
+      grid-template-areas:
+        "icon close"
+        "text text"
+        "action action";
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0;
+      padding-inline: var(--space-3);
+    }
+    .fa-toast-icon {
+      grid-area: icon;
+      --tile-icon-box: var(--control-h-sm);
+    }
+    .fa-toast-text {
+      grid-area: text;
+      margin-block-start: var(--space-1);
+    }
+    .fa-toast-action {
+      grid-area: action;
+      justify-self: start;
+      max-width: 100%;
+      margin-block-start: var(--space-2);
+    }
+    .fa-toast-close {
+      grid-area: close;
+      margin-inline-end: calc(var(--space-1) * -1);
+    }
   }
 
   /* Static toast for the gallery. */

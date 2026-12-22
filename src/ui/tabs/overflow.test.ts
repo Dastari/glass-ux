@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fitItems } from "./overflow.js"
+import { fitItems, isTight } from "./overflow.js"
 
 const widths = [100, 100, 100, 100, 100]
 
@@ -27,5 +27,22 @@ describe("fitItems", () => {
 
   it("respects uneven widths without reordering", () => {
     expect(fitItems({ widths: [80, 200, 60, 90], available: 300, gap: 0, moreWidth: 50, keep: 2 })).toEqual([0, 2])
+  })
+})
+
+describe("isTight", () => {
+  it("is true only when the kept item has no room by itself beside the trigger", () => {
+    expect(isTight({ widths, available: 170, gap: 10, moreWidth: 60, keep: 3 })).toBe(false)
+    expect(isTight({ widths, available: 160, gap: 10, moreWidth: 60, keep: 3 })).toBe(true)
+  })
+
+  it("measures a single item against the whole box, and nothing without a kept item", () => {
+    expect(isTight({ widths: [100], available: 100, gap: 10, moreWidth: 60, keep: 0 })).toBe(false)
+    expect(isTight({ widths: [100], available: 90, gap: 10, moreWidth: 60, keep: 0 })).toBe(true)
+    expect(isTight({ widths, available: 90, gap: 10, moreWidth: 60, keep: -1 })).toBe(false)
+  })
+
+  it("is false while everything fits", () => {
+    expect(isTight({ widths: [50, 50], available: 110, gap: 10, moreWidth: 60, keep: 0 })).toBe(false)
   })
 })

@@ -8,7 +8,9 @@
  *             centres on the label's first line.
  *
  * The message line is one caption line high and is always present on vertical fields,
- * so an error never moves the fields that follow it (R9.1). Long messages truncate.
+ * so an error that fits never moves the fields that follow it (R9.1). With data-wrap="auto" a
+ * longer message truncates on a wide field with a precise pointer, and wraps, growing the
+ * line, on a touch screen or where the message line is narrow for the text size (R8.2).
  */
 @layer components {
   .fa-field {
@@ -68,6 +70,10 @@
     /* 4px under the control instead of the 6px label gap. */
     margin-top: calc(var(--space-half) * -1);
   }
+  /* Its own width decides (rem follows the text size), so its text never widens the field. */
+  .fa-field-message[data-wrap="auto"] {
+    container: fa-field-message / inline-size;
+  }
   .fa-field-message-slot {
     display: flex;
     flex: 1 1 auto;
@@ -83,9 +89,29 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Declared twice: the pointer and the message line's width each decide alone. */
+  .fa-field-message[data-wrap="all"] .fa-field-message-text {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  @media (pointer: coarse) {
+    .fa-field-message[data-wrap="auto"] .fa-field-message-text {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+  @container fa-field-message (width < 16rem) {
+    .fa-field-message-text:not([data-lines]) {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
   .fa-field-error {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-1);
     min-width: 0;
     color: var(--danger-text);
@@ -98,9 +124,12 @@
   .fa-field-error[data-ending-style] {
     opacity: 0;
   }
+  /* The icon centres on the message's first line. */
   .fa-field-error > .fa-icon {
+    flex: none;
     width: var(--icon-xs);
     height: var(--icon-xs);
+    margin-block-start: calc((1lh - var(--icon-xs)) / 2);
     --_stroke: calc(var(--icon-stroke) * 1.2);
   }
   .fa-field-counter {
@@ -373,7 +402,7 @@
   }
   .fa-field-warning {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--gap-inline);
     color: var(--warning-text);
   }
@@ -381,5 +410,6 @@
     width: var(--icon-sm);
     height: var(--icon-sm);
     flex: none;
+    margin-block-start: calc((1lh - var(--icon-sm)) / 2);
   }
 }

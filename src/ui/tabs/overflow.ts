@@ -42,6 +42,16 @@ export function fitItems({ widths, available, gap, moreWidth, keep }: FitOptions
   return visible.toSorted((a, b) => a - b)
 }
 
+/**
+ * Whether the kept item is wider than the room it has by itself: beside the overflow trigger,
+ * or the whole box when it is the only item. It then has to give something up.
+ */
+export function isTight({ widths, available, gap, moreWidth, keep }: FitOptions): boolean {
+  const width = widths[keep]
+  if (width === undefined) return false
+  return width + (widths.length > 1 ? gap + moreWidth : 0) > available + 0.5 && fitItems({ widths, available, gap, moreWidth, keep }).length === 1
+}
+
 export interface ChildWidths {
   /** Natural width of each child, in order. */
   widths: number[]

@@ -81,6 +81,17 @@ Use `presentation="fullscreen"` to request the flush treatment explicitly. It fi
 the available host for inline layouts and the viewport for overlays. It does not
 request browser full screen. These surfaces include safe-area padding.
 
+Phone toasts start `--toast-offset-top` below the safe area. The default,
+`calc(var(--topbar-h) + var(--space-2))`, clears the top bar of `AppShell` and `AppFrame`, or
+an application header up to that height. For another header, set it on `:root`, without the
+safe area, which the toast viewport adds once:
+
+```css
+:root {
+  --toast-offset-top: 5.5rem; /* the header's height and a gap */
+}
+```
+
 ## CSS names and verification
 
 `configureAppearance({ defaults: { style: "flat" } })` selects opaque, undecorated

@@ -38,7 +38,7 @@ import { Skeleton } from "../skeleton/index.js"
 import { ToneDot } from "../tone-dot/index.js"
 import { VisuallyHidden } from "../visually-hidden/index.js"
 import { NavMenuPopup } from "./nav-menu.js"
-import { fitItems, useChildWidths } from "./overflow.js"
+import { fitItems, isTight, useChildWidths } from "./overflow.js"
 import { rovingKeyDown } from "./roving.js"
 import type { TabMenuProps, TabMenuRow, WrapTab } from "./tab-extras.js"
 
@@ -237,6 +237,8 @@ interface Overflow {
   /** Keeps the item out of the visible layout. */
   hidden: number[]
   solo: boolean
+  /** The active tab does not fit beside More at its natural width: its icon gives way before its label. */
+  tight: boolean
   /** Every tab inline at its natural width, gaps included, once measured: for a container that sizes the strip before it gives way. */
   natural: number | undefined
 }
@@ -254,6 +256,7 @@ function useTabOverflow(items: TabItem[], keep: number): Overflow {
   const { widths, gap } = useChildWidths(measureRef, signature)
   const available = useRef(0)
   const shown = useRef<number[]>([])
+  const shownTight = useRef(false)
   const [fitChange, bumpFit] = useReducer((count: number) => count + 1, 0)
 
   const fit = (width: number) => {
@@ -261,16 +264,17 @@ function useTabOverflow(items: TabItem[], keep: number): Overflow {
     if (itemWidths.length !== items.length || width <= 0) return items.map((_, index) => index)
     return fitItems({ widths: itemWidths, available: width, gap, moreWidth: widths[items.length] ?? 0, keep })
   }
-  const latestFit = useRef(fit)
-  latestFit.current = fit
+  const cramped = (width: number) => width > 0 && widths.length > items.length && isTight({ widths: widths.slice(0, items.length), available: width, gap, moreWidth: widths[items.length] ?? 0, keep })
+  const latestFit = useRef({ fit, cramped })
+  latestFit.current = { fit, cramped }
 
   useIsomorphicLayoutEffect(() => {
     const bar = barRef.current
     if (!bar) return
     const update = (width: number) => {
       available.current = width
-      const next = latestFit.current(width)
-      if (next.length !== shown.current.length || next.some((index, at) => index !== shown.current[at])) bumpFit()
+      const next = latestFit.current.fit(width)
+      if (latestFit.current.cramped(width) !== shownTight.current || next.length !== shown.current.length || next.some((index, at) => index !== shown.current[at])) bumpFit()
     }
     update(bar.getBoundingClientRect().width)
     return observeElementSize(bar, (entry) => update(entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width))
@@ -279,6 +283,8 @@ function useTabOverflow(items: TabItem[], keep: number): Overflow {
   return useMemo(() => {
     const indices = fit(available.current)
     shown.current = indices
+    const tight = cramped(available.current)
+    shownTight.current = tight
     const visible = new Set(indices)
     const hidden = items.flatMap((_, index) => (visible.has(index) ? [] : [index]))
     const itemWidths = widths.slice(0, items.length)
@@ -286,7 +292,7 @@ function useTabOverflow(items: TabItem[], keep: number): Overflow {
       items.length > 0 && itemWidths.length === items.length
         ? Math.ceil(itemWidths.reduce((total, width) => total + width, 0) + gap * (items.length - 1))
         : undefined
-    return { barRef, measureRef, visible, hidden, solo: hidden.length > 0 && visible.size === 1, natural }
+    return { barRef, measureRef, visible, hidden, solo: tight || (hidden.length > 0 && visible.size === 1), tight, natural }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- fit is built from these, and fitChange reports a new width
   }, [widths, gap, items, keep, fitChange])
 }
@@ -482,7 +488,7 @@ function StripBody<T extends TabItem>({ items, value, select, variant, className
   const locale = useLocale()
 
   const activeIndex = items.findIndex((item) => item.value === value)
-  const { barRef, measureRef, visible, hidden, solo } = useTabOverflow(items, activeIndex)
+  const { barRef, measureRef, visible, hidden, solo, tight } = useTabOverflow(items, activeIndex)
   // Stable: a drop zone's ref sets state, and an inline ref runs again on every commit.
   const attachBar = useCallback(
     (element: HTMLDivElement | null) => {
@@ -663,7 +669,7 @@ function StripBody<T extends TabItem>({ items, value, select, variant, className
       className={cx("fa-tabs-bar", className)}
       data-variant={variant === "pill" ? "pill" : undefined}
     >
-      <BaseTabs.List className="fa-tabs-list" aria-label={rest["aria-label"]} data-solo={solo ? "" : undefined}>
+      <BaseTabs.List className="fa-tabs-list" aria-label={rest["aria-label"]} data-solo={solo ? "" : undefined} data-tight={tight ? "" : undefined}>
         {items.map((item, index) => (visible.has(index) ? <Fragment key={item.value}>{wrapTab(item, (ref_) => tabElement(item, ref_))}</Fragment> : null))}
         <BaseTabs.Indicator className="fa-tabs-indicator fa-glide" />
       </BaseTabs.List>
@@ -726,7 +732,8 @@ function StripBody<T extends TabItem>({ items, value, select, variant, className
 
 /**
  * The L2 tab strip. Tabs never wrap: whatever does not fit moves into a trailing "More"
- * menu, and the active tab is always swapped back in so it stays visible (R6.6).
+ * menu, and the active tab is always swapped back in so it stays visible (R6.6). When it does
+ * not fit alone beside More, its icon goes before its label is cut (R7.4).
  */
 function TabsList(props: TabsListProps) {
   const { value, select } = useTabsContext()
@@ -789,18 +796,18 @@ export function TabNavStrip<T extends TabItem>({
   const messages = useMessages(tabsMessages)
 
   const activeIndex = items.findIndex((item) => item.value === value)
-  const { barRef, measureRef, visible, hidden, solo, natural } = useTabOverflow(items, activeIndex)
+  const { barRef, measureRef, visible, hidden, solo, tight, natural } = useTabOverflow(items, activeIndex)
   const listRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLSpanElement>(null)
   const tabbable = activeIndex >= 0 ? activeIndex : items.findIndex((_, index) => visible.has(index))
 
   // The same glide as Base UI's indicator, placed on the active link.
-  const placed = useGlide(indicatorRef, "[data-active]", "x", [value, activeIndex, visible.size, solo])
+  const placed = useGlide(indicatorRef, "[data-active]", "x", [value, activeIndex, visible.size, solo, tight])
 
   return (
     <nav aria-label={rest["aria-label"]} className={cx("fa-tabs", className)} data-variant={variant === "pill" ? "pill" : undefined} data-natural-width={natural}>
       <div ref={barRef} className="fa-tabs-bar" data-variant={variant === "pill" ? "pill" : undefined}>
-        <div ref={listRef} className="fa-tabs-list" data-solo={solo ? "" : undefined} data-roving-group="">
+        <div ref={listRef} className="fa-tabs-list" data-solo={solo ? "" : undefined} data-tight={tight ? "" : undefined} data-roving-group="">
           {items.map((item, index) => {
             if (!visible.has(index)) return null
             const active = index === activeIndex

@@ -343,6 +343,39 @@
   .fa-entity[data-tier="header"][data-metric="hidden"] .fa-entity-metric:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
     display: none;
   }
+  /* Wrapping (wrap; by default under 30rem). The first line keeps the control height, so the
+     name, the state and the ⋯ share it, a name that fits looks the same either way, and more
+     lines grow the header downwards. With less than a long word's room beside it, the name
+     takes the line below the state: wrap-reverse keeps the state on the first line, and turns
+     flex-end into the top. */
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-row:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    align-items: flex-start;
+  }
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-titleline:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    flex-wrap: wrap-reverse;
+    align-items: flex-end;
+    min-height: var(--control-h-md);
+  }
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    --_name-min: 6em; /* about one long word */
+    flex: 1 1 var(--_name-min);
+    max-width: max-content;
+    padding-block: max(0px, calc((var(--control-h-md) - 1lh) / 2));
+    overflow: visible;
+    white-space: normal;
+    text-wrap: wrap;
+  }
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-name:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-name:not([data-lines]):not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    overflow: visible;
+  }
+  .fa-entity[data-tier="header"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-state:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+    min-height: var(--control-h-md);
+  }
+
   /* A skeleton has no natural text width: its heading takes the free room instead. */
   .fa-entity[data-tier="header"][data-skeleton] .fa-entity-heading:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
     flex: 1 1 0;
@@ -410,6 +443,34 @@
     .fa-entity[data-tier="header"] .fa-entity-actions:has(> .fa-action-bar):not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
       max-width: var(--control-h-md);
     }
+    /* The title is the page's heading here: in full unless wrap={false}. */
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-row:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      align-items: flex-start;
+    }
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-titleline:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      flex-wrap: wrap-reverse;
+      align-items: flex-end;
+      min-height: var(--control-h-md);
+    }
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-title:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      --_name-min: 6em; /* about one long word */
+      flex: 1 1 var(--_name-min);
+      max-width: max-content;
+      padding-block: max(0px, calc((var(--control-h-md) - 1lh) / 2));
+      overflow: visible;
+      white-space: normal;
+      text-wrap: wrap;
+    }
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-name:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-name:not([data-lines]):not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      overflow: visible;
+    }
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-state:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      min-height: var(--control-h-md);
+    }
   }
   /* In a window: very short boxes keep the title line only; short ones drop the tile. */
   @container window (height < 5rem) {
@@ -419,6 +480,12 @@
     }
     .fa-entity[data-tier="header"] .fa-entity-row:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
       flex-wrap: nowrap;
+    }
+    /* One line is all there is. */
+    .fa-entity[data-tier="header"]:not([data-wrap]) .fa-entity-name:not([data-lines]):not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
+      overflow: clip;
+      overflow-wrap: normal;
+      white-space: nowrap;
     }
     .fa-entity[data-tier="header"] :is(.fa-entity-icon, .fa-entity-facts, .fa-entity-metric):not(:where(.fa-entity[data-tier="header"] .fa-entity *)),
     .fa-entity[data-tier="header"] .fa-entity-tabs:not(:where(.fa-entity[data-tier="header"] .fa-entity *)) {
@@ -494,6 +561,31 @@
   .fa-entity[data-tier="compact"] .fa-entity-menu-skel:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
     width: var(--control-h-md);
     height: var(--control-h-md);
+  }
+  /* Wrapping: the state keeps to the name's first line, the tile and the ⋯ to the top. */
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]),
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-titleline:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    align-items: flex-start;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-heading:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    align-self: center;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) > .fa-entity-actions {
+    align-self: flex-start;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    overflow: visible;
+    white-space: normal;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-name:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-name:not([data-lines]):not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    overflow: visible;
+  }
+  .fa-entity[data-tier="compact"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-state:not(:where(.fa-entity[data-tier="compact"] .fa-entity *)) {
+    min-height: var(--type-subtitle-line);
   }
   /* A narrow heading keeps the name: the badge goes (the corner dot still says it). */
   @container fa-entity-heading (width < 12rem) {
@@ -619,6 +711,52 @@
     --_line: var(--type-label-line);
   }
 
+  /* Wrapping: the glyph and the ⋯ stay at the first line while the text grows downwards. The
+     text block is centred as a whole, so a name that fits sits where it always did. */
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"])[data-interactive] {
+    padding-block: var(--space-1);
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) > .fa-entity-main {
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: flex-start;
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-text:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    flex: 1 1 0;
+    align-self: center;
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title:not([data-lines]):not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    overflow: visible;
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title[data-lines]:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    overflow: hidden;
+  }
+  .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) > .fa-entity-actions {
+    align-self: stretch;
+    align-items: center;
+    max-height: calc(var(--_row-2) - var(--space-2));
+  }
+  /* Too narrow for the glyph: the state dot alone, centred on the first line. */
+  .fa-entity-lone-dot {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: var(--type-body-line);
+  }
+  .fa-entity[data-tier="compact"] > .fa-entity-lone-dot {
+    height: var(--type-subtitle-line);
+  }
+  .fa-entity[data-tier="row"][data-size="lg"] .fa-entity-lone-dot:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+    height: var(--type-subtitle-line);
+  }
+  .fa-entity-lone-dot > .fa-entity-dot {
+    position: static;
+  }
+
   /* A row box under two lines tall keeps the name only (R7.4). */
   @container fa-entity-fit (height < 2.75rem) {
     .fa-entity[data-tier="row"] .fa-entity-secondary:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
@@ -627,6 +765,11 @@
     .fa-entity[data-tier="row"][data-interactive] {
       min-height: 0;
       height: 100%;
+    }
+    .fa-entity[data-tier="row"]:is([data-wrap="all"], [data-wrap="lines"]) .fa-entity-title:not(:where(.fa-entity[data-tier="row"] .fa-entity *)) {
+      display: block;
+      overflow: clip;
+      white-space: nowrap;
     }
   }
 

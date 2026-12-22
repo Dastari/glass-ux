@@ -12,14 +12,14 @@ const material = (page: Page, selector: string) =>
     return { blur: before.backdropFilter, fill: before.backgroundColor };
   });
 
-async function open(page: Page, glass = "full") {
+async function open(page: Page, glass = "full", glassVariant?: "classic" | "hybrid") {
   await page.setViewportSize({ width: 1600, height: 1000 });
   // Seeded once per session, so a reload keeps what the page stored (blur is a stored preference).
   await page.addInitScript((settings) => {
     if (sessionStorage.getItem("seeded")) return;
     localStorage.setItem("glass-ux.appearance.v1", JSON.stringify(settings));
     sessionStorage.setItem("seeded", "1");
-  }, { mode: "light", glass, palette: "ocean", background: "mesh", motion: "reduced" });
+  }, { mode: "light", glass, glassVariant, palette: "ocean", background: "mesh", motion: "reduced" });
   await page.goto("/components/surface");
   await expect(page.locator(".docs-sidebar")).toBeVisible({ timeout: 30_000 });
 }
@@ -72,22 +72,24 @@ test("no blur reaches materials opened later, over imagery and on the way out", 
   expect(await filtering(page)).toEqual([]);
 });
 
-test("Glass without blur takes the Frosted fill and keeps its rims", async ({ page }) => {
-  await open(page, "reduced");
-  const frosted = await material(page, PANEL);
-  expect(frosted.blur).toContain("blur(10px)");
-  await page.evaluate(() => {
-    document.documentElement.dataset.glass = "full";
+for (const [variant, blur] of [["classic", 22], ["hybrid", 14]] as const) {
+  test(`${variant}: Glass without blur takes the Frosted fill and keeps its rims`, async ({ page }) => {
+    await open(page, "reduced", variant);
+    const frosted = await material(page, PANEL);
+    expect(frosted.blur).toContain("blur(10px)");
+    await page.evaluate(() => {
+      document.documentElement.dataset.glass = "full";
+    });
+    const glass = await material(page, PANEL);
+    expect(glass.blur).toContain(`blur(${blur}px)`);
+    expect(glass.fill).not.toBe(frosted.fill);
+    await setRendering(page, "none");
+    const none = await material(page, PANEL);
+    expect(none).toEqual({ blur: "none", fill: frosted.fill });
+    const rims = await page.locator(PANEL).first().evaluate((element) => getComputedStyle(element, "::before").boxShadow);
+    expect(rims).toContain("inset");
   });
-  const glass = await material(page, PANEL);
-  expect(glass.blur).toContain("blur(22px)");
-  expect(glass.fill).not.toBe(frosted.fill);
-  await setRendering(page, "none");
-  const none = await material(page, PANEL);
-  expect(none).toEqual({ blur: "none", fill: frosted.fill });
-  const rims = await page.locator(PANEL).first().evaluate((element) => getComputedStyle(element, "::before").boxShadow);
-  expect(rims).toContain("inset");
-});
+}
 
 test("a Solid surface and a Solid page stay opaque without blur", async ({ page }) => {
   await open(page);

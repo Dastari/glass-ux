@@ -105,6 +105,14 @@ describe("PhoneNavBar", () => {
 })
 
 describe("BottomActions", () => {
+  it("uses floating chrome only while the actions float", () => {
+    render(<BottomActions primary={<Button>Start</Button>} />)
+    const group = screen.getByRole("group", { name: "Screen actions" })
+    expect(group).toHaveAttribute("data-floating")
+    resize(false)
+    expect(group).not.toHaveAttribute("data-floating")
+  })
+
   it("shows the primary button's reason, and reads it once", () => {
     render(<BottomActions primary={<Button disabledReason="Choose a driver first">Start</Button>} />)
     const group = screen.getByRole("group", { name: "Screen actions" })

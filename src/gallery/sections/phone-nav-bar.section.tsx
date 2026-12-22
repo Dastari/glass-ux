@@ -18,7 +18,7 @@ function OrdersScreens() {
         <PhoneNavBar title="Orders" titleAs="h2" layout="phone" back={{ label: "Home", onClick: () => setLast("Back to Home") }} />
         <div className="gallery-phone-body">
           <PhoneNavBar.Actions>
-            <Button shape="circle" aria-label="Filter orders" icon={<IconFilter />} onClick={() => setLast("Filter orders")} />
+            <Button shape="circle" variant="glass" aria-label="Filter orders" icon={<IconFilter />} onClick={() => setLast("Filter orders")} />
             <Button shape="circle" variant="primary" aria-label="New order" icon={<IconPlus />} onClick={() => setLast("New order")} />
           </PhoneNavBar.Actions>
           <p className="type-caption text-fg-muted">{last}</p>
@@ -35,7 +35,7 @@ function OrdersScreens() {
         <div className="gallery-phone-screen" data-scroll-container="" tabIndex={0} role="region" aria-label="Order screen" data-testid="phone-nav-record">
           <PhoneNavBar title={order} titleAs="h2" layout="phone" back={{ label: "Orders", onClick: () => setOrder(null) }} />
           <PhoneNavBar.Actions>
-            <Button shape="circle" aria-label="Order actions" icon={<IconMoreHorizontal />} />
+            <Button shape="circle" variant="glass" aria-label="Order actions" icon={<IconMoreHorizontal />} />
           </PhoneNavBar.Actions>
           <div className="gallery-phone-body">
             <FactList facts={[{ label: "Items", value: "14" }, { label: "Due", value: "Friday" }, { label: "Driver", value: "Avery Quinn" }]} />
@@ -52,8 +52,8 @@ function LongTitle() {
       <div className="gallery-phone-screen" data-scroll-container="" tabIndex={0} role="region" aria-label="Long title screen">
         <PhoneNavBar title="Quarterly maintenance inspection for the northern harbour depot" titleAs="h2" layout="phone" back={{ label: "Scheduled inspections", href: "#inspections" }} />
         <PhoneNavBar.Actions>
-          <Button shape="circle" aria-label="Filter checks" icon={<IconFilter />} />
-          <Button shape="circle" aria-label="Add a check" icon={<IconPlus />} />
+          <Button shape="circle" variant="glass" aria-label="Filter checks" icon={<IconFilter />} />
+          <Button shape="circle" variant="glass" aria-label="Add a check" icon={<IconPlus />} />
         </PhoneNavBar.Actions>
         <div className="gallery-phone-body">
           <ul className="gallery-phone-rows">

@@ -225,7 +225,7 @@ function PhoneNavBarActions({ children }: PhoneNavBarActionsProps) {
  * ```tsx
  * <PhoneNavBar title="Orders" back={{ label: "Home", render: <Link to="/" /> }} />
  * <PhoneNavBar.Actions>
- *   <Button shape="circle" aria-label="New order" icon={<IconPlus />} />
+ *   <Button shape="circle" variant="glass" aria-label="New order" icon={<IconPlus />} />
  * </PhoneNavBar.Actions>
  * ```
  */

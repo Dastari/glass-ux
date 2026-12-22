@@ -158,6 +158,7 @@ export function BottomActions({ primary, secondary, reason: reasonProp, tabBar =
       {...rest}
       ref={ref}
       className={cx("glass-chrome fa-bottom-actions", className)}
+      data-floating={floating ? "" : undefined}
       data-layout={layout}
     >
       {reason ? (

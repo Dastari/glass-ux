@@ -18,3 +18,4 @@ export { ActionMenu, ActionMenuItems, ActionMenuPreview, type ActionMenuItemsPro
 export { ActionProvider, useActionRunner, useActionServices, type ActionProviderProps, type ActionServices } from "./action-provider.js"
 export { usePaletteActions } from "./palette-actions.js"
 export { useActionShortcuts, type ActionShortcutOptions } from "./action-shortcuts.js"
+export type { SwipeActions } from "./swipe-types.js"

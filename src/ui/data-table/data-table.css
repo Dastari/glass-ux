@@ -1425,6 +1425,11 @@
     gap: var(--space-2);
     padding-block: var(--space-1);
   }
+  /* swipeActions: the revealed buttons are cards beside the card. */
+  .fa-dt-cards.fa-swipe {
+    --swipe-gap: var(--space-2);
+    --swipe-radius: var(--radius-tile);
+  }
   /* A grid of cards (cardMinWidth): lines that are not cards run across it. */
   .fa-dt-cards[data-grid] {
     display: grid;

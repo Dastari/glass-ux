@@ -14,6 +14,7 @@ import type {
   ActionSurface,
   ResolvedAction,
 } from "../../lib/actions/actions.js";
+import type { SwipeActions } from "../actions/swipe-types.js";
 import type {
   DataTableColumnGroup,
   DataTableFooterRow,
@@ -320,6 +321,15 @@ export interface DataTableProps<T extends RowData> {
    * same object for every row of a kind.
    */
   getRowActions?: (row: T) => ActionSet<T> | undefined;
+  /**
+   * Actions a touch swipe reveals beside a card, by id from the row's own actions, such as
+   * `{ end: ["archive"] }`. A shortcut only: the ⋯ menu keeps every action, a swipe never runs
+   * one, and a revealed action confirms and reports as it does from the menu. It works in the
+   * card view in one column; the table view, which scrolls sideways, and a grid of cards ignore
+   * it, as does a table with `renderRowActions`, whose menu the table cannot vouch for. Keep
+   * `card.actions` in a `renderCard` card.
+   */
+  swipeActions?: SwipeActions;
   /** Replace the ⋯ menu for a row (render your own trigger, e.g. a shared ActionMenu). */
   renderRowActions?: (row: T) => ReactNode;
   /**

@@ -1,0 +1,91 @@
+/*
+ * Swipe actions beside a row (SwipeActions). The tray sits inside the row, just past its edge,
+ * so it moves and resizes with the row; the row's parent clips it only while a row is open.
+ * Script writes `translate` alone, so a row's own transform is left to its list.
+ */
+@layer components {
+  /* The browser keeps vertical scrolling; sideways movement comes to the row. */
+  .fa-swipe {
+    touch-action: pan-y;
+  }
+  .fa-swipe[data-swipe-clip],
+  .fa-swipe [data-swipe-clip] {
+    overflow-x: clip;
+  }
+  [data-swipe-row] {
+    position: relative;
+    transition: translate var(--duration-base) var(--ease-standard);
+  }
+  [data-swipe-row="dragging"] {
+    transition: none;
+    user-select: none;
+  }
+  .fa-swipe-tray {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    /* The gap travels with the tray, so its measured width includes it. */
+    padding-inline: var(--swipe-gap, 0px);
+    gap: var(--swipe-gap, 0px);
+  }
+  .fa-swipe-tray[data-side="end"] {
+    inset-inline-start: 100%;
+    padding-inline-end: 0;
+  }
+  .fa-swipe-tray[data-side="start"] {
+    inset-inline-end: 100%;
+    padding-inline-start: 0;
+  }
+  .fa-swipe-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-half);
+    min-inline-size: calc(var(--target-min) * 1.6);
+    max-inline-size: calc(var(--target-min) * 2.6);
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-2);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--swipe-radius, 0);
+    outline: none;
+    background-color: var(--surface-3);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: var(--type-caption-size);
+    font-weight: var(--weight-medium);
+    line-height: var(--type-caption-line);
+    cursor: pointer;
+  }
+  .fa-swipe-action > .fa-icon {
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+  .fa-swipe-action-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fa-swipe-action[data-tone="accent"] {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+  }
+  .fa-swipe-action[data-tone="danger"] {
+    background-color: var(--danger);
+    color: var(--danger-fg);
+  }
+  .fa-swipe-action:active:not([data-disabled]) {
+    filter: brightness(0.94);
+  }
+  .fa-swipe-action[data-disabled] {
+    background-color: var(--surface-3);
+    color: var(--fg-subtle);
+    cursor: default;
+  }
+  .fa-swipe-action:focus-visible {
+    outline: var(--focus-ring-width) solid currentColor;
+    outline-offset: calc(var(--focus-ring-width) * -2);
+  }
+}

@@ -1,4 +1,5 @@
 import { NarrowDemo as CompactTableDemo } from "./data-table-filters.section.js";
+import { SwipeCardsDemo } from "./data-table-swipe.demo.js";
 import {
   useCallback,
   useContext,
@@ -2235,6 +2236,15 @@ function DataTableSection() {
         wide
       >
         <CardViewDemo />
+      </Specimen>
+
+      <Specimen
+        title="Swipe actions"
+        description="On a touch screen, swipe a card for the actions swipeActions names. The ⋯ menu holds the same actions, and Remove asks first from either."
+        layout="bare"
+        wide
+      >
+        <SwipeCardsDemo />
       </Specimen>
 
       <Specimen

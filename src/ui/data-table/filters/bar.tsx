@@ -432,7 +432,13 @@ export function FilterBar({
         SEARCH_FIELD_REM * rem +
         barGap +
         (chipCount ? CHIP_ROOM_REM * rem + barGap : 0);
-      const nextNarrow = width < needed - 0.5;
+      // Wrapping the trailing tools frees a whole line. Keep the chip if bringing
+      // back the field would leave no room for those tools on the same line.
+      const tools = bar.nextElementSibling;
+      const fieldRoom = query && tools?.classList.contains("fa-dt-toolbar-end")
+        ? Math.min(width, widthOf(bar.parentElement!) - widthOf(tools) - barGap)
+        : width;
+      const nextNarrow = fieldRoom < needed - 0.5;
       if (nextNarrow !== narrow) {
         // Measure the chips again once the field (or its button) is drawn.
         setNarrow(nextNarrow);

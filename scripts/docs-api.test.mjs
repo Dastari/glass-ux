@@ -136,6 +136,7 @@ test("generated Button size, variant and boolean choices remain complete", () =>
       "success-soft",
       "warning",
       "warning-soft",
+      "glass",
     ]),
   );
   assert.deepEqual(members(prop("block").options), members([false, true]));

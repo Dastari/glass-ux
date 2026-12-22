@@ -3,6 +3,12 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.5 → 0.20.6
+
+No code edits are required. If you added CSS to flip directional icons or
+reverse CompareSlider clipping in RTL regions, remove those overrides and
+let the components follow the nearest `dir` attribute.
+
 ## 0.20.4 → 0.20.5
 
 No code edits are required. On narrow screens, check fixed-height layouts

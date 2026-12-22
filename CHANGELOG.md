@@ -4,6 +4,11 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## 0.20.6
+
+- Carousel chevrons and other directional icons now follow the nearest explicit text direction in production builds, even when the language suggests a different direction.
+- CompareSlider reveals the before image from the right in RTL regions and from the left in nested LTR regions. Vertical comparisons still start at the top.
+
 ## 0.20.5
 
 - Allow floating controls to use glass in Flat, add circular glass buttons and offer a black dark canvas with optional browser theme colour synchronisation (#78, #84, #97).

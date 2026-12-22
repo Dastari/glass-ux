@@ -2,19 +2,25 @@ import { useState } from "react"
 import { Example, Matrix, Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
 import {
   IconChevronDown,
+  IconArrowLeft,
+  IconDashboard,
   IconEndpoint,
+  IconInbox,
   IconMoreHorizontal,
   IconPlus,
   IconSearch,
   IconSettings,
   IconSparkle,
 } from "../../icons/generated/icons.js"
+import { TabBar } from "../../shell/index.js"
+import { Menu } from "../../ui/menu/index.js"
 import { ActionButton, Button, ButtonGroup, type ButtonStatus, type ButtonVariant } from "../../ui/button/index.js"
 
 const VARIANTS: ButtonVariant[] = [
   "primary",
   "secondary",
   "ghost",
+  "glass",
   "soft",
   "danger",
   "danger-soft",
@@ -31,6 +37,53 @@ const LABELS: Partial<Record<ButtonVariant, [string, string]>> = {
   "success-soft": ["Approve", "Approve enrolment"],
   warning: ["Restart", "Restart now"],
   "warning-soft": ["Restart", "Restart now"],
+}
+
+const SHOTS = Array.from({ length: 12 }, (_, index) => `Site photo ${index + 1}`)
+
+/** Round glass buttons and a tab bar over content that scrolls from light to dark. */
+function FloatingControls() {
+  const [tab, setTab] = useState("Photos")
+  return (
+    <div
+      data-testid="floating-controls"
+      className="relative isolate h-96 w-full max-w-sm overflow-hidden rounded-surface border border-line"
+    >
+      <div role="region" aria-label="Site photos" tabIndex={0} className="h-full overflow-y-auto">
+        <ul className="grid grid-cols-2">
+          {SHOTS.map((shot, index) => (
+            <li
+              key={shot}
+              className={`flex h-32 items-center justify-center type-caption ${index % 4 === 0 || index % 4 === 3 ? "bg-fg text-fg-inverse" : "bg-canvas text-fg"}`}
+            >
+              {shot}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-between *:pointer-events-auto">
+        <Button variant="glass" shape="circle" icon={<IconArrowLeft />} aria-label="Back" />
+        <Menu.Root>
+          <Menu.Trigger render={<Button variant="glass" shape="circle" icon={<IconMoreHorizontal />} aria-label="Photo options" />} />
+          <Menu.Popup align="end">
+            <Menu.Item>Select</Menu.Item>
+            <Menu.Item>Sort by date</Menu.Item>
+          </Menu.Popup>
+        </Menu.Root>
+      </div>
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-2 *:pointer-events-auto">
+        <TabBar.Root aria-label="Floating sections (specimen)" condensed={false}>
+          {[
+            { label: "Photos", icon: <IconDashboard /> },
+            { label: "Inbox", icon: <IconInbox /> },
+          ].map((item) => (
+            <TabBar.Item key={item.label} {...item} active={item.label === tab} onClick={() => setTab(item.label)} />
+          ))}
+        </TabBar.Root>
+        <Button variant="glass" shape="circle" size="lg" icon={<IconSearch />} aria-label="Search photos" />
+      </div>
+    </div>
+  )
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -131,6 +184,22 @@ export default function ButtonSection() {
         </Example>
       </Specimen>
 
+      <Specimen
+        title="Floating over content"
+        description="variant=&quot;glass&quot; is the TabBar's material for round buttons and pills that float over scrolling content. Inside a panel it turns opaque; in Flat it follows the floatingChrome appearance."
+      >
+        <FloatingControls />
+        <Example label="States">
+          <Button variant="glass" shape="circle" icon={<IconPlus />}>
+            New
+          </Button>
+          <Button variant="glass" shape="circle" icon={<IconSearch />} aria-label="Search (disabled)" disabled />
+          <Button variant="glass" shape="circle" status="pending" pendingLabel="Scanning…">
+            Scan
+          </Button>
+        </Example>
+      </Specimen>
+
       <Specimen title="Over glass and imagery" description="Buttons keep their contrast on top of busy content." backdrop>
         <Button variant="primary" icon={<IconEndpoint />}>
           Connect
@@ -146,6 +215,7 @@ export default function ButtonSection() {
           "Put the primary action last (right-most) in a footer or header.",
           "Give async actions a status so the button itself confirms the outcome.",
           "Label with a verb: “Save changes”, “Restart agent”, “Connect”.",
+          "Use the glass variant only for buttons that float over scrolling content, with shape=\"circle\".",
           "Give every icon-only button an aria-label (a tooltip shows the same text).",
         ]}
         dont={[

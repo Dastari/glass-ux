@@ -11,6 +11,7 @@
  * and the Appearance UI shows it as fixed.
  */
 import { FONT_DEFAULTS, FONT_OPTIONS, FONT_PRELOAD } from "./fonts.js";
+import { PHONE_QUERY } from "../breakpoints.js";
 import { BOOT_CUSTOM_COLOUR, CUSTOM_COLOUR_VARS, customColourVars, normalizeHex } from "./custom-colour.js";
 
 /** Colour modes a person can choose; `system` follows the operating system's light or dark setting. */
@@ -57,6 +58,13 @@ export const GLASS_VARIANTS = ["classic", "optical", "bezel", "hybrid", "snell"]
  * - `squircle`: continuous superellipse curvature (`superellipse(1.5)`) with compensated radius so corners keep the same visual softness as `round`
  */
 export const CORNER_SHAPES = ["round", "squircle"] as const;
+/**
+ * How Flat draws chrome that floats over scrolling content (`TabBar`, `Button variant="glass"`,
+ * `Surface floating`): `match` keeps it flat and opaque; `glass` makes it translucent and blurred.
+ */
+export const FLOATING_CHROMES = ["match", "glass"] as const;
+/** Dark mode's canvas: the palette's dark grey, true black, or black only below the shell's phone breakpoint (48rem). */
+export const DARK_CANVASES = ["default", "black", "black-on-phones"] as const;
 /** Motion preferences; `system` follows the operating system's reduced-motion setting. */
 export const MOTION_LEVELS = ["system", "full", "reduced"] as const;
 /** The library's canvas styles: colour fields, then artwork (digital, then scenes), then plain and a picture. */
@@ -117,6 +125,8 @@ export type VisualStyle = (typeof VISUAL_STYLES)[number];
 export type GlassRendering = (typeof GLASS_RENDERINGS)[number];
 export type GlassVariant = (typeof GLASS_VARIANTS)[number];
 export type CornerShape = (typeof CORNER_SHAPES)[number];
+export type FloatingChrome = (typeof FLOATING_CHROMES)[number];
+export type DarkCanvas = (typeof DARK_CANVASES)[number];
 export type MotionLevel = (typeof MOTION_LEVELS)[number];
 
 /** Accepted font ids per role, from FONT_OPTIONS; `display` also accepts "match" (use the interface face). */
@@ -143,6 +153,21 @@ export interface Appearance {
   glassVariant?: GlassVariant;
   /** Corner curvature (`round` or `squircle`). Independent of glass rendering and visual style. Default: `round`. */
   cornerShape?: CornerShape;
+  /**
+   * Flat only: `glass` gives surfaces that float over scrolling content (`TabBar`,
+   * `Button variant="glass"`, `Surface floating`) a translucent, blurred fill, a hairline edge and
+   * a soft shadow, while panels, cards and controls stay flat. `glass: "reduced"` raises the fill;
+   * `glass: "solid"`, `glassRendering: "none"`, reduced transparency, increased contrast, forced
+   * colours and browsers without `backdrop-filter` keep it opaque. Default: `match`.
+   */
+  floatingChrome?: FloatingChrome;
+  /**
+   * Dark mode's canvas: `black` is true black with neutral surfaces, lines and wells tuned for it;
+   * `black-on-phones` applies it only below the shell's phone breakpoint (48rem). Light mode is
+   * unchanged. In the Glass style the `background` artwork still paints over the canvas; use
+   * `plain` for an entirely black page. Default: `default`.
+   */
+  darkCanvas?: DarkCanvas;
   /** Active display or interaction mode. */
   mode: Mode;
   palette: Palette;
@@ -187,6 +212,8 @@ export const BASE_APPEARANCE: Appearance = {
   glassRendering: "live",
   glassVariant: "classic",
   cornerShape: "round",
+  floatingChrome: "match",
+  darkCanvas: "default",
   mode: "system",
   palette: "graphite",
   density: "comfortable",
@@ -223,16 +250,24 @@ export interface AppearanceConfig {
   glassVariant?: GlassVariant;
   /** Corner curvature (`round` or `squircle`). Independent of glass rendering and visual style. Default: `round`. */
   cornerShape?: CornerShape;
+  /**
+   * Keep the browser's `theme-color` (the status bar on phones) the colour of the page: the boot
+   * script and `AppearanceProvider` add their own `<meta name="theme-color">` before any in the
+   * document and follow the resolved mode, palette and canvas. Default: false.
+   */
+  themeColor?: boolean;
 }
 
 let config: {
   defaults: Partial<Appearance>;
   locked: Partial<Appearance>;
   glassRendering: GlassRendering;
+  themeColor: boolean;
 } = {
   defaults: {},
   locked: {},
   glassRendering: "live",
+  themeColor: false,
 };
 
 /** Set the project's appearance defaults and locks. Call once at module scope (server and client). */
@@ -246,6 +281,7 @@ export function configureAppearance(next: AppearanceConfig) {
     defaults,
     locked,
     glassRendering: pick(locked.glassRendering ?? defaults.glassRendering, GLASS_RENDERINGS, "live"),
+    themeColor: next.themeColor === true,
   };
   APPEARANCE_STORAGE_KEY = next.storageKey ?? "glass-ux.appearance.v1";
 }
@@ -356,6 +392,8 @@ export function normalizeAppearance(input: unknown): Appearance {
     glassRendering: pick(raw.glassRendering, GLASS_RENDERINGS, pick(d.glassRendering, GLASS_RENDERINGS, "live")),
     glassVariant: pick(raw.glassVariant, GLASS_VARIANTS, d.glassVariant ?? "classic"),
     cornerShape: pick(raw.cornerShape, CORNER_SHAPES, d.cornerShape ?? "round"),
+    floatingChrome: pick(raw.floatingChrome, FLOATING_CHROMES, d.floatingChrome ?? "match"),
+    darkCanvas: pick(raw.darkCanvas, DARK_CANVASES, d.darkCanvas ?? "default"),
     mode: pick(raw.mode, MODES, d.mode),
     palette: pick(raw.palette, PALETTES, d.palette),
     density: pick(raw.density, DENSITIES, d.density),
@@ -444,6 +482,13 @@ export function applyAppearance(
   else delete root.dataset.glassVariant;
   if (appearance.cornerShape === "squircle") root.dataset.cornerShape = "squircle";
   else delete root.dataset.cornerShape;
+  // The level floating chrome draws at in Flat; Solid is Flat's own opaque fill.
+  if (flat && appearance.floatingChrome === "glass" && appearance.glass !== "solid")
+    root.dataset.floatingChrome = appearance.glass;
+  else delete root.dataset.floatingChrome;
+  if (appearance.darkCanvas && appearance.darkCanvas !== "default")
+    root.dataset.darkCanvas = appearance.darkCanvas;
+  else delete root.dataset.darkCanvas;
   root.dataset.background = flat ? "plain" : appearance.background ?? "silk";
   if (flat) root.dataset.motion = "reduced";
   else if (appearance.motion === "system") delete root.dataset.motion;
@@ -471,6 +516,45 @@ export function applyAppearance(
   if (root.ownerDocument === document) preloadFonts(appearance);
 }
 
+/** Computed colours: a page with no background, and the black canvas (--dark-canvas). */
+const CLEAR = "rgba(0, 0, 0, 0)"; // tokens:allow compares a computed value
+const BLACK = "rgb(0, 0, 0)"; // tokens:allow the boot script runs before the stylesheet
+/** Marks the theme-color tag the appearance runtime owns. */
+const THEME_COLOR_TAG = "data-glass-ux-theme-color";
+
+/**
+ * Set the browser's `theme-color` to the page's own colour (the computed background of `<html>`,
+ * which is `--canvas`), or remove the tag with `false`. The tag goes before the application's own,
+ * which stay as they are: browsers use the first that applies. `AppearanceProvider` calls it when
+ * `configureAppearance({ themeColor: true })` is set; call it yourself after `applyAppearance`
+ * on a page without the provider.
+ */
+export function syncThemeColor(enabled = true) {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${THEME_COLOR_TAG}]`);
+  if (!enabled) {
+    tag?.remove();
+    return;
+  }
+  const colour = getComputedStyle(document.documentElement).backgroundColor;
+  // No page colour: the stylesheet has not loaded, or the application cleared it.
+  if (!colour || colour === "transparent" || colour === CLEAR) return;
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.name = "theme-color";
+    tag.setAttribute(THEME_COLOR_TAG, "");
+    document.head.prepend(tag);
+  }
+  if (tag.content !== colour) tag.content = colour;
+}
+
+/**
+ * The boot script's theme-color step: black is known at once; another canvas is read from the
+ * stylesheet, again when the document is parsed in case the sheet follows the script.
+ */
+const BOOT_THEME_COLOR = `var K=a.darkCanvas,B=m==="dark"&&(K==="black"||K==="black-on-phones"&&matchMedia(${JSON.stringify(PHONE_QUERY)}).matches);
+var T=function(){var c=B?"${BLACK}":getComputedStyle(d).backgroundColor;if(!c||c==="transparent"||c==="${CLEAR}")return;var t=document.head.querySelector("meta[${THEME_COLOR_TAG}]");if(!t){t=document.createElement("meta");t.name="theme-color";t.setAttribute("${THEME_COLOR_TAG}","");document.head.insertBefore(t,document.head.firstChild)}t.content=c};
+T();if(!B&&document.readyState==="loading")document.addEventListener("DOMContentLoaded",T);`;
+
 /**
  * The blocking boot script, serialised into <head> so the first frame is already themed.
  * It is a standalone literal (minification would rename identifiers inside stringified
@@ -487,7 +571,7 @@ function o(v,a,f){return a.indexOf(v)>=0?v:f}
 function n(v,lo,hi,f){return typeof v==="number"&&isFinite(v)?Math.min(hi,Math.max(lo,v)):f}
 function x(v){if(typeof v!=="string")return null;var m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v.trim());if(!m)return null;var h=m[1].toLowerCase();return "#"+(h.length===3?h.replace(/./g,function(c){return c+c}):h)}
 function u(v){if(typeof v!=="string")return null;v=v.trim();return v.length>0&&v.length<=${MAX_IMAGE_URL}&&${IMAGE_URL.toString()}.test(v)?v:null}
-var a={style:o(s.style,${j(VISUAL_STYLES)},D.style||"glass"),glassRendering:o(s.glassRendering,${j(GLASS_RENDERINGS)},o(D.glassRendering,${j(GLASS_RENDERINGS)},"live")),glassVariant:o(s.glassVariant,${j(GLASS_VARIANTS)},D.glassVariant||"classic"),cornerShape:o(s.cornerShape,${j(CORNER_SHAPES)},D.cornerShape||"round"),mode:o(s.mode,${j(MODES)},D.mode),palette:o(s.palette,${j(PALETTES)},D.palette),density:o(s.density,${j(DENSITIES)},D.density),glass:o(s.glass,${j(GLASS_LEVELS)},D.glass),motion:o(s.motion,${j(MOTION_LEVELS)},D.motion),background:o(s.background,${j(BACKGROUNDS)},D.background||"silk"),
+var a={style:o(s.style,${j(VISUAL_STYLES)},D.style||"glass"),glassRendering:o(s.glassRendering,${j(GLASS_RENDERINGS)},o(D.glassRendering,${j(GLASS_RENDERINGS)},"live")),glassVariant:o(s.glassVariant,${j(GLASS_VARIANTS)},D.glassVariant||"classic"),cornerShape:o(s.cornerShape,${j(CORNER_SHAPES)},D.cornerShape||"round"),floatingChrome:o(s.floatingChrome,${j(FLOATING_CHROMES)},D.floatingChrome||"match"),darkCanvas:o(s.darkCanvas,${j(DARK_CANVASES)},D.darkCanvas||"default"),mode:o(s.mode,${j(MODES)},D.mode),palette:o(s.palette,${j(PALETTES)},D.palette),density:o(s.density,${j(DENSITIES)},D.density),glass:o(s.glass,${j(GLASS_LEVELS)},D.glass),motion:o(s.motion,${j(MOTION_LEVELS)},D.motion),background:o(s.background,${j(BACKGROUNDS)},D.background||"silk"),
 radiusScale:n(s.radiusScale,0,1.5,D.radiusScale),borderWidth:n(s.borderWidth,0.5,2,D.borderWidth),uiScale:n(s.uiScale,0.875,1.25,D.uiScale),
 accentHue:s.accentHue==null?D.accentHue:n(s.accentHue,0,360,25),
 accentColor:s.accentColor===undefined?(D.accentColor||null):x(s.accentColor),accentColor2:s.accentColor2===undefined?(D.accentColor2||null):x(s.accentColor2),canvasTint:s.canvasTint===undefined?(D.canvasTint||null):x(s.canvasTint),backgroundImage:s.backgroundImage===undefined?(D.backgroundImage||null):u(s.backgroundImage),
@@ -496,6 +580,7 @@ for(var k in L)a[k]=L[k];
 var m=a.mode;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
 var F=a.style==="flat";d.dataset.style=F?"flat":"glass";
 d.dataset.mode=m;d.dataset.palette=a.palette;d.dataset.density=a.density;d.dataset.glass=F?"solid":a.glass;if(a.glassRendering==="none")d.dataset.glassRendering="none";if(!F&&a.glassVariant&&a.glassVariant!=="classic")d.dataset.glassVariant=a.glassVariant;if(a.cornerShape==="squircle")d.dataset.cornerShape="squircle";
+if(F&&a.floatingChrome==="glass"&&a.glass!=="solid")d.dataset.floatingChrome=a.glass;if(a.darkCanvas&&a.darkCanvas!=="default")d.dataset.darkCanvas=a.darkCanvas;
 d.dataset.background=F?"plain":a.background;
 if(F)d.dataset.motion="reduced";else if(a.motion!=="system")d.dataset.motion=a.motion;
 d.dataset.fontSans=a.fontSans;d.dataset.fontDisplay=a.fontDisplay;d.dataset.fontMono=a.fontMono;
@@ -507,6 +592,7 @@ if(a.accentHue!==null&&!("--accent-h" in C)){C["--accent-h"]=String(a.accentHue)
 ${j(CUSTOM_COLOUR_VARS)}.forEach(function(k){if(C[k]!==undefined)d.style.setProperty(k,C[k])});
 var I=u(a.backgroundImage);if(I)d.style.setProperty("--canvas-picture","url("+JSON.stringify(I)+")");
 [a.fontSans,a.fontDisplay,a.fontMono].forEach(function(id){var h=P[id];if(!h||document.head.querySelector('link[rel="preload"][href="'+h+'"]'))return;var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)});
+${config.themeColor ? BOOT_THEME_COLOR : ""}
 }catch(e){}})()`;
 }
 

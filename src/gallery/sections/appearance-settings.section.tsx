@@ -46,6 +46,7 @@ export default function AppearanceSettingsSection() {
         do={[
           "Lock what the organisation decides with configureAppearance({ locked }); those rows show as set by your organisation.",
           "Register product palettes and backgrounds first (definePalette, defineBackground) so the panel lists them.",
+          "For a phone app in Flat, set defaults: { style: \"flat\", floatingChrome: \"glass\", darkCanvas: \"black-on-phones\" } and themeColor: true, so the tab bar is glass and the status bar follows the page.",
           "Set the site-wide blur in configureAppearance({ defaults: { glassRendering } }); offer the style group to let people change it, or lock it.",
         ]}
         dont={[

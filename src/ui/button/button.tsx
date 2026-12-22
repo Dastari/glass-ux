@@ -15,11 +15,19 @@ import { cx } from "../../lib/cx.js"
 import { feedbackHold } from "../../lib/motion.js"
 import { useTabStop } from "../../lib/tab-stop.js"
 import { Tooltip } from "../tooltip/index.js"
+import { buttonClass } from "./button-class.js"
 
+/**
+ * `glass` is for buttons that float over scrolling content (back, new, search), normally with
+ * `shape="circle"`: the TabBar's material, at least `--target-min` on touch, and opaque in Solid,
+ * Flat, reduced transparency, increased contrast and forced colours. In Flat it can stay
+ * translucent with the `floatingChrome` appearance.
+ */
 export type ButtonVariant =
   | "primary"
   | "secondary"
   | "ghost"
+  | "glass"
   | "soft"
   | "danger"
   | "danger-soft"
@@ -41,7 +49,7 @@ export interface ButtonProps extends Omit<ComponentProps<typeof BaseButton>, "cl
   icon?: ReactNode
   /** Trailing icon (chevrons, external-link). */
   iconEnd?: ReactNode
-  /** Circular instead of the control radius (send buttons, avatars-as-buttons). */
+  /** `circle` rounds the ends fully: a circle for an icon-only button (send, back), a pill with a label. */
   shape?: "default" | "circle"
   /** Stretch to the container width. */
   block?: boolean
@@ -134,7 +142,7 @@ export function Button({
       focusableWhenDisabled={busy || Boolean(disabledReason) || focusableWhenDisabled}
       aria-busy={busy || undefined}
       aria-description={disabledReason}
-      className={cx("fa-btn fa-pressable fa-lit", className)}
+      className={cx(buttonClass(variant), className)}
       {...buttonAttributes({ variant, size, shape, block, iconOnly, status: tracksStatus ? active : undefined })}
     >
       <ButtonContent
@@ -186,6 +194,7 @@ function buttonAttributes({ variant, size, shape, block, iconOnly, status }: {
     "data-shape": shape === "circle" ? "circle" : undefined,
     "data-icon-only": iconOnly ? "" : undefined,
     "data-block": block ? "" : undefined,
+    "data-floating": variant === "glass" ? "" : undefined,
     "data-status": status,
   }
 }
@@ -262,7 +271,7 @@ export function ButtonReplica({ variant = "secondary", size = "md", icon, iconEn
     <button
       type="button"
       tabIndex={-1}
-      className="fa-btn fa-pressable fa-lit"
+      className={buttonClass(variant)}
       data-disabled={disabled ? "" : undefined}
       {...buttonAttributes({ variant, size, shape, block, iconOnly: !hasContent(children), status: tracksStatus ? "idle" : undefined })}
     >

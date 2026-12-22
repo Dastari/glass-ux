@@ -161,3 +161,71 @@
     }
   }
 }
+
+/*
+ * Floating chrome (Appearance.floatingChrome: "glass"). Flat keeps its panels, cards and controls,
+ * and only what floats over scrolling content (data-floating: TabBar, Button's glass variant,
+ * Surface floating, a floating FindBar) is translucent and blurred, with a hairline edge and a soft
+ * shadow. The root carries the level in data-floating-chrome ("full", or "reduced" for Frosted);
+ * Solid, no blur, print, forced colours and browsers without backdrop-filter keep Flat's fill.
+ *
+ * One floating surface inside another, and any overlay inside one, stays opaque: no nested blur.
+ * Text takes stronger ink, so it keeps 4.5:1 over black and white content (e2e/floating-chrome).
+ */
+@media screen and (forced-colors: none) {
+  @layer base {
+    :root[data-style="flat"] {
+      --floating-blur: 20px;
+    }
+    :root[data-style="flat"][data-floating-chrome="reduced"] {
+      --floating-blur: 12px;
+      --floating-mix: 90%;
+    }
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @layer components {
+      :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-chrome[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *),
+      :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-overlay[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *) {
+        --_rest: color-mix(in oklab, var(--surface-2) var(--floating-mix), transparent);
+        --_blur: var(--floating-blur);
+        --fg-muted: color-mix(in oklab, var(--fg) 82%, var(--surface-2));
+        --accent-text: oklch(from var(--accent) clamp(var(--floating-ink-min), l, var(--floating-ink-max)) calc(c * var(--floating-ink-c)) h);
+        box-shadow: var(--shadow-3);
+        -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+        backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+      }
+      :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-overlay[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *) {
+        --_fill: var(--_rest);
+      }
+
+      /* As in Glass, chrome blurs on ::before, so its shadow stays outside the blur pass. */
+      @supports (background-clip: border-area) {
+        :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-chrome[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *) {
+          background-clip: border-area;
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+        :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-chrome[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *)::before {
+          display: block;
+          -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+          backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate));
+        }
+      }
+
+      /* A person who asks for less transparency or more contrast gets the opaque fill back. */
+      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-chrome[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *),
+        :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-overlay[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *) {
+          --_rest: var(--surface-2);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+        :root[data-style="flat"][data-floating-chrome]:not([data-glass-rendering="none"]) .glass-chrome[data-floating]:not([data-glass="solid"], [data-glass="solid"]:not(:root) *, [data-floating] *)::before {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+      }
+    }
+  }
+}

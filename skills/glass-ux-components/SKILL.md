@@ -50,6 +50,11 @@ behaviour. For a full-width `TopBar` above a flush sidebar with a phone `TabBar`
 use `AppFrame` (glass-ux/shell). `TopBar nav` takes a `TabNav` of three to six sections after
 the scope, in place of the breadcrumb.
 
+Round buttons that float over scrolling content (back, new, search) are `Button` or `ButtonLink`
+with `variant="glass" shape="circle"`; a floating bar of your own is `Surface material="chrome"
+floating`. Never put a material class on a Button. In Flat, `floatingChrome: "glass"` makes only
+these and `TabBar` translucent.
+
 For a list that opens from text and leaves focus there, use `Typeahead` with `useTypeahead`
 (glass-ux/typeahead), anchored to a caret or any rectangle; base UI menus move focus and cannot
 do this. `RichTextInput` takes `mentions` and `slashCommands`. To show a Markdown document that is read and not edited, including tables, use `RichTextReader` (glass-ux/rich-text-reader), not a read-only `RichTextInput`. For find in a log, table or

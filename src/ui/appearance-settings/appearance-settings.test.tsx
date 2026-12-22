@@ -120,6 +120,33 @@ describe("AppearanceSettings", () => {
     expect(screen.getByText("Set by your organisation")).toBeTruthy()
   })
 
+  it("offers glass floating bars only in Flat, and with them Material and Blur again", () => {
+    render(
+      <AppearanceProvider>
+        <AppearanceSettings sections={["style", "display"]} />
+      </AppearanceProvider>,
+    )
+    expect(segmented("Floating bars", false)).toBeUndefined()
+    fireEvent.click(within(segmented("Style")).getByRole("button", { name: "Flat" }))
+    expect(within(segmented("Material")).getByRole("button", { name: "Frosted" }).hasAttribute("disabled")).toBe(true)
+    fireEvent.click(within(segmented("Floating bars")).getByRole("button", { name: "Glass" }))
+    expect(document.documentElement.dataset.floatingChrome).toBe("full")
+    expect(within(segmented("Blur")).getByRole("button", { name: "Off" }).hasAttribute("disabled")).toBe(false)
+    fireEvent.click(within(segmented("Material")).getByRole("button", { name: "Frosted" }))
+    expect(document.documentElement.dataset.floatingChrome).toBe("reduced")
+  })
+
+  it("sets the dark canvas from the style group", () => {
+    render(
+      <AppearanceProvider>
+        <AppearanceSettings sections={["style"]} />
+      </AppearanceProvider>,
+    )
+    fireEvent.click(within(segmented("Dark background")).getByRole("button", { name: "Black on phones" }))
+    expect(stored().darkCanvas).toBe("black-on-phones")
+    expect(document.documentElement.dataset.darkCanvas).toBe("black-on-phones")
+  })
+
   it("leaves the style group out by default", () => {
     render(
       <AppearanceProvider>

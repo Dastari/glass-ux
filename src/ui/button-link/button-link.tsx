@@ -8,6 +8,7 @@ import {
 import { cx } from "../../lib/cx.js";
 import { useTabStop } from "../../lib/tab-stop.js";
 import type { ButtonSize, ButtonVariant } from "../button/index.js";
+import { buttonClass } from "../button/button-class.js";
 
 import { Tooltip } from "../tooltip/index.js";
 
@@ -22,6 +23,8 @@ interface ButtonLinkBase extends Omit<ComponentProps<"a">, "children"> {
   variant?: ButtonVariant;
   /** Shared control height and insets. Default: md. */
   size?: ButtonSize;
+  /** `circle` rounds the ends fully: a circle for an icon link, a pill with a label. Default: the control radius. */
+  shape?: "default" | "circle";
   /** Leading icon, automatically sized. */
   icon?: ReactNode;
   /** Trailing icon, automatically sized. */
@@ -36,6 +39,7 @@ interface ButtonLinkBase extends Omit<ComponentProps<"a">, "children"> {
 export function ButtonLink({
   variant = "secondary",
   size = "md",
+  shape = "default",
   icon,
   iconEnd,
   block = false,
@@ -49,9 +53,11 @@ export function ButtonLink({
   const props = {
     ...rest,
     tabIndex,
-    className: cx("fa-btn fa-pressable fa-lit", className),
+    className: cx(buttonClass(variant), className),
     "data-variant": variant,
     "data-size": size,
+    "data-shape": shape === "circle" ? "circle" : undefined,
+    "data-floating": variant === "glass" ? "" : undefined,
     "data-icon-only": iconOnly ? "" : undefined,
     "data-block": block ? "" : undefined,
   };

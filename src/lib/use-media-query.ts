@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react"
+import { PHONE_QUERY } from "./breakpoints.js"
 
 /**
  * Whether a media query matches. The server (and the first client render) assumes
@@ -43,8 +44,7 @@ export function mediaList(query: string): MediaQueryList {
   return list
 }
 
-/** The phone breakpoint from tailwind-theme.css (--breakpoint-md, 48rem): below it the shell and AppFrame show the TabBar and sidebars become sheets. */
-export const PHONE_QUERY = "(width < 48rem)"
+export { PHONE_QUERY }
 
 /** The desktop breakpoint (64rem): from it AppShell docks its section drawer. The same as `SHELL_QUERIES.desktop`. */
 export const DESKTOP_QUERY = "(width >= 64rem)"

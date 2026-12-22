@@ -221,6 +221,7 @@ function Root({
       <nav
         {...rest}
         className={cx("glass-chrome fa-tabbar", className)}
+        data-floating=""
         data-condensed={condensed ? "" : undefined}
       >
         <ul ref={overflow.listRef} className="fa-tabbar-list">

@@ -14,6 +14,8 @@ import {
   type Appearance,
   type BackgroundStyle,
   type CornerShape,
+  type DarkCanvas,
+  type FloatingChrome,
   type GlassRendering,
   type GlassVariant,
 } from "../../lib/appearance/index.js"
@@ -33,7 +35,7 @@ import { appearanceSettingsMessages } from "./messages.js"
 
 /**
  * The groups AppearanceSettings can show:
- *   style       Glass or Flat, glass optics and blur on or off (opt-in)
+ *   style       Glass or Flat, Flat's floating bars, glass optics, blur on or off and the dark canvas (opt-in)
  *   theme       mode and palette
  *   colours     the person's own accent, second accent and canvas tint
  *   background  the canvas style, and a picture for the Picture background
@@ -62,7 +64,8 @@ export interface AppearanceSettingsProps {
   /**
    * What the rows Flat overrides (Material, Background and Animation) look like while the style
    * is Flat: `"disable"` (default) shows them, unchangeable, with "Not used in Flat"; `"hide"`
-   * leaves them out. Their stored values are kept and apply again in Glass.
+   * leaves them out. Their stored values are kept and apply again in Glass. Material and Blur stay
+   * available while Flat's floating bars are glass.
    */
   flat?: "disable" | "hide"
   /** Show a "Reset to defaults" button after the groups. Default true. */
@@ -120,9 +123,13 @@ export function AppearanceSettings({
 
   // Flat draws solid panels on a plain canvas, without motion: the rows for those do nothing there.
   const inFlat = appearance.style === "flat"
+  // Glass on Flat's floating chrome has a level and a blur, so those rows apply again.
+  const floatingGlass = inFlat && appearance.floatingChrome === "glass"
   /** A row Flat overrides: hidden, or fixed with "Not used in Flat", while the style is Flat. */
   const flatRow = (key: keyof Appearance | Array<keyof Appearance>, render: (fixed: boolean, overridden: boolean) => ReactNode) =>
     inFlat && flatMode === "hide" ? null : row(key, (fixed) => render(fixed || inFlat, inFlat && !fixed))
+  /** Material or Blur: overridden by Flat unless its floating chrome is glass. */
+  const glassRow: typeof flatRow = (key, render) => (floatingGlass ? row(key, (fixed) => render(fixed, false)) : flatRow(key, render))
   const flatNote = (fixed: boolean, overridden: boolean, description: ReactNode) => (overridden ? t.notInFlat : note(fixed, description))
 
   const groups: Record<AppearanceSection, () => ReactNode> = {
@@ -148,6 +155,26 @@ export function AppearanceSettings({
             }
           />
         )),
+        inFlat ? row("floatingChrome", (fixed) => (
+          <SettingRow
+            key="floatingChrome"
+            label={t.floatingChrome}
+            description={note(fixed, t.floatingChromeDescription)}
+            disabled={fixed}
+            control={
+              <Segmented<FloatingChrome>
+                aria-label={t.floatingChrome}
+                disabled={fixed}
+                value={appearance.floatingChrome ?? "match"}
+                onValueChange={(floatingChrome) => update({ floatingChrome })}
+                options={[
+                  { value: "match", label: t.styleFlat },
+                  { value: "glass", label: t.styleGlass },
+                ]}
+              />
+            }
+          />
+        )) : null,
         flatRow("glassVariant", (fixed, overridden) => (
           <SettingRow
             key="optics"
@@ -171,7 +198,7 @@ export function AppearanceSettings({
             }
           />
         )),
-        flatRow("glassRendering", (fixed, overridden) => (
+        glassRow("glassRendering", (fixed, overridden) => (
           <SettingRow
             key="blur"
             label={t.blur}
@@ -186,6 +213,27 @@ export function AppearanceSettings({
                 options={[
                   { value: "live", label: t.blurOn },
                   { value: "none", label: t.blurOff },
+                ]}
+              />
+            }
+          />
+        )),
+        row("darkCanvas", (fixed) => (
+          <SettingRow
+            key="darkCanvas"
+            label={t.darkCanvas}
+            description={note(fixed, t.darkCanvasDescription)}
+            disabled={fixed}
+            control={
+              <Segmented<DarkCanvas>
+                aria-label={t.darkCanvas}
+                disabled={fixed}
+                value={appearance.darkCanvas ?? "default"}
+                onValueChange={(darkCanvas) => update({ darkCanvas })}
+                options={[
+                  { value: "default", label: t.darkCanvasDefault },
+                  { value: "black", label: t.darkCanvasBlack },
+                  { value: "black-on-phones", label: t.darkCanvasPhones },
                 ]}
               />
             }
@@ -297,7 +345,7 @@ export function AppearanceSettings({
       )),
     display: () => (
       <FormGroup key="display" label={t.display}>
-        {flatRow("glass", (fixed, overridden) => (
+        {glassRow("glass", (fixed, overridden) => (
           <SettingRow
             label={t.material}
             description={flatNote(fixed, overridden, t.materialDescription)}

@@ -17,7 +17,9 @@ import {
   BACKGROUNDS,
   BASE_APPEARANCE,
   CORNER_SHAPES,
+  DARK_CANVASES,
   DENSITIES,
+  FLOATING_CHROMES,
   FONT_IDS,
   GLASS_LEVELS,
   GLASS_RENDERINGS,
@@ -145,6 +147,8 @@ const FIELDS: Record<keyof Appearance, Reader> = {
   glassRendering: oneOf(GLASS_RENDERINGS),
   glassVariant: oneOf(GLASS_VARIANTS),
   cornerShape: oneOf(CORNER_SHAPES),
+  floatingChrome: oneOf(FLOATING_CHROMES),
+  darkCanvas: oneOf(DARK_CANVASES),
   fontSans: oneOf(FONT_IDS.sans),
   fontDisplay: oneOf(FONT_IDS.display),
   fontMono: oneOf(FONT_IDS.mono),
@@ -166,6 +170,8 @@ function themeAttributes(appearance: Appearance) {
   if (!flat && appearance.glassVariant && appearance.glassVariant !== "classic")
     set("data-glass-variant", appearance.glassVariant);
   if (appearance.cornerShape === "squircle") set("data-corner-shape", "squircle");
+  if (flat && appearance.floatingChrome === "glass" && appearance.glass !== "solid") set("data-floating-chrome", appearance.glass);
+  if (appearance.darkCanvas !== "default") set("data-dark-canvas", appearance.darkCanvas);
   if (appearance.mode !== "system") set("data-mode", appearance.mode);
   set("data-palette", appearance.palette);
   set("data-density", appearance.density);

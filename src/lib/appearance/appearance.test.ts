@@ -9,6 +9,7 @@ import {
   defaultAppearance,
   isLocked,
   normalizeAppearance,
+  syncThemeColor,
   type Appearance,
 } from "./appearance.js";
 
@@ -20,6 +21,13 @@ const cases: Array<Partial<Appearance> | null | string> = [
   { style: "flat", glass: "full", background: "silk", motion: "full" },
   { style: "flat", mode: "dark", palette: "rose", density: "compact" },
   { style: "invalid" as never },
+  { style: "flat", floatingChrome: "glass" },
+  { style: "flat", floatingChrome: "glass", glass: "reduced" },
+  { style: "flat", floatingChrome: "glass", glass: "solid" },
+  { style: "glass", floatingChrome: "glass" },
+  { style: "flat", floatingChrome: "nope" as never, darkCanvas: "nope" as never },
+  { mode: "dark", darkCanvas: "black" },
+  { mode: "light", style: "flat", darkCanvas: "black-on-phones" },
   null,
   "not json",
   {
@@ -193,5 +201,79 @@ describe("appearance boot script", () => {
     const round = { cornerShape: "round" } as Partial<Appearance>;
     expect(snapshot(runBoot(round))).toEqual(snapshot(runApply(round)));
     expect(snapshot(runBoot(round)).data).not.toHaveProperty("cornerShape");
+  });
+});
+
+describe("floating chrome and the dark canvas", () => {
+  afterEach(() => configureAppearance({}));
+  const data = (appearance: Partial<Appearance>) => snapshot(runApply(appearance)).data;
+
+  it("marks floating chrome only where Flat draws it as glass", () => {
+    expect(data({ style: "flat", floatingChrome: "glass" })).toMatchObject({ glass: "solid", floatingChrome: "full" });
+    expect(data({ style: "flat", floatingChrome: "glass", glass: "reduced" }).floatingChrome).toBe("reduced");
+    expect(data({ style: "flat", floatingChrome: "glass", glass: "solid" })).not.toHaveProperty("floatingChrome");
+    expect(data({ style: "flat" })).not.toHaveProperty("floatingChrome");
+    expect(data({ style: "glass", floatingChrome: "glass" })).not.toHaveProperty("floatingChrome");
+  });
+
+  it("clears both attributes when the choices return to their defaults", () => {
+    const root = document.createElement("html");
+    applyAppearance(root, normalizeAppearance({ style: "flat", floatingChrome: "glass", darkCanvas: "black" }), true);
+    expect(root.dataset.darkCanvas).toBe("black");
+    applyAppearance(root, normalizeAppearance({}), true);
+    expect(root.dataset).not.toHaveProperty("darkCanvas");
+    expect(root.dataset).not.toHaveProperty("floatingChrome");
+  });
+});
+
+describe("theme-color", () => {
+  const media = (dark: boolean, phone: boolean) =>
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("dark") ? dark : phone }));
+  const tags = () => [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map((tag) => tag.content);
+  const boot = (stored: Partial<Appearance>) => {
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(stored));
+    new Function(appearanceBootScript())();
+  };
+  beforeEach(() => {
+    Reflect.deleteProperty(document, "documentElement"); // runBoot stands in another one
+    localStorage.clear();
+    document.head.innerHTML = '<meta name="theme-color" content="teal">';
+    document.documentElement.style.backgroundColor = "";
+  });
+  afterEach(() => {
+    configureAppearance({});
+    document.head.innerHTML = "";
+    document.documentElement.style.backgroundColor = "";
+  });
+
+  it("is left to the application by default", () => {
+    media(true, true);
+    boot({ darkCanvas: "black" });
+    expect(tags()).toEqual(["teal"]);
+  });
+
+  it("is black at boot for a black canvas, before any stylesheet, and only below the breakpoint for phones", () => {
+    configureAppearance({ themeColor: true });
+    media(true, true);
+    boot({ darkCanvas: "black-on-phones" });
+    expect(tags()).toEqual(["rgb(0, 0, 0)", "teal"]);
+    document.head.querySelector("[data-glass-ux-theme-color]")!.remove();
+    media(true, false);
+    boot({ darkCanvas: "black-on-phones" });
+    expect(tags()).toEqual(["teal"]);
+    media(false, true);
+    boot({ darkCanvas: "black" });
+    expect(tags()).toEqual(["teal"]);
+  });
+
+  it("follows the page's colour before the application's own tag, and is removed when off", () => {
+    document.documentElement.style.backgroundColor = "rgb(1, 2, 3)";
+    syncThemeColor();
+    expect(tags()).toEqual(["rgb(1, 2, 3)", "teal"]);
+    document.documentElement.style.backgroundColor = "rgb(4, 5, 6)";
+    syncThemeColor();
+    expect(tags()).toEqual(["rgb(4, 5, 6)", "teal"]);
+    syncThemeColor(false);
+    expect(tags()).toEqual(["teal"]);
   });
 });

@@ -88,8 +88,36 @@ surfaces with smaller corner roles and still motion. Palettes, light/dark modes,
 UI scale, radius scale and line weight continue to apply. Flat displays a plain canvas, a
 neutral off-white in light mode (set `--canvas-flat-light` and `--canvas-flat-dark` to change it);
 the stored material, background and motion choices return with `style: "glass"`.
+In Flat, `floatingChrome: "glass"` keeps glass on what floats over scrolling content (TabBar,
+glass Buttons, a floating FindBar, `Surface floating`) and leaves panels, cards and controls flat.
 Layout slots and insets are the same in both visual styles. Focus outlines, semantic
 status colours, selection and loading indicators remain visible.
+
+`darkCanvas: "black"` makes dark mode's canvas true black, with neutral surfaces, wells and lines
+tuned for it; `"black-on-phones"` does so only below the shell's phone breakpoint (48rem). It
+takes precedence over `--canvas-flat-dark` and leaves light mode alone. In Glass the canvas
+artwork still paints over it, so pair it with `background: "plain"` for an entirely black page.
+
+Flat's fills are tokens a palette can set for each mode:
+
+| Token | Fill |
+| --- | --- |
+| `--surface-flat-1` | Chrome: sidebars, bars |
+| `--surface-flat-2` | Panels, cards and controls |
+| `--surface-flat-3` | Overlays: menus, dialogs, sheets |
+| `--inset-flat` | Wells: code, table headers |
+
+```css
+[data-palette="harbour"][data-mode="dark"] {
+  --canvas-flat-dark: oklch(0.16 0.01 230);
+  --surface-flat-1: oklch(0.19 0.01 230);
+  --surface-flat-2: oklch(0.22 0.01 230);
+  --surface-flat-3: oklch(0.25 0.01 230);
+}
+```
+
+These rules set the values for `<html>`; they win over `darkCanvas`'s surfaces too. Keep each step
+distinct from the canvas, and text at 4.5:1 on `--surface-flat-3`.
 
 The canvas background is a persisted appearance preference, set with
 `configureAppearance({ defaults: { background: "grid" } })` or

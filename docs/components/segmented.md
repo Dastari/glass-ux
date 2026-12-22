@@ -64,7 +64,10 @@ The control measures the box it is given and shows the widest form that fits:
 - **`SegmentedCollapseContext`** lets a host set `collapse` for every control inside it
   (Segmented and SwatchPicker). The top bar provides `"menu"` around its module slot when it
   folds under 34rem. A `collapse` prop on the control wins.
-- `block` controls fill their box and share it equally, so they never collapse.
+- `block` controls fill their box and share it equally, so they never collapse. When a label
+  does not fit its share (large text on a phone), the segments stack, one per row
+  (`data-stacked`), and a label wider than the row wraps. Each is at least `--target-min` tall
+  on touch, the pill slides vertically, and the Up and Down arrows move between them.
 - `iconOnly` starts at icons and still folds to the menu when even the icons do not fit.
 
 The measurement:

@@ -114,3 +114,34 @@ describe("EntityIdentity tags (#39)", () => {
     expect(container.querySelector('[data-tier="chip"]')!.getAttribute("data-size")).toBe("inline");
   });
 });
+
+describe("EntityIdentity wrap (#91)", () => {
+  const NAME = "Northern distribution centre 0001";
+  const root = () => document.querySelector<HTMLElement>(".fa-entity")!;
+
+  it("marks how the name wraps on the header, compact and row tiers", () => {
+    for (const tier of ["header", "compact", "row"] as const) {
+      const { rerender } = render(<EntityIdentity tier={tier} name={NAME} />);
+      expect(root().dataset.wrap).toBeUndefined();
+      rerender(<EntityIdentity tier={tier} name={NAME} wrap />);
+      expect(root().dataset.wrap).toBe("all");
+      rerender(<EntityIdentity tier={tier} name={NAME} wrap={2} />);
+      expect(root().dataset.wrap).toBe("lines");
+      expect(screen.getByText(NAME).dataset.lines).toBe("2");
+      rerender(<EntityIdentity tier={tier} name={NAME} wrap={false} />);
+      expect(root().dataset.wrap).toBe("none");
+      cleanup();
+    }
+  });
+
+  it("gives up a very narrow row's glyph and keeps its state", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(120);
+    const row = (wrap?: boolean) => <EntityIdentity tier="row" name={NAME} wrap={wrap} icon={<svg />} state={{ id: "active", label: "Active", tone: "success" }} />;
+    const { rerender } = render(row(true));
+    expect(document.querySelector(".fa-entity-glyph")).toBeNull();
+    expect(screen.getByRole("img", { name: "Active" })).toBeTruthy();
+    rerender(row());
+    expect(document.querySelector(".fa-entity-glyph")).not.toBeNull();
+    width.mockRestore();
+  });
+});

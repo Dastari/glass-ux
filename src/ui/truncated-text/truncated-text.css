@@ -12,6 +12,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A few lines, then the ellipsis. Hidden, not clip: a clip margin would show the next line. */
+  .fa-truncate[data-lines] {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--fa-truncate-lines);
+    line-clamp: var(--fa-truncate-lines);
+  }
   .fa-truncate[data-numeric] {
     font-variant-numeric: tabular-nums;
   }

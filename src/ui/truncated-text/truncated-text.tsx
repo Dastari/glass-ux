@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { cx } from "../../lib/cx.js";
@@ -47,12 +48,17 @@ export interface TruncatedTextProps extends Omit<
   middle?: boolean | number;
   /** Tabular figures for identifiers and numbers (implied by `middle`). */
   numeric?: boolean;
+  /**
+   * The most lines the text takes before it is cut (default 1, a single line). With 2 or more
+   * it wraps, breaking a long name only where it has no spaces. Ignored with `middle`.
+   */
+  lines?: number;
   /** Preferred side for the tooltip. */
   tooltipSide?: "top" | "bottom";
 }
 
 /**
- * One line of text that ends in an ellipsis when it does not fit, and shows the full text
+ * One line of text (or `lines` of them) that ends in an ellipsis when it does not fit, and shows the full text
  * in a tooltip only when it was actually cut (R8.1). Truncated standalone text becomes
  * keyboard focusable; text inside a focusable control adds no nested tab stop. It lays out as a block that fills its
  * box, so the parent decides the width; flex parents need `min-width: 0` on the slot.
@@ -62,8 +68,10 @@ export function TruncatedText({
   text,
   middle,
   numeric,
+  lines = 1,
   tooltipSide = "top",
   className,
+  style,
   ...rest
 }: TruncatedTextProps) {
   const rootRef = useRef<HTMLSpanElement | null>(null);
@@ -87,7 +95,11 @@ export function TruncatedText({
     const root = rootRef.current;
     const target = headRef.current ?? root;
     if (!root || !target) return;
-    const truncated = target.scrollWidth > target.clientWidth + 0.5;
+    // Clamped lines overflow downwards; a single line overflows sideways.
+    const truncated =
+      target.scrollWidth > target.clientWidth + 0.5 ||
+      (root.hasAttribute("data-lines") &&
+        root.scrollHeight > root.clientHeight + 1);
     if (!truncated) {
       setState((current) =>
         current.truncated ? { ...current, truncated: false } : current,
@@ -130,7 +142,7 @@ export function TruncatedText({
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const key = `${middle ?? ""}\u0000${root.textContent ?? ""}`;
+    const key = `${middle ?? ""}\u0000${lines}\u0000${root.textContent ?? ""}`;
     const previous = measuredKey.current;
     measuredKey.current = key;
     if (previous !== null && previous !== key) measure();
@@ -144,9 +156,15 @@ export function TruncatedText({
       ? splitMiddle(children, typeof middle === "number" ? middle : undefined)
       : null;
 
+  const clamp = !parts && lines > 1 ? lines : undefined;
+
   const content = (
     <span
       {...rest}
+      style={
+        clamp ? ({ ...style, "--fa-truncate-lines": clamp } as CSSProperties) : style
+      }
+      data-lines={clamp}
       ref={rootCallback}
       className={cx("fa-truncate", className)}
       data-middle={parts ? "" : undefined}

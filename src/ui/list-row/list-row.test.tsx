@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineActions } from "../actions/index.js";
@@ -66,6 +66,7 @@ describe("ListRow actions (#95)", () => {
     const row = <ListRow title="Note" actions={{ set, target: "n", label: "Note" }} swipeActions={{ end: ["archive"] }} />;
     expect(renderToString(row)).toContain("Note");
     render(row);
+    await act(async () => { await vi.dynamicImportSettled(); });
     const menu = await screen.findByRole("button", { name: "Actions for Note" });
     expect(screen.getByRole("button", { name: "Note" })).not.toContainElement(menu);
   });

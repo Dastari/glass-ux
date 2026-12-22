@@ -18,7 +18,7 @@ async function open(page: Page, appearance: Record<string, unknown> = {}) {
     (value) => localStorage.setItem("glass-ux.appearance.v1", JSON.stringify({ mode: "light", palette: "graphite", motion: "reduced", ...value })),
     appearance,
   );
-  await page.goto("/components/carousel");
+  await page.goto("./components/carousel");
   await expect(page.getByTestId("carousel-images")).toBeVisible({ timeout: 30_000 });
   return errors;
 }

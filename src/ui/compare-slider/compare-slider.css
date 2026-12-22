@@ -5,7 +5,7 @@
  *
  * Which side `before` takes follows the reading direction: it is a reading-order choice, not
  * spatial geometry, so nothing here is exempt from logical properties. clip-path has no logical
- * form, so its right-to-left variant is written out under :dir(rtl). The content itself never
+ * form, so the inherited direction moves the cut to the inline end. The content itself never
  * mirrors. The grip stays inside the box at the ends, so it never overhangs what it sits in.
  */
 @layer components {
@@ -35,10 +35,9 @@
     border-radius: inherit;
   }
   .fa-compare-pane[data-side="before"] {
-    clip-path: inset(0 calc(100% - var(--_split)) 0 0);
-  }
-  .fa-compare-pane[data-side="before"]:dir(rtl) {
-    clip-path: inset(0 0 0 calc(100% - var(--_split)));
+    --_cut: calc(100% - var(--_split));
+    --_cut-left: calc(var(--_cut) * var(--_rtl, 0));
+    clip-path: inset(0 calc(var(--_cut) - var(--_cut-left)) 0 var(--_cut-left));
   }
   .fa-compare[data-orientation="vertical"] > .fa-compare-pane[data-side="before"] {
     clip-path: inset(0 0 calc(100% - var(--_split)) 0);

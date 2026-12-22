@@ -9,7 +9,7 @@ async function open(page: Page) {
   await page.addInitScript(() =>
     localStorage.setItem("glass-ux.appearance.v1", JSON.stringify({ mode: "light", palette: "graphite", motion: "reduced" })),
   );
-  await page.goto("/components/compare-slider");
+  await page.goto("./components/compare-slider");
   await expect(page.getByTestId("compare-images")).toBeVisible({ timeout: 30_000 });
   return errors;
 }
@@ -66,7 +66,7 @@ test("right to left puts before on the right, and the arrows still point @respon
   // 30% of `before`, measured from the right edge.
   expect((handle.x + handle.width / 2 - frame.x) / frame.width).toBeCloseTo(0.7, 1);
   const before = await demo.locator("[data-side=before]").evaluate((element) => getComputedStyle(element).clipPath);
-  expect(before).toMatch(/^inset\(0(px)? 0(px)? 0(px)? /);
+  expect(before).toMatch(/^inset\(0(px)? 0(px|%)? 0(px)? 70%\)$/);
 
   await slider.focus();
   await page.keyboard.press("ArrowLeft");

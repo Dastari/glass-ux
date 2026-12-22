@@ -92,6 +92,18 @@
 }
 
 @layer base {
+  /* Lightning CSS can lower :dir() to language selectors. Inherit the nearest
+     explicit direction instead, including a return to LTR inside an RTL region.
+     Only automatic direction needs the browser's text-based resolution. */
+  [dir="rtl"], :is([dir="auto"], bdi:not([dir])):dir(rtl) {
+    --_rtl: 1;
+    --_mirror-x: -1 1;
+  }
+  [dir="ltr"], :is([dir="auto"], bdi:not([dir])):dir(ltr) {
+    --_rtl: 0;
+    --_mirror-x: none;
+  }
+
   :root { --safe-inline-start: var(--safe-left); --safe-inline-end: var(--safe-right); }
   :root:dir(rtl) { --safe-inline-start: var(--safe-right); --safe-inline-end: var(--safe-left); }
 }

@@ -252,3 +252,28 @@ test("published guides and Foundations share the aligned article and viewport sc
     page.locator(".gallery-foundation-document .gallery-page"),
   ).toBeAttached();
 });
+
+// Lightning CSS can lower :dir() to :lang(). Exercise the shipped CSS with
+// conflicting language and direction, including a nested override and its removal.
+for (const [component, demo, selector, property, rtl, ltr] of [
+  ["carousel", "carousel-rtl", ".fa-carousel", "scale", "-1 1", "none"],
+  ["compare-slider", "compare-rtl", ".fa-compare", "clip-path", "inset(0px 0% 0px 70%)", "inset(0px 70% 0px 0%)"],
+] as const) {
+  test(`${component} follows local direction independently of language`, async ({ page }) => {
+    await page.goto(`components/${component}/`);
+    const region = page.getByTestId(demo);
+    const control = region.locator(selector);
+    const target = component === "carousel"
+      ? region.getByRole("button", { name: "Next slide" }).locator("svg")
+      : region.locator('[data-side="before"]');
+    await region.evaluate((node) => node.setAttribute("lang", "en"));
+    await expect(target).toHaveCSS(property, rtl);
+    await control.evaluate((node) => {
+      node.setAttribute("lang", "ar");
+      node.setAttribute("dir", "ltr");
+    });
+    await expect(target).toHaveCSS(property, ltr);
+    await control.evaluate((node) => node.removeAttribute("dir"));
+    await expect(target).toHaveCSS(property, rtl);
+  });
+}

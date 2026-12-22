@@ -4,8 +4,10 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  type Ref,
 } from "react";
-import { IconClose, IconFilter } from "../../../icons/generated/icons.js";
+import { IconClose, IconFilter, IconSearch } from "../../../icons/generated/icons.js";
 import { useElementSize } from "../../../lib/use-element-size.js";
 import { Button } from "../../button/index.js";
 import { Menu } from "../../menu/index.js";
@@ -16,7 +18,9 @@ import {
   type ToolbarSearchBinding,
 } from "../search/toolbar-search.js";
 import type { DataTableFilterToggle } from "../types.js";
+import type { RemoveChip } from "./chip-removal.js";
 import type { ActiveFilter, FilterController } from "./controller.js";
+import { FILTER_LINES, wrapLines } from "./wrap.js";
 import { remPx } from "../../../lib/rem.js";
 
 /** The search field's width (rem), mirrored from search.css (`.fa-dt-search` --_w). */
@@ -32,11 +36,13 @@ const SINGLE_CHIP_MIN_REM = 8;
 function FilterChip({
   filter,
   controller,
+  onRemove,
   onOpen,
   anchor,
 }: {
   filter: ActiveFilter;
   controller: FilterController;
+  onRemove: RemoveChip;
   /** Called before the editor opens (the folded list closes itself). */
   onOpen?: () => void;
   /** Where the editor anchors and focus returns, when not this chip (the "N filters" chip). */
@@ -45,7 +51,7 @@ function FilterChip({
   const m = useDataTableMessages();
   const ref = useRef<HTMLSpanElement>(null);
   return (
-    <span ref={ref} className="fa-dt-filter-chip" data-col={filter.column.key}>
+    <span ref={ref} className="fa-dt-filter-chip" data-chip={`filter:${filter.column.id}`} data-col={filter.column.key}>
       <button
         type="button"
         className="fa-dt-filter-chip-body fa-pressable"
@@ -71,17 +77,21 @@ function FilterChip({
         className="fa-dt-filter-chip-remove"
         icon={<IconClose />}
         aria-label={m.removeFilter(filter.summary)}
-        onClick={() => controller.setFilter(filter.column.id, undefined)}
+        onClick={(event) =>
+          onRemove(event.currentTarget, () =>
+            controller.setFilter(filter.column.id, undefined),
+          )
+        }
       />
     </span>
   );
 }
 
 /** A toggle that is on, as a chip: its summary opens nothing; ✕ turns it off. */
-function ToggleChip({ toggle }: { toggle: DataTableFilterToggle }) {
+function ToggleChip({ toggle, onRemove }: { toggle: DataTableFilterToggle; onRemove: RemoveChip }) {
   const m = useDataTableMessages();
   return (
-    <span className="fa-dt-filter-chip" data-toggle={toggle.id}>
+    <span className="fa-dt-filter-chip" data-chip={`toggle:${toggle.id}`} data-toggle={toggle.id}>
       <span className="fa-dt-filter-chip-body">
         <TruncatedText className="fa-dt-filter-chip-label">
           {toggle.summary ?? toggle.label}
@@ -94,9 +104,236 @@ function ToggleChip({ toggle }: { toggle: DataTableFilterToggle }) {
         className="fa-dt-filter-chip-remove"
         icon={<IconClose />}
         aria-label={m.removeFilter(toggle.summary ?? toggle.label)}
-        onClick={() => toggle.onCheckedChange(false)}
+        onClick={(event) =>
+          onRemove(event.currentTarget, () => toggle.onCheckedChange(false))
+        }
       />
     </span>
+  );
+}
+
+/** The chips' summaries, for the hidden twin and the measuring key. */
+function chipSummaries(
+  active: readonly ActiveFilter[],
+  toggles: readonly DataTableFilterToggle[],
+) {
+  return [
+    ...active.map((filter) => ({
+      key: filter.column.id,
+      summary: filter.summary,
+    })),
+    ...toggles.map((toggle) => ({
+      key: `toggle:${toggle.id}`,
+      summary: toggle.summary,
+    })),
+  ];
+}
+
+/** The hidden twin of the chips, at their full widths. */
+function ChipMeasure({ ref, chips }: {
+  ref: Ref<HTMLDivElement>;
+  chips: ReturnType<typeof chipSummaries>;
+}) {
+  return (
+    <div ref={ref} className="fa-dt-filter-measure" aria-hidden>
+      {chips.map((chip) => (
+        <span key={chip.key} className="fa-dt-filter-chip" data-measure="">
+          <span className="fa-dt-filter-chip-body">
+            <span className="fa-dt-filter-chip-label">{chip.summary}</span>
+          </span>
+          <span className="fa-dt-filter-chip-remove-space" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** One list item per active filter and toggle. */
+function ChipItems({ active, toggles, controller, onRemove, onOpen, anchor }: {
+  active: readonly ActiveFilter[];
+  toggles: readonly DataTableFilterToggle[];
+  controller: FilterController;
+  onRemove: RemoveChip;
+  onOpen?: () => void;
+  anchor?: () => HTMLElement | null;
+}) {
+  return (
+    <>
+      {active.map((filter) => (
+        <span key={filter.column.id} role="listitem" className="fa-dt-filter-item">
+          <FilterChip
+            filter={filter}
+            controller={controller}
+            onRemove={onRemove}
+            onOpen={onOpen}
+            anchor={anchor}
+          />
+        </span>
+      ))}
+      {toggles.map((toggle) => (
+        <span key={`toggle:${toggle.id}`} role="listitem" className="fa-dt-filter-item">
+          <ToggleChip toggle={toggle} onRemove={onRemove} />
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The folded chips: "4 filters", which lists them with Clear filters. */
+function FoldedChips({ active, toggles, controller, onRemove, onClear }: {
+  active: readonly ActiveFilter[];
+  toggles: readonly DataTableFilterToggle[];
+  controller: FilterController;
+  onRemove: RemoveChip;
+  onClear: () => void;
+}) {
+  const m = useDataTableMessages();
+  const [listOpen, setListOpen] = useState(false);
+  const countRef = useRef<HTMLButtonElement>(null);
+  const count = active.length + toggles.length;
+  return (
+    <span role="listitem" className="fa-dt-filter-item">
+      <Popover.Root open={listOpen} onOpenChange={setListOpen}>
+        <Popover.Trigger
+          render={
+            <button
+              ref={countRef}
+              type="button"
+              className="fa-dt-filter-chip fa-dt-filter-chip-body fa-dt-filter-count fa-pressable"
+              aria-label={m.showAllFilters(count)}
+            >
+              <IconFilter />
+              <span className="fa-dt-filter-chip-label">
+                {m.filterCount(count)}
+              </span>
+            </button>
+          }
+        />
+        <Popover.Popup
+          size="md"
+          align="start"
+          aria-label={m.activeFilters}
+          className="fa-dt-filter-list-popover"
+        >
+          <div className="fa-dt-filter-list" role="list">
+            <ChipItems
+              active={active}
+              toggles={toggles}
+              controller={controller}
+              onRemove={onRemove}
+              onOpen={() => setListOpen(false)}
+              anchor={() => countRef.current}
+            />
+          </div>
+          {/* Folded, Clear filters lives here (and in the Filters menu), off the line. */}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="fa-dt-filter-list-clear"
+            onClick={() => {
+              setListOpen(false);
+              onClear();
+            }}
+          >
+            {m.clearFilters}
+          </Button>
+        </Popover.Popup>
+      </Popover.Root>
+    </span>
+  );
+}
+
+/**
+ * The active search and filters by name on a line of their own (`toolbarMode="compact"`, whose
+ * controls are icons): the chips wrap to FILTER_LINES, then fold into one count. Nothing active
+ * takes no room.
+ */
+export function ActiveFilterLine(props: ActiveFilterLineProps) {
+  const any =
+    props.search?.value ||
+    props.controller.active.length ||
+    props.toggles.some((toggle) => toggle.checked && toggle.summary);
+  return any ? <FilterLine {...props} /> : null;
+}
+
+interface ActiveFilterLineProps {
+  controller: FilterController;
+  toggles: readonly DataTableFilterToggle[];
+  search?: ToolbarSearchBinding;
+  onRemove: RemoveChip;
+}
+
+function FilterLine({ controller, toggles, search, onRemove }: ActiveFilterLineProps) {
+  const m = useDataTableMessages();
+  const lineRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const { width } = useElementSize(lineRef);
+  const [folded, setFolded] = useState(false);
+  const { active } = controller;
+  const onToggles = toggles.filter((toggle) => toggle.checked && toggle.summary);
+  const chips = chipSummaries(active, onToggles);
+  const query = search?.value ?? "";
+  const summary = query ? m.searchSummary(query) : "";
+  const summaryKey = [summary, ...chips.map((chip) => chip.summary)].join("\u0000");
+  useLayoutEffect(() => {
+    const line = lineRef.current;
+    const layer = measureRef.current;
+    if (!line || !layer || width === 0) return;
+    const gap = Number.parseFloat(getComputedStyle(line).columnGap) || 0;
+    const widths = [...layer.children].map((node) => node.getBoundingClientRect().width);
+    // The search keeps its name either way, so only filters fold.
+    setFolded(chips.length > 1 && wrapLines(widths, gap, width) > FILTER_LINES);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- summaryKey: re-measure when the chips change
+  }, [width, summaryKey, chips.length]);
+  return (
+    <div ref={lineRef} className="fa-dt-filter-line" role="list" aria-label={m.activeFilters}>
+      <ChipMeasure
+        ref={measureRef}
+        chips={query ? [{ key: "search", summary }, ...chips] : chips}
+      />
+      {query ? (
+        <span role="listitem" className="fa-dt-filter-item">
+          <span className="fa-dt-filter-chip" data-chip="search">
+            <button
+              type="button"
+              className="fa-dt-filter-chip-body fa-pressable"
+              aria-label={m.editSearch(query)}
+              onClick={() => search?.handle?.current?.focus()}
+            >
+              <IconSearch />
+              <TruncatedText className="fa-dt-filter-chip-label">{summary}</TruncatedText>
+            </button>
+            <Button
+              variant="ghost"
+              size="xs"
+              shape="circle"
+              className="fa-dt-filter-chip-remove"
+              icon={<IconClose />}
+              aria-label={m.clearSearch}
+              onClick={(event) =>
+                onRemove(event.currentTarget, () => search?.onChange(""))
+              }
+            />
+          </span>
+        </span>
+      ) : null}
+      {folded ? (
+        <FoldedChips
+          active={active}
+          toggles={onToggles}
+          controller={controller}
+          onRemove={onRemove}
+          onClear={() => clearFilters(controller, toggles)}
+        />
+      ) : (
+        <ChipItems
+          active={active}
+          toggles={onToggles}
+          controller={controller}
+          onRemove={onRemove}
+        />
+      )}
+    </div>
   );
 }
 
@@ -108,16 +345,28 @@ const NO_TOGGLES: readonly DataTableFilterToggle[] = [];
  * active filter and Clear filters. Chips stay on one line; when they do not fit, they fold
  * into one "N filters" chip that lists them, with Clear filters. When the field and room
  * for the chips do not fit, the field gives way to an icon button (or a "Search: …" chip
- * while a query is active) that opens it over the line. The strip's height never changes,
- * so searching or filtering never moves the table.
+ * while a query is active) that opens it over the line. The strip's height never changes.
+ * With `line`, chips that do not fit take up to FILTER_LINES lines of their own under the
+ * whole toolbar, `end` included, before they fold.
  */
 export function FilterBar({
   controller,
   toggles = NO_TOGGLES,
   search,
   compact = false,
+  plain = false,
+  line = false,
+  end,
+  onRemove,
 }: {
   controller: FilterController;
+  onRemove: RemoveChip;
+  /** Filters and an idle search as plain icons, like the table's other tools (phones). */
+  plain?: boolean;
+  /** Chips that do not fit beside the controls take their own line before they fold. */
+  line?: boolean;
+  /** The table's own tools, which close the toolbar line. */
+  end?: ReactNode;
   toggles?: readonly DataTableFilterToggle[];
   /** Search definition or controlled search value. */
   search?: ToolbarSearchBinding;
@@ -144,16 +393,13 @@ export function FilterBar({
   const measureRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const { width } = useElementSize(barRef);
-  const [folded, setFolded] = useState(false);
+  const [place, setPlace] = useState<"beside" | "below" | "folded">("beside");
+  const [clearFits, setClearFits] = useState(true);
   const [narrow, setNarrow] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
-  const countRef = useRef<HTMLButtonElement>(null);
   const menuOpening = useRef(false);
-  const summaryKey = [
-    ...active.map((filter) => filter.summary),
-    ...onToggles.map((toggle) => toggle.summary),
-  ].join("\u0000");
+  const chipList = chipSummaries(active, onToggles);
+  const summaryKey = chipList.map((chip) => chip.summary).join("\u0000");
   const searchOpen = narrow && expanded;
   const query = search?.value ?? "";
   const hasSearch = Boolean(search);
@@ -209,15 +455,26 @@ export function FilterBar({
       chips.reduce((sum, chip) => sum + chip, 0) +
       gap * Math.max(0, chips.length - 1);
     const over = total > available + 0.5;
+    if (line) {
+      const room = bar.parentElement?.clientWidth ?? width;
+      setPlace(
+        !over
+          ? "beside"
+          : wrapLines(chips, gap, room) <= FILTER_LINES
+            ? "below"
+            : "folded",
+      );
+      // The chips are elsewhere: Clear filters needs only its own room.
+      setClearFits(width - fixed - slotSpan >= clearWidth.current);
+      return;
+    }
     // Several chips fold as soon as they do not fit; a single one truncates, and folds only
     // when too little of it would show.
-    setFolded(
+    const folds =
       chips.length > 1
         ? over
-        : chips.length === 1
-          ? over && available < SINGLE_CHIP_MIN_REM * rem
-          : false,
-    );
+        : chips.length === 1 && over && available < SINGLE_CHIP_MIN_REM * rem;
+    setPlace(folds ? "folded" : "beside");
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- summaryKey and the query: re-measure when the chips change
   }, [
     width,
@@ -228,11 +485,15 @@ export function FilterBar({
     hasSearch,
     chipCount,
     anyOn,
+    line,
+    clearFits,
   ]);
 
-  const collapsed = folded && chipCount > 0;
+  const collapsed = place === "folded" && chipCount > 0;
+  const below = place === "below" && chipCount > 0;
 
   return (
+    <>
     <div
       ref={barRef}
       className="fa-dt-filterbar"
@@ -254,6 +515,7 @@ export function FilterBar({
           narrow={narrow}
           expanded={expanded}
           onExpandedChange={setExpanded}
+          plain={plain}
         />
       ) : null}
       {hasFilters ? (
@@ -266,7 +528,7 @@ export function FilterBar({
             render={
               <Button
                 size="sm"
-                variant="secondary"
+                variant={plain ? "ghost" : "secondary"}
                 className="fa-dt-filters-button"
                 icon={<IconFilter />}
                 aria-label={compact ? m.filters : undefined}
@@ -288,116 +550,28 @@ export function FilterBar({
       <div
         ref={stripRef}
         className="fa-dt-filter-chips"
-        role="list"
-        aria-label={m.activeFilters}
+        role={below ? undefined : "list"}
+        aria-label={below ? undefined : m.activeFilters}
       >
-        <div ref={measureRef} className="fa-dt-filter-measure" aria-hidden>
-          {[
-            ...active.map((filter) => ({
-              key: filter.column.id,
-              summary: filter.summary,
-            })),
-            ...onToggles.map((toggle) => ({
-              key: `toggle:${toggle.id}`,
-              summary: toggle.summary,
-            })),
-          ].map((chip) => (
-            <span key={chip.key} className="fa-dt-filter-chip" data-measure="">
-              <span className="fa-dt-filter-chip-body">
-                <span className="fa-dt-filter-chip-label">{chip.summary}</span>
-              </span>
-              <span className="fa-dt-filter-chip-remove-space" />
-            </span>
-          ))}
-        </div>
-        {collapsed ? (
-          <span role="listitem" className="fa-dt-filter-item">
-            <Popover.Root open={listOpen} onOpenChange={setListOpen}>
-              <Popover.Trigger
-                render={
-                  <button
-                    ref={countRef}
-                    type="button"
-                    className="fa-dt-filter-chip fa-dt-filter-chip-body fa-dt-filter-count fa-pressable"
-                    aria-label={m.showAllFilters(chipCount)}
-                  >
-                    <IconFilter />
-                    <span className="fa-dt-filter-chip-label">
-                      {m.filterCount(chipCount)}
-                    </span>
-                  </button>
-                }
-              />
-              <Popover.Popup
-                size="md"
-                align="start"
-                aria-label={m.activeFilters}
-                className="fa-dt-filter-list-popover"
-              >
-                <div className="fa-dt-filter-list" role="list">
-                  {active.map((filter) => (
-                    <span
-                      key={filter.column.id}
-                      role="listitem"
-                      className="fa-dt-filter-item"
-                    >
-                      <FilterChip
-                        filter={filter}
-                        controller={controller}
-                        onOpen={() => setListOpen(false)}
-                        anchor={() => countRef.current}
-                      />
-                    </span>
-                  ))}
-                  {onToggles.map((toggle) => (
-                    <span
-                      key={toggle.id}
-                      role="listitem"
-                      className="fa-dt-filter-item"
-                    >
-                      <ToggleChip toggle={toggle} />
-                    </span>
-                  ))}
-                </div>
-                {/* Folded, Clear filters lives here (and in the Filters menu), off the line. */}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="fa-dt-filter-list-clear"
-                  onClick={() => {
-                    setListOpen(false);
-                    clearAll();
-                  }}
-                >
-                  {m.clearFilters}
-                </Button>
-              </Popover.Popup>
-            </Popover.Root>
-          </span>
+        <ChipMeasure ref={measureRef} chips={chipList} />
+        {below ? null : collapsed ? (
+          <FoldedChips
+            active={active}
+            toggles={onToggles}
+            controller={controller}
+            onRemove={onRemove}
+            onClear={clearAll}
+          />
         ) : (
-          <>
-            {active.map((filter) => (
-              <span
-                key={filter.column.id}
-                role="listitem"
-                className="fa-dt-filter-item"
-              >
-                <FilterChip filter={filter} controller={controller} />
-              </span>
-            ))}
-            {onToggles.map((toggle) => (
-              <span
-                key={toggle.id}
-                role="listitem"
-                className="fa-dt-filter-item"
-              >
-                <ToggleChip toggle={toggle} />
-              </span>
-            ))}
-          </>
+          <ChipItems
+            active={active}
+            toggles={onToggles}
+            controller={controller}
+            onRemove={onRemove}
+          />
         )}
       </div>
-      {anyOn && !collapsed ? (
+      {anyOn && !collapsed && (!below || clearFits) ? (
         <Button
           size="sm"
           variant="ghost"
@@ -408,8 +582,21 @@ export function FilterBar({
         </Button>
       ) : null}
     </div>
+    {end}
+    {below ? (
+      <div className="fa-dt-filter-line" role="list" aria-label={m.activeFilters}>
+        <ChipItems
+          active={active}
+          toggles={onToggles}
+          controller={controller}
+          onRemove={onRemove}
+        />
+      </div>
+    ) : null}
+    </>
   );
 }
+
 
 /** Shared by the toolbar and the compact table options menu. */
 export function FilterMenuItems({ controller, toggles, menuOpening }: {

@@ -12,6 +12,16 @@ With nothing searched or filtered, an empty table shows `emptyMessage`, `emptyAc
 `emptyIcon`, which the table sizes and hides from assistive technology. While searching or filtering
 it says so itself and offers Clear search and Clear filters, with no icon.
 
+## Phones
+
+`cardVariant="plain"` replaces the framed cards with rows and separators
+([Plain rows](../data-filters.md#plain-rows)). Active filters stay named on a narrow table
+([Show active filters](../data-filters.md#show-active-filters)). On a touch screen, neighbouring
+toolbar icons keep `--target-min` between centres, and on a table narrower than 36rem they are plain
+icons aligned to the content's edges. Their buttons reach past those edges, so leave the
+table a page's gutter when an ancestor clips. With `toolbarMode="compact"` cards show their count above the
+list only, and the footer takes no room unless it holds a pager, status or selection.
+
 ## Inline editing
 
 Declare `edit` on an accessor column and provide `onCellEdit` on the table. The column helper

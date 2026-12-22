@@ -420,6 +420,18 @@ export interface DataTableProps<T extends RowData> {
   search?: DataTableSearch<T>;
   /** "compact" places search and table options at the end of the column header or beside the card count. Filters, hidden fields and export move into options. Custom toolbar content keeps its own row. Default "standard". */
   toolbarMode?: "standard" | "compact";
+  /**
+   * How the active filters, on `filterToggles` with a `summary` and, in compact mode, the search
+   * show when their chips do not fit beside the toolbar's controls.
+   * - `"line"`: by name under the toolbar, each with its remove button. Past two lines the
+   *   filters fold into a count that lists them. In compact mode the line is always used.
+   * - `"count"`: as a count: "3 filters" in the toolbar, or a number on Table options in compact
+   *   mode.
+   *
+   * Default: `"line"` while the table is narrower than 36rem (a phone, a narrow pane), `"count"`
+   * when it is wider.
+   */
+  activeFilters?: "line" | "count";
   /** The table's own controls (a view switch, Refresh), at the end of the toolbar. */
   toolbar?: ReactNode;
   /**
@@ -437,6 +449,18 @@ export interface DataTableProps<T extends RowData> {
   view?: DataTableView;
   /** With `view="auto"`: below this width (rem) rows become cards (default 36). */
   cardBreakpoint?: number;
+  /**
+   * How cards look. `"tile"` (default) frames each one. `"plain"` draws a list for phones: no
+   * frame or gap, and a separator between rows. A plain row holds the `media` column as a small
+   * leading picture, the title, one detail line (the `subtitle` column, else the first `meta`
+   * column by priority) and a trailing value (the `status` column, else the first end-aligned
+   * `meta` column), then the row's controls; other fields open with "+N". Long titles wrap.
+   *
+   * `renderCard` still draws the content, with nothing clipped. Its separator starts at the row's
+   * start edge: set `--fa-dt-separator-inset` on the table to start it at your text. Plain rows
+   * keep one column, so `cardMinWidth` and `cardMaxWidth` do nothing.
+   */
+  cardVariant?: "tile" | "plain";
   /**
    * Lay cards out in as many columns as fit, each at least this wide (rem). Default: one
    * column. Group headers, detail panels and status lines run across the grid. Arrow keys move

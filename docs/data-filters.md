@@ -141,11 +141,43 @@ A card is as tall as its content, and a grid's row as tall as its tallest card, 
 the height. `cardMaxWidth` caps the width: give it the same value as `cardMinWidth` for tiles of one
 fixed width. Every card in a table follows those two; one card wider than the rest is not offered.
 
+### Plain rows
+
+`cardVariant="plain"` draws cards as a phone's list: no frame or gap, and a separator that starts at
+the text. The columns' roles and priorities fill it:
+
+| Slot | Column |
+| --- | --- |
+| Leading picture | `cardRole: "media"` |
+| Title, which wraps | `cardRole: "title"` |
+| Detail line | `cardRole: "subtitle"`, else the first `meta` column by priority |
+| Trailing value | `cardRole: "status"`, else the first `meta` column with `align: "end"` |
+| "+N" | Everything else |
+
+Selection, focus, expansion, detail panels, groups and reordering work as they do for tiles.
+`renderCard` still draws the content and nothing of it is clipped. Its separator starts at the row's
+edge; set `--fa-dt-separator-inset` on the table to start it at your text. Plain rows keep one
+column, so `cardMinWidth` does nothing.
+
 Cards have no column headers, so the toolbar gains a sort menu while they show, over the sortable
 columns and the same `sorting` state. Below 36rem, a phone or a narrow dialog, it joins the columns menu,
 so the toolbar gains no button there. Pass `cardSort={false}` to place your own control in `toolbar`.
 Controls that show only with cards come first in the toolbar, so `toolbar` and Export stay where they
 are when the view changes.
+
+## Show active filters
+
+Each active filter is a chip that opens its editor and removes it. `activeFilters` decides what
+happens when the chips do not fit beside the toolbar's controls:
+
+- `"line"` puts them on their own line under the toolbar. Past two lines the filters fold into a
+  count that lists them. With `toolbarMode="compact"` the chips always take this line, and an active
+  search is one of them.
+- `"count"` folds them into "3 filters" in the toolbar, or a number on Table options in compact mode.
+
+The default is `"line"` while the table is narrower than 36rem and `"count"` when it is wider.
+Removing a chip returns to the first page and moves focus to the next chip, or to Filters. A
+`filterToggles` entry has a chip only with a `summary`.
 
 ## Another entity in a cell
 

@@ -52,6 +52,7 @@ import {
 } from "../../lib/actions/actions.js";
 import { cx } from "../../lib/cx.js";
 import { useElementSize } from "../../lib/use-element-size.js";
+import { useMediaQuery } from "../../lib/use-media-query.js";
 import { observeElementSize, observeElementSizes } from "../../lib/resize-observer.js";
 import { useScrollEdges } from "../../lib/use-scroll-edges.js";
 import { Button } from "../button/index.js";
@@ -98,6 +99,7 @@ import {
   CARD_INLINE_STATUS_REM,
   CardList,
   cardLayout,
+  plainLayout,
   SkeletonCards,
 } from "./cards.js";
 import {
@@ -110,7 +112,8 @@ import {
   type DataColumnMeta,
   type DataTableFeatures,
 } from "./features.js";
-import { FilterBar } from "./filters/bar.js";
+import { ActiveFilterLine, FilterBar } from "./filters/bar.js";
+import { useChipRemoval, type RemoveChip } from "./filters/chip-removal.js";
 import { emptyText } from "./search/empty-text.js";
 import { normalizeSearch } from "./search/types.js";
 import {
@@ -209,6 +212,8 @@ const GRIP_WIDTH = 2.625;
 
 /** --space-1 and --space-2: gaps and padding in the trailing cell. */
 const TRAIL_GAP = 0.25;
+/** A plain card row with a detail line (rem), for the count of placeholders. Mirrors `.fa-dt-plain`. */
+const PLAIN_ROW_REM = 3.875;
 const TRAIL_PAD = 1;
 /** The "+N" detail line: --fa-dt-detail-field, gaps, line height and bottom padding. */
 const DETAIL = {
@@ -282,6 +287,9 @@ function isInteractive(target: EventTarget | null, row: Element) {
  */
 const CARD_SORT_FOLD_REM = 36;
 
+/** Below this width (rem) active filters that do not fit take their own line, and touch toolbars use plain icons. */
+const PHONE_REM = 36;
+
 /** Below this width (rem) the filter strip's own controls take less of the line. */
 const FILTERS_COMPACT_REM = 30;
 
@@ -345,6 +353,8 @@ interface Metrics {
   gutter: number;
   rowHeight: number;
   button: number;
+  /** Space between neighbouring icon buttons (px), wider on touch. */
+  toolGap: number;
   bodyHeight: number;
 }
 
@@ -404,6 +414,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     cardBreakpoint = 36,
     cardMinWidth,
     cardMaxWidth,
+    cardVariant = "tile",
     cardSort = true,
     renderCard,
     renderCardSkeleton,
@@ -742,6 +753,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     gutter: 0,
     rowHeight: 48,
     button: 32,
+    toolGap: 4,
     bodyHeight: 0,
   });
 
@@ -754,6 +766,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       gutter: scroller ? scroller.offsetWidth - scroller.clientWidth : 0,
       rowHeight: probe?.offsetHeight || rem * 3,
       button: probe?.offsetWidth || rem * 2,
+      toolGap:
+        (probe && Number.parseFloat(getComputedStyle(probe).columnGap)) ||
+        rem * TRAIL_GAP,
       bodyHeight: scroller?.clientHeight ?? 0,
     };
     setMetrics((current) =>
@@ -761,6 +776,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       current.gutter === next.gutter &&
       current.rowHeight === next.rowHeight &&
       current.button === next.button &&
+      current.toolGap === next.toolGap &&
       current.bodyHeight === next.bodyHeight
         ? current
         : next,
@@ -793,7 +809,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         ? "cards"
         : "table";
   // A reorder moves along one column, so a reorderable table stays in one.
-  const cardGrid = !reorderable && cardMinWidth !== undefined;
+  const plainCards = cardVariant === "plain";
+  const cardGrid =
+    !reorderable && !plainCards && cardMinWidth !== undefined;
   const compactFooter =
     height === "fill" && measured && heightRem < COMPACT_HEIGHT;
   const statusOnly =
@@ -823,8 +841,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
 
   // Freeze the column set while a resize drag is in progress; recompute on release.
   const buttonRem = metrics.button / metrics.rem;
+  const toolGapRem = metrics.toolGap / metrics.rem;
   const trailWidth = (buttons: number) =>
-    buttons * buttonRem + (buttons - 1) * TRAIL_GAP + TRAIL_PAD;
+    buttons * buttonRem + (buttons - 1) * toolGapRem + TRAIL_PAD;
   const contentWidth = measured
     ? (size.width - metrics.gutter) / metrics.rem
     : 0;
@@ -846,8 +865,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       ),
       trailButtons: 2,
     };
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- trailWidth is derived from buttonRem
-  }, [layoutColumns, contentWidth, chrome, buttonRem, userHidden, headerButtons]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- trailWidth is derived from buttonRem and toolGapRem
+  }, [layoutColumns, contentWidth, chrome, buttonRem, toolGapRem, userHidden, headerButtons]);
 
   const visibleColumns = useMemo(
     () => columnInfos(layout.visible, metaById, pinnedSet),
@@ -890,8 +909,11 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     Math.min(widthRem, cardGrid ? cardMinWidth : Infinity) <
       CARD_INLINE_STATUS_REM;
   const cards = useMemo(
-    () => cardLayout(cardColumns, userHidden, { inlineStatus }),
-    [cardColumns, userHidden, inlineStatus],
+    () =>
+      plainCards
+        ? plainLayout(cardColumns, userHidden)
+        : cardLayout(cardColumns, userHidden, { inlineStatus }),
+    [cardColumns, userHidden, inlineStatus, plainCards],
   );
 
   const detailRem = detailHeight(
@@ -1323,6 +1345,33 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     [search, searchQuery, setSearch, noun.other, m],
   );
   const searching = Boolean(search) && searchQuery !== "";
+
+  /* ── Active filters: chips beside the toolbar, on their own line, or a count ───── */
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const phoneWide = measured && widthRem < PHONE_REM;
+  const filterLine =
+    (props.activeFilters ?? (phoneWide ? "line" : "count")) === "line";
+  const chipKeys = useMemo(
+    () => [
+      ...(searching ? ["search"] : []),
+      ...filterController.active.map((filter) => `filter:${filter.column.id}`),
+      ...toggles
+        .filter((toggle) => toggle.checked)
+        .map((toggle) => `toggle:${toggle.id}`),
+    ],
+    [searching, filterController.active, toggles],
+  );
+  const keepChipFocus = useChipRemoval(chipKeys, rootRef);
+  const removeChip = useCallback<RemoveChip>(
+    (button, run) =>
+      keepChipFocus(button, () => {
+        run();
+        // A toggle's state is the host's, so its removal does not return to the first page itself.
+        if (latestState.current.pagination.pageIndex > 0)
+          setPagination((current) => ({ ...current, pageIndex: 0 }));
+      }),
+    [keepChipFocus, setPagination],
+  );
 
   /* ── Reordering: why it is unavailable, and each row's grip ───────────────────── */
   const hasOpen = Boolean(expandable && lines && hasOpenLines(lines));
@@ -2770,6 +2819,11 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       ? Math.min(pagination.pageSize, fillRows || pagination.pageSize)
       : pagination.pageSize,
   );
+  /** Plain rows that fill the body; a table as tall as its rows shows about a screen of them. */
+  const plainFill =
+    height === "fill" && metrics.bodyHeight
+      ? Math.ceil(metrics.bodyHeight / (PLAIN_ROW_REM * metrics.rem))
+      : 10;
   const firstRowIndex =
     (cursor || grouping ? 0 : pagination.pageIndex * pagination.pageSize) +
     headerRowCount +
@@ -2958,10 +3012,17 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           {...cardGridProps}
           role="rowgroup"
           className="fa-dt-cards"
+          data-variant={cardVariant}
           aria-hidden
         >
           <SkeletonCards
-            count={cardGrid ? skeletonCount : Math.min(skeletonCount, 6)}
+            count={
+              cardGrid
+                ? skeletonCount
+                : plainCards
+                  ? Math.min(pagination.pageSize, plainFill)
+                  : Math.min(skeletonCount, 6)
+            }
             layout={cards}
             selectable={selectable}
             actions={hasActions || Boolean(renderRowActions)}
@@ -3049,6 +3110,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         {...cardGridProps}
         role="rowgroup"
         className="fa-dt-cards"
+        data-variant={cardVariant}
       >
         <CardList<T>
           renderCard={renderCard}
@@ -3496,6 +3558,33 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     filtered,
   ]);
 
+  const plainTools = coarse && phoneWide;
+  const toolbarEnd =
+    toolbar || props.export || mode === "cards" ? (
+      <div
+        className="fa-dt-toolbar-end"
+        data-settings-last={toolbar || props.export ? undefined : ""}
+      >
+        {/* What shows only with cards comes first, so what stays put does not move when the view changes. */}
+        {offerSort && !sortFolded ? (
+          <CardSortMenu
+            columns={sortableColumns}
+            sorting={sorting}
+            controller={headerController}
+          />
+        ) : null}
+        {mode === "cards" ? settingsMenu : null}
+        {props.export ? (
+          <ExportMenu
+            run={(format) => {
+              void runExport(format);
+            }}
+          />
+        ) : null}
+        {toolbar}
+      </div>
+    ) : null;
+
   return (
     // Cells, the footer and filter summaries inside read the table's locale.
     <LocaleProvider locale={locale}>
@@ -3523,6 +3612,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               data-scrolled-left={edges.left ? "" : undefined}
               data-scrolled-right={edges.right ? "" : undefined}
               data-compact-tools={compactTools ? "" : undefined}
+              data-plain-tools={plainTools ? "" : undefined}
               data-refetching={refetching ? "" : undefined}
               data-measured={measured ? "" : undefined}
               data-tier={statusOnly ? "status" : undefined}
@@ -3541,42 +3631,34 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                       {settingsMenu}
                     </div>
                   ) : null}
+                  {filterLine ? (
+                    <ActiveFilterLine
+                      controller={filterController}
+                      toggles={toggles}
+                      search={searchBinding}
+                      onRemove={removeChip}
+                    />
+                  ) : null}
                 </>
-              ) : toolbar ||
-              props.export ||
-              hasFilterBar ||
-              searchBinding ||
-              mode === "cards" ? (
+              ) : toolbarEnd || hasFilterBar || searchBinding ? (
                 <div className="fa-dt-toolbar">
                   {hasFilterBar || searchBinding ? (
                     <FilterBar
                       controller={filterController}
                       toggles={toggles}
                       search={searchBinding}
-                      compact={measured && widthRem < FILTERS_COMPACT_REM}
+                      compact={
+                        measured &&
+                        widthRem < (coarse ? PHONE_REM : FILTERS_COMPACT_REM)
+                      }
+                      plain={plainTools}
+                      line={filterLine}
+                      end={toolbarEnd}
+                      onRemove={removeChip}
                     />
-                  ) : null}
-                  {toolbar || props.export || mode === "cards" ? (
-                    <div className="fa-dt-toolbar-end">
-                      {/* What shows only with cards comes first, so what stays put does not move when the view changes. */}
-                      {offerSort && !sortFolded ? (
-                        <CardSortMenu
-                          columns={sortableColumns}
-                          sorting={sorting}
-                          controller={headerController}
-                        />
-                      ) : null}
-                      {mode === "cards" ? settingsMenu : null}
-                      {props.export ? (
-                        <ExportMenu
-                          run={(format) => {
-                            void runExport(format);
-                          }}
-                        />
-                      ) : null}
-                      {toolbar}
-                    </div>
-                  ) : null}
+                  ) : (
+                    toolbarEnd
+                  )}
                 </div>
               ) : null}
               <div className="fa-dt-frame">
@@ -3691,6 +3773,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                 label={label}
                 countLabel={countLabelText}
                 counted={Boolean(grouping) || Boolean(infinite)}
+                countShown={compactTools && mode === "cards" && !statusOnly}
                 bulk={{
                   count: selected,
                   targets: selectedTargets,

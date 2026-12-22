@@ -185,6 +185,8 @@ export interface ToolbarSearchProps {
   binding: ToolbarSearchBinding;
   /** The toolbar is too narrow for the field: an icon button (or the chip) opens it. */
   iconOnly?: boolean;
+  /** The idle button as a plain icon, like the table's other tools (phones). */
+  plain?: boolean;
   narrow: boolean;
   expanded: boolean;
   /** Called with `true` when the narrow field opens (the button or chip, or a focus request) and `false` when focus leaves it or Escape is pressed in an empty field. Pair with `expanded`. */
@@ -196,6 +198,7 @@ export function ToolbarSearch({
   binding,
   narrow,
   iconOnly,
+  plain,
   expanded,
   onExpandedChange,
   ref,
@@ -290,7 +293,7 @@ export function ToolbarSearch({
         <Button
           ref={triggerRef}
           size="sm"
-          variant={iconOnly ? active ? "soft" : "ghost" : "secondary"}
+          variant={iconOnly && active ? "soft" : iconOnly || plain ? "ghost" : "secondary"}
           className="fa-dt-search-button"
           icon={<IconSearch />}
           aria-label={binding.label}

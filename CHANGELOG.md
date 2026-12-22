@@ -4,6 +4,17 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## Unreleased
+
+- DataTable adds `cardVariant="plain"`: cards as rows with separators, filled from the columns'
+  roles and priorities, with matching placeholders (#86).
+- DataTable names active filters on a line under the toolbar when their chips do not fit, in both
+  toolbar modes. `activeFilters="line" | "count"` sets it at any width; the default is the line below
+  36rem. Removing a chip moves focus to the next one or to Filters (#87).
+- On touch screens DataTable's neighbouring icon buttons keep `--target-min` between centres. Below
+  36rem, Search and Filters are plain icons there, aligned to the content's edges (#88).
+- DataTable's compact cards show the record count once, and an empty footer takes no room (#89).
+
 ## 0.20.4
 
 - Updated TanStack Router to 1.171.0, Table to 9.3.3, Virtual to 3.15.4 and Form to 1.33.6.

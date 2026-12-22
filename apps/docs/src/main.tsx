@@ -115,6 +115,7 @@ function RouteLoading() {
 
 configureDemoBrand();
 configureAppearance({
+  themeColor: true,
   defaults: {
     palette: "ocean",
     glassVariant: "hybrid",

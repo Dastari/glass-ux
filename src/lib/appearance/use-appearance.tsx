@@ -6,9 +6,10 @@ import {
   applyAppearance,
   normalizeAppearance,
   resolveMode,
+  syncThemeColor,
   type Appearance,
 } from "./appearance.js"
-import { mediaList } from "../use-media-query.js"
+import { PHONE_QUERY, mediaList, useMediaQuery } from "../use-media-query.js"
 import { installShimmerSync } from "../motion.js"
 import { installPointerLight } from "./optics.js"
 import { installLiquidRefraction } from "./liquid.js"
@@ -97,7 +98,7 @@ function subscribeScheme(notify: () => void) {
   return () => query.removeEventListener("change", notify)
 }
 
-/** Provide persisted appearance preferences and synchronize theme, palette, density, motion and typography with the document. Also installs the pointer light for lit glass (`installPointerLight`) and the shared shimmer beat (`installShimmerSync`). */
+/** Provide persisted appearance preferences and synchronize theme, palette, density, motion and typography with the document. With `configureAppearance({ themeColor: true })` it also keeps the browser's `theme-color` the colour of the page. Also installs the pointer light for lit glass (`installPointerLight`) and the shared shimmer beat (`installShimmerSync`). */
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const appearance = useSyncExternalStore(subscribeAppearance, readAppearance, serverAppearance)
   const prefersDark = useSyncExternalStore(
@@ -110,6 +111,18 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applyAppearance(document.documentElement, appearance, prefersDark)
   }, [appearance, prefersDark])
+
+  // The status bar follows the page: after the attributes above, and across the phone breakpoint.
+  const phone = useMediaQuery(PHONE_QUERY)
+  const { themeColor } = appearanceConfig()
+  useEffect(() => {
+    syncThemeColor(themeColor)
+    if (!themeColor || document.readyState === "complete") return
+    // A stylesheet still loading changes the canvas once more.
+    const onLoad = () => syncThemeColor()
+    window.addEventListener("load", onLoad)
+    return () => window.removeEventListener("load", onLoad)
+  }, [appearance, prefersDark, phone, themeColor])
 
   // Mark the document interactive once React has hydrated (tests wait on this).
   useEffect(() => {

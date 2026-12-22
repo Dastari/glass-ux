@@ -20,6 +20,7 @@ const THEMES: Array<Partial<Appearance>> = [
   {},
   { mode: "dark", palette: "ocean", density: "compact", glass: "reduced" },
   { accentColor: "#0b6e4f", accentColor2: "#c0ffee", canvasTint: "#334455" },
+  { style: "flat", floatingChrome: "glass", glass: "reduced", darkCanvas: "black-on-phones" },
   { uiScale: 1.125, radiusScale: 0.25, borderWidth: 1.5, background: "contours" },
   { accentHue: 200, motion: "reduced", style: "flat", fontMono: BASE_APPEARANCE.fontMono },
   { background: "image", backgroundImage: "/pictures/canvas.webp" },
@@ -60,6 +61,13 @@ describe("exportAppearance", () => {
       expect(css).toContain(`  ${name}: ${value};`);
     }
     expect(attributes).toMatchObject({ "data-palette": data.palette, "data-density": data.density, "data-glass": data.glass, "data-background": data.background });
+  });
+
+  it("writes the floating chrome and dark canvas attributes applyAppearance sets", () => {
+    const appearance = { ...BASE_APPEARANCE, style: "flat" as const, floatingChrome: "glass" as const, darkCanvas: "black" as const };
+    const { attributes } = exportAppearance(appearance);
+    expect(attributes).toMatchObject({ "data-floating-chrome": "full", "data-dark-canvas": "black" });
+    expect(applied(appearance).data).toMatchObject({ floatingChrome: "full", darkCanvas: "black" });
   });
 
   it("ties colours to the palette, so changing palette does not keep them", () => {

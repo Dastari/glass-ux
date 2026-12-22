@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
+import { ButtonLink } from "../button-link/index.js"
+import { Menu } from "../menu/index.js"
 import { Button, ButtonGroup, type ButtonStatus } from "./button.js"
 
 afterEach(cleanup)
@@ -88,5 +90,42 @@ describe("Button status announcement", () => {
       </ButtonGroup>
     )
     expect(live(container)).toBeNull()
+  })
+})
+
+describe("Button glass variant", () => {
+  it("is the TabBar's material, marked as floating", () => {
+    render(<Button variant="glass" shape="circle" aria-label="Back" />)
+    const button = screen.getByRole("button", { name: "Back" })
+    expect(button).toHaveClass("fa-btn", "glass-chrome")
+    expect(button).toHaveAttribute("data-floating")
+    expect(button).toHaveAttribute("data-shape", "circle")
+  })
+
+  it("keeps other variants off the material", () => {
+    render(<Button>Save</Button>)
+    expect(screen.getByRole("button")).not.toHaveClass("glass-chrome")
+    expect(screen.getByRole("button")).not.toHaveAttribute("data-floating")
+  })
+
+  it("opens a menu as its trigger, and draws a link", () => {
+    render(
+      <>
+        <Menu.Root>
+          <Menu.Trigger render={<Button variant="glass" shape="circle" aria-label="Options" />} />
+          <Menu.Popup>
+            <Menu.Item>Sort</Menu.Item>
+          </Menu.Popup>
+        </Menu.Root>
+        <ButtonLink variant="glass" shape="circle" href="/new">
+          New
+        </ButtonLink>
+      </>,
+    )
+    expect(screen.getByRole("button", { name: "Options" })).toHaveAttribute("aria-haspopup", "menu")
+    expect(screen.getByRole("button", { name: "Options" })).toHaveClass("glass-chrome")
+    const link = screen.getByRole("link", { name: "New" })
+    expect(link).toHaveClass("glass-chrome")
+    expect(link).toHaveAttribute("data-shape", "circle")
   })
 })

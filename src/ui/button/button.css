@@ -4,6 +4,7 @@
  * Variants  primary       the one main action of a view (accent gradient + glow)
  *           secondary     supporting actions (glass control)
  *           ghost         toolbar and inline icon actions (no chrome until hover)
+ *           glass         floats over scrolling content: the TabBar's material (glass-chrome)
  *           soft          selected / toggled-on actions (accent tint)
  *           danger        the final confirm of a destructive action (solid danger)
  *           danger-soft   destructive entry points (tinted, never solid)
@@ -171,6 +172,64 @@
   .fa-btn[data-variant="ghost"]:where(:active, [data-pressed]):where(:not([data-disabled])) {
     --_bg: var(--fill-press);
     --_fg: var(--fg);
+  }
+
+  /* The button carries glass-chrome, so fill, rim, blur and every fallback are the TabBar's;
+     this block hands the material's parts to the recipe above, which would clear them. */
+  .fa-btn[data-variant="glass"] {
+    --_rest: var(--glass-fill-button, var(--glass-fill-chrome));
+    --_bg: var(--_fill);
+    --_image: var(--glass-grain), var(--glass-sheen);
+    --_border: var(--glass-edge);
+    --_shadow:
+      inset 0 1px 0 0 var(--glass-rim-top),
+      inset 0 calc(var(--border-width) * -1) 0 0 var(--glass-rim-bottom),
+      inset 0 0 0 var(--border-width) var(--glass-rim),
+      inset 0 0 var(--glass-lens-size) 0 var(--glass-lens),
+      var(--shadow-2);
+  }
+  /* Where glass-chrome paints on ::before, the element keeps only its elevation. */
+  @supports (background-clip: border-area) {
+    .fa-btn[data-variant="glass"] {
+      --_shadow: var(--shadow-2);
+    }
+    .fa-btn[data-variant="glass"]::before {
+      transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+  }
+  .fa-btn[data-variant="glass"]:where(:hover, [data-popup-open]):where(:not([data-disabled])) {
+    --_fill: color-mix(in oklab, var(--fg) 6%, var(--_rest));
+  }
+  .fa-btn[data-variant="glass"]:where(:active, [data-pressed]):where(:not([data-disabled])) {
+    --_fill: color-mix(in oklab, var(--fg) 12%, var(--_rest));
+  }
+  /* Opacity would cut the blur off from the page behind, so a disabled button dims its ink. */
+  .fa-btn[data-variant="glass"]:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+    opacity: 1;
+  }
+  .fa-btn[data-variant="glass"]:is(:disabled, [data-disabled], [aria-disabled="true"]):not([data-status="pending"]) {
+    --_fg: var(--fg-disabled);
+  }
+  /* Inside a blurred layer it does not blur again (R4.2): an opaque fill, or the layer's own
+     control fill on dark smoke. */
+  :is(.glass-chrome, .glass-panel, .glass-overlay, .glass-float) .fa-btn[data-variant="glass"] {
+    --_rest: var(--surface-3);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-float .fa-btn[data-variant="glass"] {
+    --_rest: var(--glass-fill-control);
+  }
+  :is(.glass-chrome, .glass-panel, .glass-overlay, .glass-float) .fa-btn[data-variant="glass"]::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* It stands alone over content, so on touch the button itself is a full target (R20.4). */
+  @media (pointer: coarse) {
+    .fa-btn[data-variant="glass"] {
+      min-width: var(--target-min);
+      min-height: var(--target-min);
+    }
   }
 
   .fa-btn[data-variant="soft"] {
@@ -359,6 +418,19 @@
     --_bg: var(--danger);
     --_fg: var(--danger-fg);
     --_border: oklch(from var(--danger) calc(l - 0.07) c h);
+  }
+  /* Glass keeps its material under the outcome: an opaque tint, since it floats over content. */
+  .fa-btn[data-variant="glass"]:is([data-status="success"], [data-status="error"]) {
+    --_bg: var(--_fill);
+    --_shadow: var(--shadow-2);
+  }
+  .fa-btn[data-variant="glass"][data-status="success"] {
+    --glass-edge: var(--success-line);
+    --_fill: var(--tint-success-solid);
+  }
+  .fa-btn[data-variant="glass"][data-status="error"] {
+    --glass-edge: var(--danger-line);
+    --_fill: var(--tint-danger-solid);
   }
   /* Pending keeps its look; it only stops responding. */
   .fa-btn[data-status="pending"] {

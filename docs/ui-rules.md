@@ -161,6 +161,12 @@ follows a fine pointer and a glint on the rim nearest it.
   setting rows and table rows avoid page breaks; a DataTable prints every loaded row (rows
   not yet loaded by paging or infinite scroll are not fetched); external links in long-form
   content (Markdown, rich text, `<article>`, `[data-print-links]`) print their address.
+- **R4.11** Chrome that floats over scrolling content is a TabBar, a `Button` or `ButtonLink` with
+  `variant="glass"` and `shape="circle"`, a floating `FindBar`, or a `Surface` with `floating`; do
+  not put a material class on a Button. In Flat these stay opaque unless the project sets
+  `floatingChrome: "glass"`, which makes only them translucent. Reduced transparency, increased
+  contrast, Solid, forced colours and no blur always give Flat's opaque fill, and one floating
+  surface inside another does not blur again.
 
 ## R5 · Layout
 

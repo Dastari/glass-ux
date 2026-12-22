@@ -98,6 +98,12 @@
     --surface-2: oklch(0.998 min(0.002, var(--neutral-c) * 0.14) var(--neutral-h));
     --surface-3: oklch(1 0 0);
     --sticky-fill: var(--surface-2); /* pinned cells over scrolled content */
+    /* Floating chrome in Flat (flat.css): how much of its fill is surface, and the lightness
+       range and chroma of accent text on it, which keep text at 4.5:1 over any content (R20.1). */
+    --floating-mix: 74%;
+    --floating-ink-min: 0;
+    --floating-ink-max: 0.38;
+    --floating-ink-c: 1;
 
     /* Elevation — tinted, long and soft. Each level is a contact shadow + an ambient one. */
     --shadow-1:
@@ -152,10 +158,14 @@
     --specular: oklch(1 0 0 / 0.2);
     --specular-rim: oklch(1 0 0 / 0.55);
     --glass-saturate: 1.4;
-    --surface-1: oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --surface-2: oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --surface-3: oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+    --surface-1: var(--dark-surface-1, oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --surface-2: var(--dark-surface-2, oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --surface-3: var(--dark-surface-3, oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
     --sticky-fill: var(--surface-2);
+    --floating-mix: 82%;
+    --floating-ink-min: 0.9;
+    --floating-ink-max: 1;
+    --floating-ink-c: 0.5;
 
     --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3);
     --shadow-2:
@@ -370,8 +380,11 @@
     backdrop-filter: none;
   }
 
+  /* --_rest is chrome's fill at rest: states and fallbacks change it on one element, without
+     a role that what it contains would inherit. */
   .glass-chrome {
-    --_fill: var(--glass-fill-chrome);
+    --_rest: var(--glass-fill-chrome);
+    --_fill: var(--_rest);
     --_blur: var(--glass-blur-chrome);
     --_shadow: var(--shadow-2);
   }
@@ -492,6 +505,20 @@
         contrast(var(--glass-contrast, 1)) brightness(var(--glass-brightness, 1));
     }
     .glass-detached[data-ending-style]::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Chrome that floats over scrolling content (data-floating: TabBar, Button's glass variant,
+     Surface floating) turns opaque when a person asks for less transparency or more contrast,
+     at any material level. Browsers without a query skip it alone. */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root .glass-chrome[data-floating] {
+      --_rest: var(--surface-1);
+    }
+    :root .glass-chrome[data-floating],
+    :root .glass-chrome[data-floating]::before {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -958,6 +985,7 @@
     ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
     [data-mode="light"] {
     --glass-fill-chrome: oklch(1 0 0 / 0.44);
+    --glass-fill-button: var(--glass-fill-chrome);
     --glass-fill-panel: oklch(1 0 0 / 0.48);
     --glass-fill-overlay: oklch(0.995 min(0.003, var(--neutral-c) * 0.2) var(--neutral-h) / 0.84);
     --glass-fill-float: oklch(0.18 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.56);
@@ -1032,6 +1060,8 @@
     ):not([data-glass="solid"], [data-glass="reduced"], [data-style="flat"], [data-glass-rendering="none"])
     [data-mode="dark"] {
     --glass-fill-chrome: oklch(0.18 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.46);
+    /* A glass button's icon stands alone, so its fill is a little denser: 3:1 over white. */
+    --glass-fill-button: oklch(0.18 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.56);
     --glass-fill-panel: oklch(0.2 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.5);
     --glass-fill-overlay: oklch(0.18 min(0.025, var(--neutral-c) * 1.6) var(--neutral-h) / 0.84);
     --glass-fill-float: oklch(0.14 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h) / 0.58);
@@ -1579,7 +1609,7 @@
       [data-style="flat"],
       [data-glass-rendering="none"]
     )
-    :is(.fa-btn:not([data-variant="ghost"]), .fa-control, .glass-control, .fa-segmented) {
+    :is(.fa-btn:not([data-variant="ghost"], [data-variant="glass"]), .fa-control, .glass-control, .fa-segmented) {
     box-shadow:
       inset 0 0 0 3px oklch(1 0 0 / 0.14),
       inset 0 1.5px 1px -0.5px var(--glass-rim-top),
@@ -1597,7 +1627,7 @@
       [data-style="flat"],
       [data-glass-rendering="none"]
     )
-    :is(.fa-btn:not([data-variant="ghost"]), .fa-control, .glass-control, .fa-segmented) {
+    :is(.fa-btn:not([data-variant="ghost"], [data-variant="glass"]), .fa-control, .glass-control, .fa-segmented) {
     -webkit-backdrop-filter: var(
       --_frost,
       var(--_liquid-filter, contrast(1)) blur(var(--glass-blur-control))

@@ -25,6 +25,22 @@ instead: `configureAppearance({ defaults: { accentColor: "#0b6e4f" } })`, adjust
 contrast like any custom colour. `defineBackground(id, label)` registers an
 application-owned canvas, and `backgroundImage` with `background: "image"` shows a
 company picture behind the glass (see [the layout contract](layout-contract.md#css-names-and-verification)). Use a project storage key to retain existing preferences.
+
+A phone application that follows its platform can keep Flat content under glass bars, on a black
+canvas, with the status bar in the page's colour:
+
+```ts
+configureAppearance({
+  themeColor: true,
+  defaults: { style: "flat", floatingChrome: "glass", darkCanvas: "black-on-phones" },
+});
+```
+
+`themeColor` makes the boot script and `AppearanceProvider` keep a `<meta name="theme-color">` of
+their own, placed before any in the document, in the canvas's colour as the mode, palette or
+breakpoint changes. Your own tags stay as the fallback without JavaScript. Put the stylesheet before
+the boot script to have the colour before first paint for every canvas; a black canvas needs no
+stylesheet.
 Configure product marks with `configureBrand`; the library ships no application logos.
 
 ## Keep a theme in the project

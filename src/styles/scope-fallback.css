@@ -86,20 +86,20 @@
   :where([data-mode="dark"]) [data-palette],
   [data-palette]:where([data-mode="dark"]) {
     color-scheme: dark;
-    --canvas: oklch(0.17 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --canvas-solid: oklch(0.215 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --canvas-flat: var(--canvas-flat-dark, oklch(0.18 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
-    --surface-flat-1: oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --surface-flat-2: oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
-    --surface-flat-3: oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h));
+    --canvas: var(--dark-canvas, oklch(0.17 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --canvas-solid: var(--dark-canvas, oklch(0.215 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --canvas-flat: var(--dark-canvas, var(--canvas-flat-dark, oklch(0.18 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h))));
+    --surface-flat-1: var(--dark-surface-1, oklch(0.2 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --surface-flat-2: var(--dark-surface-2, oklch(0.225 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
+    --surface-flat-3: var(--dark-surface-3, oklch(0.25 min(0.022, var(--neutral-c) * 1.5) var(--neutral-h)));
     --inset-flat: color-mix(in oklab, oklch(0 0 0) 20%, var(--surface-flat-2));
     --fg: oklch(0.965 min(0.006, var(--neutral-c) * 0.4) var(--neutral-h));
     --fg-muted: oklch(0.77 min(0.016, var(--neutral-c)) var(--neutral-h));
-    --fg-subtle: oklch(0.66 min(0.016, var(--neutral-c)) var(--neutral-h));
+    --fg-subtle: oklch(var(--dark-fg-subtle-l, 0.66) min(0.016, var(--neutral-c)) var(--neutral-h));
     --fg-disabled: oklch(0.5 min(0.012, var(--neutral-c) * 0.75) var(--neutral-h));
     --fg-inverse: oklch(0.2 min(0.02, var(--neutral-c) * 1.3) var(--neutral-h));
-    --line: oklch(1 0 0 / 0.09);
-    --line-strong: oklch(1 0 0 / 0.17);
+    --line: oklch(1 0 0 / var(--dark-line-alpha, 0.09));
+    --line-strong: oklch(1 0 0 / var(--dark-line-strong-alpha, 0.17));
     --fill-hover: oklch(1 0 0 / 0.055);
     --fill-press: oklch(1 0 0 / 0.1);
     --fill-muted: oklch(1 0 0 / 0.07);

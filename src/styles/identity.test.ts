@@ -20,9 +20,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
+/** The dark roles as written without the black canvas: `var(--dark-x, value)` is its value. */
+const withoutBlack = (source: string) => source.replace(/var\(--dark-[\w-]+, ((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+)\)/g, "$1")
 const identity = readFileSync(join(__dirname, "identity.css"), "utf8")
 const data = readFileSync(join(__dirname, "data.css"), "utf8")
-const themes = readFileSync(join(__dirname, "themes.css"), "utf8")
+const themes = withoutBlack(readFileSync(join(__dirname, "themes.css"), "utf8"))
 
 type Rgb = [number, number, number]
 type Mode = "light" | "dark"

@@ -40,6 +40,13 @@ type SurfaceProps<T extends ElementType> = {
    */
   glass?: GlassLevel;
   /**
+   * This surface floats over scrolling content (a search bar, an action bar). For the `chrome` and
+   * `overlay` materials: in Flat it follows the `floatingChrome` appearance, so it can be
+   * translucent beside a TabBar, and chrome turns opaque under reduced transparency and increased
+   * contrast. Positioning is the caller's. Default false.
+   */
+  floating?: boolean;
+  /**
    * Make the surface a pressable list-card / link-card with hover, active press and focus-visible
    * states (for `<Surface as="a" ... interactive>` or `<Surface as="button" ... interactive>`).
    */
@@ -59,6 +66,7 @@ export function Surface<T extends ElementType = "div">({
   padding = "none",
   container = false,
   glass,
+  floating = false,
   interactive = false,
   selected = false,
   className,
@@ -73,6 +81,7 @@ export function Surface<T extends ElementType = "div">({
       data-padding={padding}
       data-container={container ? "" : undefined}
       data-glass={glass}
+      {...(floating ? { "data-floating": "" } : null)}
       data-interactive={interactive ? "" : undefined}
       data-selected={selected ? "" : undefined}
     />

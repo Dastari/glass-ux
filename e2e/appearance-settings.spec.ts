@@ -51,7 +51,7 @@ test("the Style group switches to Flat, which fixes the rows it overrides, and b
   const { errors, panel } = await open(page);
   await segmented(panel, "Style").getByRole("button", { name: "Flat" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-style", "flat");
-  await expect(panel.getByText("Not used in Flat.")).toHaveCount(4);
+  await expect(panel.getByText("Not used in Flat.")).toHaveCount(5);
   await expect(segmented(panel, "Blur").getByRole("button", { name: "Off" })).toBeDisabled();
   await expect(segmented(panel, "Material").getByRole("button", { name: "Frosted" })).toBeDisabled();
   await expect(segmented(panel, "Material").getByRole("button", { name: "Frosted" })).toHaveAttribute("aria-pressed", "true");

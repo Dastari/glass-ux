@@ -44,8 +44,10 @@ import { SCENE_IMAGES } from "../fixtures/scenes.js";
 import {
   createDataTableColumns,
   DataTable,
+  filters,
   filterTreeRows,
   IdentityCell,
+  localPage,
   moveRow,
   NumericCell,
   RelativeTime,
@@ -1954,6 +1956,180 @@ function CardViewDemo() {
   );
 }
 
+/* ── A phone's list: plain rows, filters by name ─────────────────────────────── */
+interface Depot {
+  id: string;
+  name: string;
+  region: string;
+  devices: number;
+  manager: string;
+}
+const DEPOT_NAMES = [
+  ["Northern distribution centre", "North"],
+  ["Southern depot", "South"],
+  ["Harbour warehouse", "East"],
+  ["Hillside workshop", "North"],
+  ["Riverbank office", "West"],
+  ["Eastern parts and returns counter", "East"],
+  ["Hawthorn store", "South"],
+  ["Mill Lane depot", "West"],
+  ["Orchard Road workshop", "South"],
+  ["Quayside office", "East"],
+  ["Ridgeway store", "North"],
+  ["Westgate warehouse", "West"],
+  ["Heathfield depot", "North"],
+  ["Elm Street office", "South"],
+] as const;
+const DEPOT_MANAGERS = ["Ada Marsh", "Ben Okafor", "Cleo Hart"] as const;
+const DEPOTS: Depot[] = DEPOT_NAMES.map(([name, region], index) => ({
+  id: `depot-${index + 1}`,
+  name,
+  region,
+  devices: 12 + ((index * 37) % 90),
+  manager: DEPOT_MANAGERS[index % DEPOT_MANAGERS.length] ?? "",
+}));
+const NO_DEPOTS: Depot[] = [];
+const depotCol = createDataTableColumns<Depot>();
+const depotColumns = depotCol.columns([
+  depotCol.display({
+    id: "glyph",
+    header: "Type",
+    cardRole: "media",
+    media: { ratio: "1 / 1" },
+    width: 4,
+    cell: () => <IconOrganisation />,
+  }),
+  depotCol.accessor("name", {
+    header: "Site",
+    pin: true,
+    width: 16,
+    cardRole: "title",
+    sortable: true,
+    filter: filters.text({ field: "Name", nullable: false }),
+  }),
+  depotCol.accessor("region", {
+    header: "Region",
+    priority: 2,
+    width: 8,
+    filter: filters.text({ field: "Region", nullable: false }),
+  }),
+  depotCol.accessor("devices", {
+    header: "Devices",
+    priority: 2,
+    width: 7,
+    align: "end",
+    sortable: true,
+    cell: ({ getValue }) => <NumericCell value={getValue()} />,
+  }),
+  depotCol.accessor("manager", { header: "Manager", priority: 4, width: 10 }),
+]);
+const DEPOT_SEARCH: DataTableSearch<Depot> = {
+  fields: [{ field: "Name", value: (row) => row.name }],
+};
+const depotActions = defineActions<Depot>("depot", [
+  { id: "open", label: "Open", icon: IconOrganisation, group: "open", run: () => undefined },
+]);
+const depotId = (row: Depot) => row.id;
+const depotName = (row: Depot) => row.name;
+const renderDepotPanel = (row: Depot) => `${row.devices} devices, managed by ${row.manager}`;
+const renderDepotRow = (row: Depot, card: DataTableCard) => (
+  <div className="dt-demo-phone-row">
+    {card.select}
+    <span>{row.name}</span>
+    {card.actions}
+  </div>
+);
+
+function PlainRowsDemo() {
+  const [tiles, setTiles] = useState(false);
+  const [compact, setCompact] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [panels, setPanels] = useState(false);
+  const [custom, setCustom] = useState(false);
+  const [paged, setPaged] = useState(false);
+  const [reorder, setReorder] = useState(false);
+  const [depots, setDepots] = useState(DEPOTS);
+  const [large, setLarge] = useState(false);
+  const [state, setState] = useState<DataTableState>({
+    sorting: [],
+    filters: [{ id: "name", value: { op: "contains", value: "H" } }],
+    search: "",
+    pagination: { pageIndex: 0, pageSize: 25 },
+    selection: {},
+  });
+  const pageSize = paged ? 4 : 25;
+  const result = useMemo(
+    () =>
+      localPage(
+        large ? depots.filter((row) => row.devices >= 50) : depots,
+        depotColumns,
+        { ...state, pagination: { ...state.pagination, pageSize } },
+        DEPOT_SEARCH,
+      ),
+    [depots, large, state, pageSize],
+  );
+  return (
+    <div className="dt-demo">
+      <div className="dt-demo-controls">
+        <Toggle pressed={tiles} onClick={() => setTiles((value) => !value)}>
+          Tiles
+        </Toggle>
+        <Toggle pressed={compact} onClick={() => setCompact((value) => !value)}>
+          Compact toolbar
+        </Toggle>
+        <Toggle pressed={paged} onClick={() => setPaged((value) => !value)}>
+          Pages of four
+        </Toggle>
+        <Toggle pressed={panels} onClick={() => setPanels((value) => !value)}>
+          Site panels
+        </Toggle>
+        <Toggle pressed={reorder} onClick={() => setReorder((value) => !value)}>
+          Reorder sites
+        </Toggle>
+        <Toggle pressed={custom} onClick={() => setCustom((value) => !value)}>
+          Own row design
+        </Toggle>
+        <Toggle pressed={loading} onClick={() => setLoading((value) => !value)}>
+          Loading sites
+        </Toggle>
+      </div>
+      <div className="gallery-lab-frame dt-demo-phone" data-testid="dt-plain">
+        <DataTable<Depot>
+          id="gallery-plain-rows"
+          label="Sites"
+          view="cards"
+          cardVariant={tiles ? "tile" : "plain"}
+          toolbarMode={compact ? "compact" : "standard"}
+          rows={loading ? NO_DEPOTS : result.rows}
+          rowCount={result.count}
+          loading={loading}
+          columns={depotColumns}
+          getRowId={depotId}
+          getRowLabel={depotName}
+          noun={{ one: "site", other: "sites" }}
+          actions={depotActions}
+          state={{ ...state, pagination: { ...state.pagination, pageSize } }}
+          onStateChange={setState}
+          pageSizes={[pageSize]}
+          search={DEPOT_SEARCH}
+          filterToggles={[
+            {
+              id: "large",
+              label: "50 devices or more",
+              checked: large,
+              onCheckedChange: setLarge,
+              summary: "50 devices or more",
+            },
+          ]}
+          renderRowDetail={panels ? renderDepotPanel : undefined}
+          renderCard={custom ? renderDepotRow : undefined}
+          reorder={reorder ? { onReorder: (move) => setDepots(move.rows) } : undefined}
+        />
+      </div>
+    </div>
+  );
+}
+
 /* ── Attachments: a media column ─────────────────────────────────────────────── */
 
 interface Attachment {
@@ -2303,6 +2479,15 @@ function DataTableSection() {
         wide
       >
         <SwipeCardsDemo />
+      </Specimen>
+
+      <Specimen
+        title="Plain rows"
+        description='cardVariant="plain" draws cards as rows with a separator: a leading picture, the title, one detail line and a trailing value. Active filters that do not fit beside the toolbar take a line under it.'
+        layout="bare"
+        wide
+      >
+        <PlainRowsDemo />
       </Specimen>
 
       <Specimen

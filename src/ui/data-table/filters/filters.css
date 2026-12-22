@@ -2,9 +2,9 @@
  * DataTable filters (R16.7).
  *
  * Toolbar   [Search…] [Filters ▾] [chip][chip]… [Clear filters] ……… [table's own tools] —
- *           one line whose height never changes. Chips truncate with an ellipsis; when
- *           they do not fit they fold into one "N filters" chip (JS measures a hidden
- *           twin of the chips). The search field is search/search.css.
+ *           one line. Chips that do not fit fold into one "N filters" chip (JS measures a
+ *           hidden twin of the chips), or first take lines of their own under the toolbar
+ *           (activeFilters="line", the default on a narrow table). The search field is search/search.css.
  * Header    a filtered column shows the filter glyph in accent beside its name.
  * Editor    a Popover anchored to the header, chip or Filters button: condition select,
  *           value control (one per row, R15.2), footer with Clear and Apply.
@@ -17,7 +17,7 @@
     display: flex;
     flex: 1 1 var(--_basis);
     align-items: center;
-    gap: var(--gap-controls);
+    gap: max(var(--gap-controls), var(--fa-dt-tool-gap));
     min-inline-size: 0;
   }
   /* With the search field the strip needs room for it beside Filters before it shares a line. */
@@ -34,7 +34,7 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-controls);
+    gap: max(var(--gap-controls), var(--fa-dt-tool-gap));
     min-inline-size: 0;
     margin-inline-start: auto;
   }
@@ -50,6 +50,60 @@
     display: flex;
     flex: 0 1 auto;
     min-inline-size: 0;
+  }
+  /* Active filters on a line of their own, under the toolbar: they wrap (FILTER_LINES in wrap.ts,
+     then they fold), and one longer than the line truncates. */
+  .fa-dt-filter-line {
+    /* component token: a chip's height, as below */
+    --_chip-h: calc(var(--control-h-sm) - var(--space-1));
+    position: relative;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-inline-size: 0;
+  }
+  .fa-dt-filter-line .fa-dt-filter-item {
+    max-inline-size: 100%;
+  }
+  .fa-dt-filter-line .fa-dt-filter-item > .fa-dt-filter-chip {
+    --_max: 100%;
+  }
+  /* The compact table's line stands outside a toolbar. */
+  .fa-dt > .fa-dt-filter-line {
+    flex: none;
+    padding-block: var(--space-1) var(--space-2);
+  }
+  @media (pointer: coarse) {
+    /* Neighbouring lines keep a finger's height between centres, and the first and last keep the
+       same room from the controls and rows around them. */
+    .fa-dt-filter-line,
+    .fa-dt > .fa-dt-filter-line {
+      --_reach: max(0px, (var(--target-min) - var(--_chip-h)) / 2);
+      row-gap: calc(var(--_reach) * 2);
+      padding-block: var(--_reach);
+    }
+    /* The compact tools' row is shorter than their targets: the line starts below those. */
+    .fa-dt > .fa-dt-filter-line {
+      margin-block-start: max(
+        0px,
+        (var(--target-min) - var(--_head-base)) / 2
+      );
+    }
+    .fa-dt-filter-line .fa-dt-filter-chip-body {
+      position: relative;
+    }
+    .fa-dt-filter-line .fa-dt-filter-chip-body::after {
+      content: "";
+      position: absolute;
+      inset-block: calc(var(--_reach) * -1);
+      inset-inline: 0;
+    }
+    /* Remove keeps its whole target where it meets the chip beside it. */
+    .fa-dt-filter-line .fa-dt-filter-chip-remove {
+      z-index: var(--z-raised);
+    }
   }
   /* The hidden twin the strip measures. */
   .fa-dt-filter-measure {
@@ -128,7 +182,8 @@
     flex: none;
     padding-inline: var(--space-2) var(--space-2-5);
   }
-  .fa-dt-filter-count > .fa-icon {
+  .fa-dt-filter-count > .fa-icon,
+  .fa-dt-filter-line .fa-dt-filter-chip-body > .fa-icon {
     flex: none;
     inline-size: var(--icon-xs);
     block-size: var(--icon-xs);

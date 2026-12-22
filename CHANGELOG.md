@@ -16,6 +16,14 @@ has upgrade steps in the [migration guide](docs/migration.md).
 - `FloatingSearch` (`glass-ux/input`) rests as a round button, opens on one tap and stays above
   the on-screen keyboard. DataTable's `search.placement: "external"` and `useDataTableSearch`
   run the table's search from any field (#82).
+- DataTable adds `cardVariant="plain"`: cards as rows with separators, filled from the columns'
+  roles and priorities, with matching placeholders (#86).
+- DataTable names active filters on a line under the toolbar when their chips do not fit, in both
+  toolbar modes. `activeFilters="line" | "count"` sets it at any width; the default is the line below
+  36rem. Removing a chip moves focus to the next one or to Filters (#87).
+- On touch screens DataTable's neighbouring icon buttons keep `--target-min` between centres. Below
+  36rem, Search and Filters are plain icons there, aligned to the content's edges (#88).
+- DataTable's compact cards show the record count once, and an empty footer takes no room (#89).
 
 ## 0.20.4
 

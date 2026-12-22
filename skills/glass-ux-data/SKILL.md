@@ -75,7 +75,10 @@ behind the card's "+N" toggle; hide a field the title already shows.
 grid (`cardMaxWidth` caps it, and the same value gives fixed tiles), the toolbar gains a sort menu
 while cards show (`cardSort={false}` to place your own), and `renderCard(row, card)` draws their content: place `card.select`, `card.actions` and
 `card.expander`, draw columns with `card.cell(id)`, give your own controls `card.tabIndex`, and pass
-`renderCardSkeleton` at the same size (docs/data-filters.md).
+`renderCardSkeleton` at the same size (docs/data-filters.md). For a phone list of records, use
+`cardVariant="plain"`: rows with separators instead of framed cards, filled from the same roles.
+A narrow table names its active filters on a line under the toolbar; `activeFilters` sets `"line"`
+or `"count"` at any width, so do not draw your own filter pills.
 
 `onRowOpen` opens a row on Enter and, by default, on double-click. Where opening is the
 row's main purpose (a list of records that each lead to a page), pass `rowOpen="click"`: a

@@ -31,6 +31,8 @@
     --fa-dt-lead-w: calc(var(--fa-dt-grip-w) + var(--fa-dt-select-w));
     /* The trailing actions cell: one or two sm buttons. Mirrors trailWidth(). */
     --fa-dt-trail-w: calc(var(--control-h-sm) + var(--space-2) * 2);
+    /* Between neighbouring icon buttons: on touch their targets meet and never overlap (R20.4). */
+    --fa-dt-tool-gap: var(--space-1);
     /* The "+N" detail: minimum field width, value line. Mirror DETAIL in data-table.tsx. */
     --fa-dt-detail-field: 11rem;
     --fa-dt-detail-value: 1.5rem;
@@ -66,7 +68,7 @@
   }
   .fa-dt[data-trail="2"] {
     --fa-dt-trail-w: calc(
-      var(--control-h-sm) * 2 + var(--space-1) + var(--space-2) * 2
+      var(--control-h-sm) * 2 + var(--fa-dt-tool-gap) + var(--space-2) * 2
     );
   }
   .fa-dt:not([data-selectable]) {
@@ -92,6 +94,10 @@
   @media (pointer: coarse) {
     .fa-dt {
       --_row-h: max(var(--_row-base), var(--target-min));
+      --fa-dt-tool-gap: max(
+        var(--space-1),
+        var(--target-min) - var(--control-h-sm)
+      );
     }
   }
 
@@ -104,6 +110,7 @@
     inset-inline-start: 0;
     inline-size: var(--control-h-sm);
     block-size: var(--_row-h);
+    column-gap: var(--fa-dt-tool-gap);
     visibility: hidden;
     pointer-events: none;
   }
@@ -120,9 +127,36 @@
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap-controls);
+    gap: max(var(--gap-controls), var(--fa-dt-tool-gap));
     min-inline-size: 0;
     padding-block-end: var(--space-3);
+  }
+  /* Button measures its touch target from inside its border: these reach the whole of it. */
+  @media (pointer: coarse) {
+    :is(.fa-dt-toolbar, .fa-dt-card-tools) .fa-btn[data-icon-only][data-size="sm"]::after {
+      inset: calc(
+        (var(--control-h-sm) - var(--target-min)) / 2 - var(--border-width)
+      );
+    }
+    .fa-dt-filter-line .fa-btn.fa-dt-filter-chip-remove[data-icon-only]::after {
+      inset: calc(
+        (var(--control-h-xs) - var(--target-min)) / 2 - var(--border-width)
+      );
+    }
+  }
+  /* Plain icons on a phone: the first and last glyph, not their boxes, meet the content's edges. */
+  .fa-dt[data-plain-tools] {
+    --_glyph-inset: calc((var(--control-h-sm) - var(--icon-md)) / 2);
+  }
+  .fa-dt[data-plain-tools] .fa-dt-filterbar > .fa-dt-search > .fa-dt-search-button,
+  .fa-dt[data-plain-tools]
+    .fa-dt-filterbar:not([data-search])
+    > .fa-dt-filters-button {
+    margin-inline-start: calc(var(--_glyph-inset) * -1);
+  }
+  .fa-dt[data-plain-tools] .fa-dt-toolbar-end[data-settings-last] > .fa-dt-settings,
+  .fa-dt[data-plain-tools] .fa-dt-card-tools > .fa-dt-settings {
+    margin-inline-end: calc(var(--_glyph-inset) * -1);
   }
   /* A narrow toolbar stays one line: the strip yields to the table's own tools (the column
      chooser, host buttons) and its search folds to an icon that opens over the strip. */
@@ -883,7 +917,7 @@
   .fa-dt-trail {
     flex: none;
     justify-content: flex-end;
-    gap: var(--space-1);
+    gap: var(--fa-dt-tool-gap);
     inline-size: var(--fa-dt-trail-w);
     margin-inline-start: auto;
     padding-inline: var(--space-2);
@@ -1430,6 +1464,10 @@
     --swipe-gap: var(--space-2);
     --swipe-radius: var(--radius-tile);
   }
+  .fa-dt-cards.fa-swipe[data-variant="plain"] {
+    --swipe-gap: 0px;
+    --swipe-radius: 0;
+  }
   /* A grid of cards (cardMinWidth): lines that are not cards run across it. */
   .fa-dt-cards[data-grid] {
     display: grid;
@@ -1694,6 +1732,207 @@
     inline-size: calc(var(--space-4) * 4);
   }
 
+  /* ── Plain rows (cardVariant="plain") ───────────────────────────────────────── */
+  /* [check][media] title                  value [+N][⋯]
+                    detail
+                    ─────────────────────────────────── the separator starts at the text.
+     Rows stand edge to edge; each draws the separator above itself, so the last row, a group's
+     last row and the rows beside a selected one have none. PLAIN_ROW_REM mirrors the height. */
+  .fa-dt-cards[data-variant="plain"] {
+    gap: 0;
+    padding-block: 0 var(--focus-reach);
+  }
+  .fa-dt-card[data-plain] {
+    /* One or two lines of text: the row's controls and the grip centre on them. */
+    --_plain-text: var(--type-body-line);
+    --_plain-py: var(--space-3);
+    --_plain-line: max(
+      var(--_plain-text),
+      var(--target-min) - var(--_plain-py) * 2,
+      var(--control-h-sm)
+    );
+    border-radius: var(--radius-item);
+  }
+  .fa-dt-card[data-plain][data-detail] {
+    --_plain-text: calc(
+      var(--type-body-line) + var(--space-half) + var(--type-caption-line)
+    );
+  }
+  .fa-dt-card[data-plain]:not(.fa-dt-skel-card, [data-selected]):hover {
+    background-color: var(--fill-hover);
+  }
+  .fa-dt-card[data-plain][data-selected] {
+    background-color: var(--accent-soft);
+  }
+  .fa-dt-plain {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: var(--space-2-5);
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+  }
+  .fa-dt-plain > :is(.fa-check, .fa-dt-skel-check, .fa-dt-card-media) {
+    flex: none;
+    align-self: flex-start;
+  }
+  .fa-dt-plain > :is(.fa-check, .fa-dt-skel-check) {
+    margin-block-start: calc(
+      var(--_plain-py) + (var(--_plain-line) - var(--check-size)) / 2
+    );
+  }
+  .fa-dt-plain > .fa-dt-card-media {
+    /* component token: the leading picture, as tall as two lines of text */
+    --_media: calc(var(--type-body-line) + var(--type-caption-line));
+    inline-size: var(--_media);
+    block-size: var(--_media);
+    aspect-ratio: auto;
+    margin-block: calc(
+        var(--_plain-py) + (var(--_plain-line) - var(--_media)) / 2
+      )
+      0;
+    margin-inline: 0;
+    border-radius: var(--radius-compact);
+  }
+  .fa-dt-plain > .fa-dt-card-media > svg {
+    inline-size: var(--icon-lg);
+    block-size: var(--icon-lg);
+  }
+  .fa-dt-plain-main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding-block: var(--_plain-py);
+  }
+  /* A card the host draws keeps its own inset, and nothing of it is clipped. */
+  .fa-dt-card[data-plain] > .fa-dt-card-slot {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: var(--target-min);
+    overflow: visible;
+  }
+  .fa-dt-cards
+    > :not(.fa-dt-group-row, [data-selected])
+    + .fa-dt-card[data-plain]:not([data-selected])
+    :is(.fa-dt-plain-main, .fa-dt-card-slot)::before,
+  .fa-dt-cards
+    > :not(.fa-dt-group-row, [data-selected])
+    + .fa-dt-load-card
+    > .fa-dt-card[data-plain]
+    :is(.fa-dt-plain-main, .fa-dt-card-slot)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--fa-dt-separator-inset, 0px) 0;
+    block-size: var(--border-width);
+    background-color: var(--_hairline);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .fa-dt-card[data-plain] :is(.fa-dt-plain-main, .fa-dt-card-slot)::before {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+  /* Separators would mark the old order while rows are displaced. */
+  .fa-dt[data-reordering] .fa-dt-card[data-plain] :is(.fa-dt-plain-main, .fa-dt-card-slot)::before {
+    display: none;
+  }
+  .fa-dt-plain-line {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--_plain-line);
+  }
+  .fa-dt-plain-text {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title status"
+      "subtitle status";
+    align-items: center;
+    row-gap: var(--space-half);
+    min-inline-size: 0;
+  }
+  .fa-dt-card[data-plain]:not([data-detail]) .fa-dt-plain-text {
+    grid-template-areas: "title status";
+  }
+  .fa-dt-card[data-plain] .fa-dt-card-title {
+    min-block-size: var(--type-body-line);
+    font-weight: var(--weight-medium);
+  }
+  .fa-dt-card[data-plain] .fa-dt-card-subtitle {
+    align-items: center;
+    min-block-size: var(--type-caption-line);
+  }
+  .fa-dt-card[data-plain] .fa-dt-card-status {
+    /* component token: the trailing value's widest, so the title keeps most of the row */
+    --_value-max: 12rem;
+    max-inline-size: var(--_value-max);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+  }
+  /* Placeholders with no width of their own: a short value, and the "+N" toggle's box. */
+  .fa-dt-skel-card[data-plain] .fa-dt-card-status {
+    inline-size: calc(var(--space-4) * 2);
+  }
+  .fa-dt-skel-card[data-plain] .fa-dt-skel-more {
+    inline-size: calc(var(--control-h-sm) * 1.75);
+  }
+  /* A name is never cut: it wraps, at large text sizes too. */
+  .fa-dt-card[data-plain]
+    .fa-dt-card-title
+    :is(.fa-dt-text, .fa-truncate:not([data-middle])) {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fa-dt-card[data-plain] .fa-dt-card-actions {
+    flex: none;
+    gap: var(--fa-dt-tool-gap);
+  }
+  .fa-dt-card[data-plain] .fa-dt-card-details {
+    --_card-indent: 0rem;
+    margin-block-start: var(--space-2);
+  }
+  /* Narrow, the value joins the detail line and the title keeps the row beside the controls. */
+  @container fa-dt (inline-size < 24rem) {
+    .fa-dt-card[data-plain][data-detail] .fa-dt-plain-text {
+      grid-template-areas:
+        "title title"
+        "subtitle status";
+    }
+  }
+  /* The narrowest, and large text on a phone: the name takes the whole line, so the picture gives
+     way and the controls go under it. */
+  @container fa-dt (inline-size < 16rem) {
+    .fa-dt-plain > .fa-dt-card-media {
+      display: none;
+    }
+    .fa-dt-plain-line {
+      flex-wrap: wrap;
+      row-gap: var(--space-1);
+    }
+    .fa-dt-plain-text {
+      flex-basis: 100%;
+    }
+    .fa-dt-card[data-plain] .fa-dt-card-actions {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-inline-start: auto;
+    }
+  }
+  .fa-dt[data-reorderable] .fa-dt-card[data-plain] .fa-dt-plain {
+    padding-inline-start: var(--space-1);
+  }
+  .fa-dt-cards[data-variant="plain"] > .fa-dt-panel-row .fa-dt-panel-cell {
+    padding-block-end: var(--space-2);
+  }
+
   /* ── Footer: the table's status bar ─────────────────────────────────────────── */
   .fa-dt-footer {
     position: relative;
@@ -1702,6 +1941,10 @@
     min-inline-size: 0;
     padding-block-start: var(--space-3);
     transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  /* Compact cards count their rows above the list: nothing is left to show. */
+  .fa-dt-footer[hidden] {
+    display: none;
   }
   .fa-dt[data-scrolled-bottom] .fa-dt-footer {
     box-shadow: inset 0 var(--border-width) 0 var(--line);
@@ -1992,6 +2235,9 @@
     inset: 0;
     border-radius: var(--radius-tile);
   }
+  .fa-dt-cards > [data-reorder-placeholder][data-plain]::after {
+    border-radius: var(--radius-item);
+  }
   /* A move the server rejected: the row flashes where it returned to. */
   [data-reorder-failed]::after {
     content: "";
@@ -2023,6 +2269,12 @@
       var(--space-2-5) + (var(--control-h-sm) - var(--_grip-h)) / 2
     );
     padding-inline-start: var(--space-1-5);
+  }
+  .fa-dt-card[data-plain] > .fa-dt-card-grip {
+    padding-block-start: calc(
+      var(--_plain-py) + (var(--_plain-line) - var(--_grip-h)) / 2
+    );
+    padding-inline-start: 0;
   }
   .fa-dt-grip-space {
     inline-size: var(--control-h-sm);
@@ -2229,11 +2481,18 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--fa-dt-tool-gap);
     padding-inline: var(--space-2);
     min-block-size: var(--_head-base);
     color: var(--fg-muted);
     font-size: var(--type-label-size);
+  }
+  .fa-dt[data-plain-tools] .fa-dt-card-tools {
+    padding-inline: 0;
+  }
+  /* The count stays inside the content's edge, with the glyph. */
+  .fa-dt[data-plain-tools] .fa-dt-card-tools > .fa-dt-settings[data-filter-count]::before {
+    inset-inline-end: var(--_glyph-inset);
   }
   .fa-dt-card-tools > .fa-truncate {
     margin-inline-end: auto;

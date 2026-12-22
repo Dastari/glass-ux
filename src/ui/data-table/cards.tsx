@@ -4,6 +4,7 @@ import type { Row, RowSelectionState } from "@tanstack/react-table";
 import { Fragment, memo, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { IconChevronDown, IconChevronUp } from "../../icons/generated/icons.js";
 import { Button } from "../button/index.js";
+import { cx } from "../../lib/cx.js";
 import { TabStopContext } from "../../lib/tab-stop.js";
 import { Skeleton } from "../skeleton/index.js";
 import { CellPlaceholder, type BodyExpansion } from "./body.js";
@@ -39,6 +40,8 @@ export interface CardLayout {
   inlineStatus?: ColumnInfo;
   /** Remaining fields, including application defaults and user-hidden columns. */
   details: readonly ColumnInfo[];
+  /** `cardVariant="plain"`: divider rows. `subtitle` is the detail line, `status` the trailing value. */
+  plain?: boolean;
 }
 
 /** Below this width (rem) a card's status leaves the title row for the field line. */
@@ -80,6 +83,90 @@ export function cardLayout(
       details,
     };
   return { media, title, subtitle, status, meta, details };
+}
+
+/**
+ * A plain row's slots, from the same roles and priorities: one detail line and one trailing
+ * value, with every other field behind "+N".
+ */
+export function plainLayout(
+  columns: readonly ColumnInfo[],
+  hidden: ReadonlySet<string> = new Set(),
+): CardLayout {
+  const { media, title, subtitle, status, meta } = cardLayout(columns, hidden);
+  const trailing = status ?? meta.find((column) => column.meta.align === "end");
+  const detail = subtitle ?? meta.find((column) => column !== trailing);
+  const shown = new Set([media, title, detail, trailing]);
+  return {
+    media,
+    title,
+    subtitle: detail,
+    status: trailing,
+    meta: [],
+    // The most important first, as on a tile.
+    details: [
+      ...meta.filter((column) => !shown.has(column)),
+      ...columns.filter((column) => !shown.has(column) && !meta.includes(column)),
+    ],
+    plain: true,
+  };
+}
+
+/** A plain row: leading controls, then the text, value and actions its separator starts at. */
+function PlainRow({
+  layout,
+  select,
+  title,
+  detail,
+  trailing,
+  media,
+  actions,
+  children,
+}: {
+  layout: CardLayout;
+  select: ReactNode;
+  media: ReactNode;
+  title: ReactNode;
+  detail: ReactNode;
+  trailing: ReactNode;
+  actions: ReactNode;
+  /** The open "+N" fields. */
+  children?: ReactNode;
+}) {
+  // A slot filled by a supporting field drops the visible label a tile gives it.
+  const label = (column: ColumnInfo) =>
+    column.meta.cardRole === "meta" ? (
+      <span className="fa-dt-sr">{column.meta.label}</span>
+    ) : null;
+  return (
+    <>
+      {select}
+      {media}
+      <div className="fa-dt-plain-main">
+        <div className="fa-dt-plain-line">
+          <div className="fa-dt-plain-text">
+            <div className="fa-dt-card-title" data-col={layout.title?.key}>
+              {title}
+            </div>
+            {layout.subtitle ? (
+              <div className="fa-dt-card-subtitle" data-col={layout.subtitle.key}>
+                {label(layout.subtitle)}
+                {detail}
+              </div>
+            ) : null}
+            {layout.status ? (
+              <div className="fa-dt-card-status" data-col={layout.status.key}>
+                {label(layout.status)}
+                {trailing}
+              </div>
+            ) : null}
+          </div>
+          <div className="fa-dt-card-actions">{actions}</div>
+        </div>
+        {children}
+      </div>
+    </>
+  );
 }
 
 /** A media column's box: its aspect ratio, read by the card and the table cell. */
@@ -201,7 +288,9 @@ function CardView<T extends RowData>({
   const element = (
     <div
       role="row"
-      className="glass-control fa-dt-card"
+      className={layout.plain ? "fa-dt-card" : "glass-control fa-dt-card"}
+      data-plain={layout.plain ? "" : undefined}
+      data-detail={layout.plain && layout.subtitle ? "" : undefined}
       aria-rowindex={ariaRowIndex}
       aria-selected={selectable ? selected : undefined}
       tabIndex={tabIndex}
@@ -249,6 +338,34 @@ function CardView<T extends RowData>({
               ) : null;
             },
           })}
+        </div>
+      ) : layout.plain ? (
+        <div role="gridcell" className="fa-dt-plain">
+          <PlainRow
+            layout={layout}
+            select={select}
+            media={
+              layout.media ? (
+                <div className="fa-dt-card-media" data-col={layout.media.key}>
+                  {render(layout.media)}
+                </div>
+              ) : null
+            }
+            title={render(layout.title)}
+            detail={render(layout.subtitle)}
+            trailing={render(layout.status)}
+            actions={
+              <>
+                {expander}
+                {more}
+                {controller.renderActions(rowId, label, tabIndex)}
+              </>
+            }
+          >
+            {expanded && layout.details.length
+              ? fields(layout.details, "fa-dt-card-meta fa-dt-card-details")
+              : null}
+          </PlainRow>
         </div>
       ) : (
         <div role="gridcell" className="fa-dt-card-cell" data-media={layout.media ? "" : undefined}>
@@ -454,7 +571,9 @@ export function SkeletonCards({
       {Array.from({ length: count }, (_, index) => (
         <div
           key={index}
-          className="glass-control fa-dt-card fa-dt-skel-card"
+          className={cx(!layout.plain && "glass-control", "fa-dt-card fa-dt-skel-card")}
+          data-plain={layout.plain ? "" : undefined}
+          data-detail={layout.plain && layout.subtitle ? "" : undefined}
           aria-hidden
         >
           {grip ? (
@@ -464,6 +583,45 @@ export function SkeletonCards({
           ) : null}
           {renderSkeleton ? (
             <div className="fa-dt-card-slot">{renderSkeleton()}</div>
+          ) : layout.plain ? (
+            <div className="fa-dt-plain">
+              <PlainRow
+                layout={layout}
+                select={
+                  selectable ? (
+                    <Skeleton.Block className="fa-dt-skel-check" radius="check" />
+                  ) : null
+                }
+                media={
+                  layout.media ? <Skeleton.Block className="fa-dt-card-media" /> : null
+                }
+                title={
+                  <CellPlaceholder
+                    kind={layout.title?.meta.skeleton ?? "text"}
+                    seed={index}
+                  />
+                }
+                detail={<Skeleton.Text type="caption" width="40%" />}
+                trailing={
+                  layout.status ? (
+                    <CellPlaceholder kind={layout.status.meta.skeleton} seed={index} />
+                  ) : null
+                }
+                actions={Array.from(
+                  { length: Number(layout.details.length > 0) + Number(actions) },
+                  (_, action) => (
+                    <Skeleton.Block
+                      key={action}
+                      className={cx(
+                        "fa-dt-skel-action",
+                        action === 0 && layout.details.length > 0 && "fa-dt-skel-more",
+                      )}
+                      radius="control"
+                    />
+                  ),
+                )}
+              />
+            </div>
           ) : (
             <div className="fa-dt-card-cell" data-media={layout.media ? "" : undefined}>
               {layout.media ? (

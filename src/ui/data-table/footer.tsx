@@ -268,6 +268,11 @@ export interface FooterProps<T extends RowData> {
    * infinite tables load more as the reader scrolls.
    */
   counted?: boolean;
+  /**
+   * The count already stands above the rows (compact cards): it is left out here, and with no
+   * pager, status or selection the footer takes no room.
+   */
+  countShown?: boolean;
   bulk: BulkProps<T>;
 }
 
@@ -289,6 +294,7 @@ export function DataTableFooter<T extends RowData>({
   label,
   countLabel,
   counted = false,
+  countShown = false,
   bulk,
 }: FooterProps<T>) {
   const m = useDataTableMessages();
@@ -302,9 +308,12 @@ export function DataTableFooter<T extends RowData>({
       pageIndex === 0 &&
       (rowCount ?? pageRows) <= pageSize &&
       pageRows <= pageSize);
+  const statusText = !compact && (updatedAt !== undefined || Boolean(status));
+  const empty = countShown && singlePage && !statusText && !bulkOpen;
   return (
     <div
       className="fa-dt-footer"
+      hidden={empty}
       data-compact={compact ? "" : undefined}
       data-bulk-pager={bulkOpen && !singlePage ? "" : undefined}
     >
@@ -316,13 +325,13 @@ export function DataTableFooter<T extends RowData>({
         inert={bulkOpen && singlePage}
         data-hidden={bulkOpen && singlePage ? "" : undefined}
       >
-        {!compact && (updatedAt !== undefined || status) ? (
+        {statusText ? (
           <div className="fa-dt-status-text">
             {status}
             {updatedAt !== undefined ? <UpdatedAt value={updatedAt} /> : null}
           </div>
         ) : null}
-        {singlePage ? (
+        {singlePage ? countShown ? null : (
           <span className="fa-dt-count" data-numeric>
             {countLabel}
           </span>

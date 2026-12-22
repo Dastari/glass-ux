@@ -1290,6 +1290,8 @@ export default defineMessagePack("it", {
     showInspector: "Mostra ispettore",
     account: (name, unread) => unread > 0 ? plural("it", unread, { one: `Account: ${name}, ${unread} notifica non letta`, other: `Account: ${name}, ${unread} notifiche non lette` }) : `Account: ${name}`,
     timerOn: (label) => `Temporizzatore su ${label}`,
+    backTo: (place) => `Torna a ${place}`,
+    screenActions: "Azioni della schermata",
     runningFor: (name, time) => `${name}, in esecuzione da ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("it", {
     next: "Record successivo",
     expand: "Apri il record completo",
     close: "Chiudi record",
+  },
+  pullRefresh: {
+    refresh: "Aggiorna",
+    refreshing: "Aggiornamento in corso",
+    refreshed: "Contenuto aggiornato",
+    failed: "Aggiornamento non riuscito",
+    tryAgain: "Riprova",
+    dismiss: "Chiudi",
   },
   splitButton: {
     moreOptions: (action) => `Altre opzioni: ${action}`,

@@ -1290,6 +1290,8 @@ export default defineMessagePack("nl", {
     showInspector: "Inspecteur tonen",
     account: (name, unread) => unread > 0 ? plural("nl", unread, { one: `Account: ${name}, ${unread} ongelezen melding`, other: `Account: ${name}, ${unread} ongelezen meldingen` }) : `Account: ${name}`,
     timerOn: (label) => `Timer aan ${label}`,
+    backTo: (place) => `Terug naar ${place}`,
+    screenActions: "Schermacties",
     runningFor: (name, time) => `${name}, actief sinds ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("nl", {
     next: "Volgende record",
     expand: "Volledige record openen",
     close: "Record sluiten",
+  },
+  pullRefresh: {
+    refresh: "Vernieuwen",
+    refreshing: "Wordt vernieuwd",
+    refreshed: "Vernieuwd",
+    failed: "Vernieuwen is mislukt",
+    tryAgain: "Probeer het opnieuw",
+    dismiss: "Sluiten",
   },
   splitButton: {
     moreOptions: (action) => `Meer opties: ${action}`,

@@ -1,0 +1,150 @@
+/*
+ * PullRefresh — a scroll container whose indicator comes down over the content's top while it is
+ * pulled, waits there while the content loads, and gives way to a failure that can be tried again.
+ * The content itself never moves.
+ *
+ * Component tokens (set by script on the indicator)
+ *   --_top        the top of the visible content, under a table header or a PhoneNavBar
+ *   --_pull       how far the circle has come down
+ *   --_progress   0 to 1: 1 refreshes on release
+ */
+@layer components {
+  .fa-pull-refresh {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .fa-pull-refresh-scroll {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    /* The browser's own pull to refresh starts from here otherwise. */
+    overscroll-behavior-block: contain;
+    scrollbar-gutter: stable;
+  }
+  .fa-pull-refresh-scroll:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .fa-pull-refresh-content {
+    display: flow-root;
+    min-block-size: 100%;
+  }
+  .fa-pull-refresh-command {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    z-index: var(--z-shell);
+  }
+  .fa-pull-refresh-command:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .fa-pull-refresh-indicator {
+    position: absolute;
+    inset-block-start: var(--_top, 0px);
+    inset-inline: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+  .fa-pull-refresh-puck {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
+    border-radius: var(--radius-full);
+    color: var(--fg-muted);
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+  }
+  .fa-pull-refresh-puck > svg {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+  .fa-pull-refresh-indicator[data-pulling="live"] > .fa-pull-refresh-puck {
+    opacity: var(--_progress, 0);
+    transform: translateY(calc(var(--_pull, 0px) * 0.6)) rotate(calc(var(--_progress, 0) * 270deg));
+    transition: none;
+  }
+  .fa-pull-refresh-indicator[data-ready] > .fa-pull-refresh-puck {
+    color: var(--accent-text);
+  }
+  .fa-pull-refresh-indicator[data-status="refreshing"] > .fa-pull-refresh-puck {
+    color: var(--accent-text);
+    opacity: 1;
+    transform: translateY(var(--space-3));
+  }
+  .fa-pull-refresh-indicator[data-status="refreshing"] > .fa-pull-refresh-puck > svg {
+    /* perf:infinite only while refreshing */
+    animation: fa-spin var(--duration-spin) linear infinite;
+  }
+
+  /* Reduced motion: a line that fills with the pull and stays full while the content loads. */
+  .fa-pull-refresh-line {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--border-width-strong);
+    background-color: var(--accent);
+    opacity: 0;
+    transform: scaleX(var(--_progress, 1));
+  }
+  .fa-pull-refresh-indicator[data-pulling="still"] > .fa-pull-refresh-line {
+    opacity: 1;
+  }
+  :root[data-motion="reduced"] .fa-pull-refresh-puck {
+    display: none;
+  }
+  :root[data-motion="reduced"] .fa-pull-refresh-indicator[data-status="refreshing"] > .fa-pull-refresh-line {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) .fa-pull-refresh-puck {
+      display: none;
+    }
+    :root:not([data-motion="full"]) .fa-pull-refresh-indicator[data-status="refreshing"] > .fa-pull-refresh-line {
+      opacity: 1;
+    }
+  }
+
+  .fa-pull-refresh-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    max-inline-size: calc(100% - var(--space-3) * 2);
+    margin-block-start: var(--space-2);
+    padding: var(--space-1);
+    padding-inline-start: var(--space-3);
+    border-radius: var(--radius-overlay);
+    color: var(--fg);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    pointer-events: auto;
+  }
+  .fa-pull-refresh-error > svg {
+    flex: none;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    color: var(--danger-text);
+  }
+  .fa-pull-refresh-message {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline: var(--space-1);
+  }
+
+  @media (forced-colors: active) {
+    .fa-pull-refresh-line {
+      background-color: Highlight;
+    }
+  }
+}

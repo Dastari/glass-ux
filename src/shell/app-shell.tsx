@@ -137,6 +137,14 @@ export interface AppShellProps {
   drawerSurface?: DrawerSurface
   /** The top bar (TopBar). */
   topBar: ReactNode
+  /**
+   * Keep the top bar on phones. Set `false` when the screens carry a `PhoneNavBar`: below 48rem the
+   * top bar gives its row to the workspace and the PhoneNavBar takes the top safe area. The
+   * top bar's own controls (search, account, the drawer toggle) then need a place in the TabBar's
+   * More sheet or on a screen.
+   * @defaultValue true
+   */
+  phoneTopBar?: boolean
   /** The workspace: normally <Workspace primary={<Outlet />} />. */
   children: ReactNode
   /** Workspace element. Use div when embedding a shell inside an existing main landmark. @defaultValue "main" */
@@ -268,6 +276,7 @@ export function AppShell({
   drawer,
   drawerSurface = "surface",
   topBar,
+  phoneTopBar = true,
   children,
   contentAs: Content = "main",
   inspector,
@@ -395,6 +404,7 @@ export function AppShell({
           data-has-inspector={inspectorAvailable ? "" : undefined}
           data-inspector-default={inspectorDefault === "closed" ? "closed" : undefined}
           data-has-tabbar={tabBar ? "" : undefined}
+          data-phone-topbar={phoneTopBar ? undefined : "hidden"}
         >
           {hydrated ? null : <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: shellBootScript() }} />}
           <div className="fa-shell-slot-brand">{brand}</div>

@@ -1,0 +1,100 @@
+/*
+ * BottomActions — on phones a glass bar stuck above the bottom of its scroll container, and an
+ * ordinary row of buttons from 48rem. It is in the flow, so the content ends above it.
+ *
+ * Component tokens
+ *   --bottom-actions-edge     distance from the scroll container's bottom. The safe area by
+ *                             default; AppShell and AppFrame set it, since they already keep
+ *                             the safe area and the TabBar's room under the workspace
+ *   --bottom-actions-side     distance from its sides
+ *   --_keyboard / --_lift     set by script: the keyboard's overlap, and the gap above the bar
+ *                             on a screen with little content
+ *   --_keys                   the taller of the system's and the library's on-screen keyboard
+ */
+@layer components {
+  .fa-bottom-actions {
+    --_keys: max(var(--_keyboard, 0px), var(--keyboard-inset-height, 0px));
+    --_edge: var(--bottom-actions-edge, max(var(--space-3), var(--safe-bottom)));
+    position: sticky;
+    inset-block-end: calc(var(--_edge) + var(--_keys));
+    z-index: var(--z-sticky);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin-block: calc(var(--space-3) + var(--_lift, 0px)) calc(var(--_edge) + var(--_keys));
+    margin-inline: var(--bottom-actions-side, max(var(--space-3), var(--safe-inline-start)))
+      var(--bottom-actions-side, max(var(--space-3), var(--safe-inline-end)));
+    padding: var(--space-2);
+    border-radius: var(--radius-surface);
+  }
+  .fa-bottom-actions-reason {
+    margin: 0;
+    padding-inline: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  /* Side by side while both labels fit on one line, then stacked with the primary nearest the thumb. */
+  .fa-bottom-actions-row,
+  .fa-bottom-actions-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+  .fa-bottom-actions-secondary {
+    flex: 0 1 auto;
+  }
+  .fa-bottom-actions-primary {
+    display: flex;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  .fa-bottom-actions-row .fa-btn {
+    flex: 1 1 auto;
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: max(var(--_h), var(--target-min));
+    padding-block: var(--space-1-5);
+    white-space: normal;
+  }
+  .fa-bottom-actions-row .fa-btn[data-icon-only] {
+    flex: none;
+    inline-size: max(var(--_h), var(--target-min));
+    padding-block: 0;
+  }
+  .fa-bottom-actions-row .fa-btn-label {
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 48rem) {
+    /* Outranks the material's rules in every style and variant: inline, it is only a row. */
+    :root .fa-bottom-actions.glass-chrome[data-layout="auto"] {
+      position: static;
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+      .fa-bottom-actions-reason {
+        text-align: start;
+      }
+    }
+  }
+}

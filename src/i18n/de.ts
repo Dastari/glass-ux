@@ -1290,6 +1290,8 @@ export default defineMessagePack("de", {
     showInspector: "Inspektor anzeigen",
     account: (name, unread) => unread > 0 ? plural("de", unread, { one: `Konto: ${name}, ${unread} ungelesene Benachrichtigung`, other: `Konto: ${name}, ${unread} ungelesene Benachrichtigungen` }) : `Konto: ${name}`,
     timerOn: (label) => `Timer ein ${label}`,
+    backTo: (place) => `Zurück zu ${place}`,
+    screenActions: "Bildschirmaktionen",
     runningFor: (name, time) => `${name}, läuft seit ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("de", {
     next: "Nächster Datensatz",
     expand: "Vollständigen Datensatz öffnen",
     close: "Datensatz schließen",
+  },
+  pullRefresh: {
+    refresh: "Aktualisieren",
+    refreshing: "Wird aktualisiert",
+    refreshed: "Aktualisiert",
+    failed: "Aktualisierung fehlgeschlagen",
+    tryAgain: "Erneut versuchen",
+    dismiss: "Schließen",
   },
   splitButton: {
     moreOptions: (action) => `Weitere Optionen: ${action}`,

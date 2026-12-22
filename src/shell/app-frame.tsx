@@ -18,6 +18,13 @@ export interface AppFrameProps extends SidebarProviderProps {
   /** The TopBar, across the full width above the sidebar. */
   topBar: ReactNode
   /**
+   * Keep the top bar on phones. Set `false` when the screens carry a `PhoneNavBar`: below 48rem the
+   * top bar gives its row to the workspace and the PhoneNavBar takes the top safe area. The
+   * top bar's own controls, the sidebar trigger included, then need a place on a screen.
+   * @defaultValue true
+   */
+  phoneTopBar?: boolean
+  /**
    * Phone navigation (a TabBar). Below 48rem it floats over the bottom of the frame, and the
    * workspace reserves its height at the end so the last content scrolls clear of it. Hidden
    * at wider widths, where the sidebar carries the navigation.
@@ -46,9 +53,9 @@ export interface AppFrameProps extends SidebarProviderProps {
  * </AppFrame>
  * ```
  */
-export function AppFrame({ topBar, tabBar, sidebarTrigger = true, className, children, ...rest }: AppFrameProps) {
+export function AppFrame({ topBar, phoneTopBar = true, tabBar, sidebarTrigger = true, className, children, ...rest }: AppFrameProps) {
   return (
-    <SidebarProvider {...rest} className={cx("fa-frame", className)} data-has-tabbar={tabBar ? "" : undefined}>
+    <SidebarProvider {...rest} className={cx("fa-frame", className)} data-has-tabbar={tabBar ? "" : undefined} data-phone-topbar={phoneTopBar ? undefined : "hidden"}>
       <div className="fa-frame-top">
         <TopBarLeadingContext value={sidebarTrigger ? <SidebarTrigger size="md" className="fa-shell-topbar-frame-toggle" /> : null}>
           {topBar}

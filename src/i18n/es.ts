@@ -1290,6 +1290,8 @@ export default defineMessagePack("es", {
     showInspector: "Mostrar inspector",
     account: (name, unread) => unread > 0 ? plural("es", unread, { one: `Cuenta: ${name}, ${unread} notificación sin leer`, other: `Cuenta: ${name}, ${unread} notificaciones sin leer` }) : `Cuenta: ${name}`,
     timerOn: (label) => `Temporizador en ${label}`,
+    backTo: (place) => `Volver a ${place}`,
+    screenActions: "Acciones de la pantalla",
     runningFor: (name, time) => `${name}, en ejecución desde hace ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("es", {
     next: "Registro siguiente",
     expand: "Abrir el registro completo",
     close: "Cerrar registro",
+  },
+  pullRefresh: {
+    refresh: "Actualizar",
+    refreshing: "Actualizando",
+    refreshed: "Contenido actualizado",
+    failed: "No se ha podido actualizar",
+    tryAgain: "Reintentar",
+    dismiss: "Cerrar",
   },
   splitButton: {
     moreOptions: (action) => `Más opciones: ${action}`,

@@ -1290,6 +1290,8 @@ export default defineMessagePack("ko", {
     showInspector: "검사기 표시",
     account: (name, unread) => unread > 0 ? plural("ko", unread, { one: `계정: ${name}, 읽지 않은 알림 ${unread}개`, other: `계정: ${name}, 읽지 않은 알림 ${unread}개` }) : `계정: ${name}`,
     timerOn: (label) => `${label}의 타이머`,
+    backTo: (place) => `${place}(으)로 돌아가기`,
+    screenActions: "화면 작업",
     runningFor: (name, time) => `${name}, ${time} 동안 실행 중`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("ko", {
     next: "다음 레코드",
     expand: "전체 레코드 열기",
     close: "레코드 닫기",
+  },
+  pullRefresh: {
+    refresh: "새로 고침",
+    refreshing: "새로 고치는 중",
+    refreshed: "새로 고쳤습니다",
+    failed: "새로 고치지 못했습니다",
+    tryAgain: "재시도",
+    dismiss: "닫기",
   },
   splitButton: {
     moreOptions: (action) => `${action} 추가 옵션`,

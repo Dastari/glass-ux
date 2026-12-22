@@ -210,6 +210,11 @@ follows a fine pointer and a glint on the rim nearest it.
   where it comes from and which level enforces it. History is not filtered by scope switches.
 - **R6.10** Routed tabs are places; local tabs and Segmented are presentation choices.
   Applications own URLs, navigation and scope changes.
+- **R6.11** A phone screen may name itself with PhoneNavBar in place of the top bar
+  (`phoneTopBar={false}`). Its large title is the heading; the compact copy in the bar is decorative.
+- **R6.12** BottomActions holds one primary action and at most two others. It sits above the
+  TabBar, or replaces it on a screen that is one task.
+- **R6.13** Pull to refresh is a shortcut for a visible button or menu item, never the only way.
 
 ## R7 · Container awareness
 

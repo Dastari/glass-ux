@@ -18,6 +18,8 @@ export const shellMessages = defineMessages("shell", {
   showInspector: "Show inspector",
   account: (name: string, unread: number) => `Account: ${name}${unread > 0 ? `, ${unread} unread ${unread === 1 ? "notification" : "notifications"}` : ""}`,
   timerOn: (label: string) => `Timer on ${label}`,
+  backTo: (place: string) => `Back to ${place}`,
+  screenActions: "Screen actions",
   runningFor: (name: string, time: string) => `${name}, running for ${time}`,
 })
 

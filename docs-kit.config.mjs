@@ -40,6 +40,8 @@ function sectionFor(component) {
     /contextswitcher|contextavatar/.test(name)
   )
     return "context-switcher";
+  if (component.family === "shell" && name === "phonenavbar") return "phone-nav-bar";
+  if (component.family === "shell" && name === "bottomactions") return "bottom-actions";
   if (component.family === "icons") return "icons";
   if (
     component.family === "charts" &&
@@ -142,6 +144,7 @@ const families = {
   "on-screen-keyboard": "on-screen-keyboard",
   "otp-field": "otp-field",
   "pane-layout": "pane-layout",
+  "pull-refresh": "pull-refresh",
   "password-field": "password-field",
   "percent-field": "percent-field",
   "phone-field": "phone-field",

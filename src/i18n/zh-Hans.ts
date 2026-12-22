@@ -1290,6 +1290,8 @@ export default defineMessagePack("zh-Hans", {
     showInspector: "显示检查器",
     account: (name, unread) => unread > 0 ? plural("zh-Hans", unread, { one: `账户：${name}, ${unread} 条未读通知`, other: `账户：${name}, ${unread} 条未读通知` }) : `账户：${name}`,
     timerOn: (label) => `定时器开启 ${label}`,
+    backTo: (place) => `返回“${place}”`,
+    screenActions: "屏幕操作",
     runningFor: (name, time) => `${name}，已运行 ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("zh-Hans", {
     next: "下一条记录",
     expand: "打开完整记录",
     close: "关闭记录",
+  },
+  pullRefresh: {
+    refresh: "刷新",
+    refreshing: "正在刷新",
+    refreshed: "已刷新",
+    failed: "无法刷新",
+    tryAgain: "重试",
+    dismiss: "关闭",
   },
   splitButton: {
     moreOptions: (action) => `${action}的更多选项`,

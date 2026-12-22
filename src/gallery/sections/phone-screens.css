@@ -1,0 +1,42 @@
+/* Phone-sized frames for PhoneNavBar, BottomActions and PullRefresh. */
+@layer components {
+  .gallery-phone {
+    position: relative;
+    inline-size: 24rem;
+    max-inline-size: 100%;
+    min-inline-size: 17.5rem;
+    block-size: 32rem;
+    overflow: hidden;
+    resize: horizontal;
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-surface);
+    background: var(--canvas-solid);
+  }
+  .gallery-phone[data-short] {
+    block-size: 22rem;
+  }
+  .gallery-phone-screen {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background: var(--canvas-solid);
+  }
+  .gallery-phone-screen:focus-visible {
+    outline: var(--focus-ring-width) solid var(--accent-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+  .gallery-phone-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--page-gutter) var(--space-4);
+  }
+  .gallery-phone-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-half);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

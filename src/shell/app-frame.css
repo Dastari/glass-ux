@@ -63,7 +63,21 @@
 
   /* ── Phone: the sidebar is a sheet; the tab bar floats over the workspace ── */
   @media (width < 48rem) {
-    .fa-frame[data-has-tabbar] {
+    .fa-frame {
+      --phone-nav-safe-top: 0px;
+    }
+    /* The screens' PhoneNavBar stands in for the top bar and takes its safe area. */
+    .fa-frame[data-phone-topbar="hidden"] {
+      --phone-nav-safe-top: var(--safe-top);
+      grid-template-rows: minmax(0, 1fr);
+      padding-block-start: 0;
+    }
+    .fa-frame[data-phone-topbar="hidden"] > .fa-frame-top {
+      display: none;
+    }
+    .fa-frame[data-has-tabbar]:not([data-tabbar-replaced]) {
+      /* The tab bar's room already holds the bottom safe area. */
+      --bottom-actions-edge: var(--focus-reach);
       --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
     }
     .fa-frame-tabbar {
@@ -78,6 +92,10 @@
     }
     .fa-frame-tabbar > * {
       pointer-events: auto;
+    }
+    /* BottomActions tabBar="replace". */
+    .fa-frame[data-tabbar-replaced] > .fa-frame-tabbar {
+      display: none;
     }
   }
 }

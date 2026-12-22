@@ -2207,6 +2207,28 @@ export default function DataTableGallery() {
   );
 }
 
+const DELIVERIES = ["Harbour Café", "Cedar Studio", "Northside Library", "Meridian Hall", "Orbit Cycles", "Willow Clinic", "Quay Books", "Station Bakery", "Fern Nursery"].map((place, index) => ({ id: String(index), place, items: 3 + index * 2 }));
+const deliveryColumn = createDataTableColumns<(typeof DELIVERIES)[number]>();
+const DELIVERY_COLUMNS = deliveryColumn.columns([
+  deliveryColumn.accessor("place", { header: "Place", width: 14, cardRole: "title" }),
+  deliveryColumn.accessor("items", { header: "Items", width: 8 }),
+]);
+
+function PullRefreshTable() {
+  return (
+    <div className="h-80 w-full" data-testid="pull-refresh-table">
+      <DataTable
+        id="gallery-pull-refresh"
+        label="Deliveries to refresh"
+        rows={DELIVERIES}
+        columns={DELIVERY_COLUMNS}
+        getRowId={(row) => row.id}
+        onPullRefresh={() => wait(1200)}
+      />
+    </div>
+  );
+}
+
 function DataTableSection() {
   return (
     <SectionPage>
@@ -2434,6 +2456,10 @@ function DataTableSection() {
 
       <Specimen title="Compact header" description='Use toolbarMode="compact" to put search and options in the header. Options includes filters, hidden fields and export. Cards show the same controls beside the count.' layout="bare" wide>
         <CompactTableDemo compact />
+      </Specimen>
+
+      <Specimen title="Pull to refresh" description="With onPullRefresh, a touch screen refreshes the rows when they are pulled down from the top. The options menu gains Refresh." layout="bare" wide>
+        <PullRefreshTable />
       </Specimen>
 
       <ContainerLab>

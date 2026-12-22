@@ -446,6 +446,10 @@
       "types": "./dist/ui/surface/index.d.ts",
       "import": "./dist/ui/surface/index.js"
     },
+    "./pull-refresh": {
+      "types": "./dist/ui/pull-refresh/index.d.ts",
+      "import": "./dist/ui/pull-refresh/index.js"
+    },
     "./split-button": {
       "types": "./dist/ui/split-button/index.d.ts",
       "import": "./dist/ui/split-button/index.js"

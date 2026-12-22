@@ -406,6 +406,12 @@ export interface DataTableProps<T extends RowData> {
   height?: "fill" | "auto";
   /** Live data: flash changed cells and hold new rows behind an "N new" pill. */
   live?: boolean;
+  /**
+   * Load the rows again when the table is pulled down from the top on a touch screen, with progress
+   * until the returned promise settles. Loaded rows stay in place, and a failure is shown with Try
+   * again. The table's options menu gains a Refresh command that does the same.
+   */
+  onPullRefresh?: () => Promise<unknown> | void;
   /** When the data was last refreshed (status bar: "Updated 2 min ago"). */
   updatedAt?: Date | number;
   /** Noun for counts in the status bar ("1,284 endpoints"), with a form per plural category of the locale (`{ one, other }` suffices for English). */

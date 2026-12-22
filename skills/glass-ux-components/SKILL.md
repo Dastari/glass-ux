@@ -50,6 +50,13 @@ behaviour. For a full-width `TopBar` above a flush sidebar with a phone `TabBar`
 use `AppFrame` (glass-ux/shell). `TopBar nav` takes a `TabNav` of three to six sections after
 the scope, in place of the breadcrumb.
 
+For a phone screen with its own title, back control and round actions, use `PhoneNavBar` with
+`PhoneNavBar.Actions` (glass-ux/shell), first in the scroll container, and `phoneTopBar={false}` on the
+AppShell or AppFrame. For a screen's main action at the bottom of a phone, use `BottomActions`
+(glass-ux/shell), last in the scroll container; it is a plain row from 48rem. To refresh by pulling a
+list down, use `PullRefresh` or `usePullRefresh` (glass-ux/pull-refresh), or `onPullRefresh` on a
+DataTable, and keep a visible Refresh command.
+
 For a list that opens from text and leaves focus there, use `Typeahead` with `useTypeahead`
 (glass-ux/typeahead), anchored to a caret or any rectangle; base UI menus move focus and cannot
 do this. `RichTextInput` takes `mentions` and `slashCommands`. To show a Markdown document that is read and not edited, including tables, use `RichTextReader` (glass-ux/rich-text-reader), not a read-only `RichTextInput`. For find in a log, table or

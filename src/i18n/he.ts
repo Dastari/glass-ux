@@ -1290,6 +1290,8 @@ export default defineMessagePack("he", {
     showInspector: "הצגת חלונית הבדיקה",
     account: (name, unread) => unread > 0 ? plural("he", unread, { one: `חשבון: ${name}, ${unread} התראה שלא נקראה`, other: `חשבון: ${name}, ${unread} התראות שלא נקראו` }) : `חשבון: ${name}`,
     timerOn: (label) => `טיימר ב־${label}`,
+    backTo: (place) => `חזרה אל ${place}`,
+    screenActions: "פעולות המסך",
     runningFor: (name, time) => `${name}, פועל במשך ${time}`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("he", {
     next: "הרשומה הבאה",
     expand: "פתח את הרשומה המלאה",
     close: "סגור רשומה",
+  },
+  pullRefresh: {
+    refresh: "רענון",
+    refreshing: "מתבצע רענון",
+    refreshed: "הרענון הושלם",
+    failed: "הרענון נכשל",
+    tryAgain: "נסה שוב",
+    dismiss: "סגירה",
   },
   splitButton: {
     moreOptions: (action) => `אפשרויות נוספות של ${action}`,

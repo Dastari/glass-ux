@@ -1,0 +1,146 @@
+/*
+ * PhoneNavBar — a sticky bar with a back control, a compact title and round actions, over a
+ * large title in the content. The bar's box never changes: the glass scroll edge fades in once
+ * content passes under the bar, and the compact title once the large one has gone (opacity and
+ * transform only), so the content stays still.
+ *
+ * Component tokens
+ *   --phone-nav-safe-top      room above the bar. The top safe area by default; AppShell and
+ *                             AppFrame set 0 while their own top bar is above the screen
+ *   --phone-nav-inset-start / --phone-nav-inset-end
+ *                             side insets. The page gutter or the safe area, whichever is larger
+ *   --_large / --_large-line  the large title's size
+ */
+@layer components {
+  .fa-phone-nav {
+    /* With enlarged text, icon controls stop growing where three would no longer fit the bar. */
+    --_control-max: min(var(--target-min), 15vw);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    flex: none;
+    /* The title has at most half the bar, and the actions always keep their own width. */
+    grid-template-columns: minmax(0, 1fr) fit-content(50%) minmax(max-content, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: calc(var(--phone-nav-safe-top, var(--safe-top)) + var(--space-1-5)) var(--space-1-5);
+    padding-inline: var(--phone-nav-inset-start, max(var(--page-gutter), var(--safe-inline-start)))
+      var(--phone-nav-inset-end, max(var(--page-gutter), var(--safe-inline-end)));
+  }
+  .fa-phone-nav:has(.fa-phone-nav-back) {
+    grid-template-columns: minmax(var(--_control-max), 1fr) fit-content(50%) minmax(max-content, 1fr);
+  }
+  /* Outranks the material's own box, whichever sheet loads last: only a bottom hairline stays. */
+  .fa-phone-nav > .fa-phone-nav-edge {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-width: 0;
+    border-block-end-width: var(--border-width);
+    box-shadow: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  .fa-phone-nav > .fa-phone-nav-edge::before {
+    inset: 0;
+    border-width: 0;
+    box-shadow: none;
+  }
+  .fa-phone-nav[data-scrolled] > .fa-phone-nav-edge {
+    opacity: 1;
+  }
+
+  .fa-phone-nav-start {
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+  .fa-phone-nav-back {
+    max-inline-size: 100%;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-1) var(--space-2);
+    gap: var(--space-1);
+  }
+  /* Too narrow for a readable name: the chevron alone, still named after the previous screen. */
+  @container (inline-size < 5rem) {
+    .fa-phone-nav-back > .fa-btn-label {
+      display: none;
+    }
+    .fa-phone-nav-back {
+      min-inline-size: var(--_control-max);
+      padding-inline: 0;
+    }
+  }
+  .fa-phone-nav-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--fg);
+    font-size: var(--type-subtitle-size);
+    line-height: var(--type-subtitle-line);
+    font-weight: var(--type-subtitle-weight);
+    letter-spacing: var(--type-subtitle-tracking);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(var(--space-1-5));
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-enter);
+  }
+  .fa-phone-nav[data-condensed] > .fa-phone-nav-title {
+    opacity: 1;
+    transform: none;
+  }
+  .fa-phone-nav-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-block-size: var(--target-min);
+  }
+
+  .fa-phone-nav-end > .fa-btn[data-icon-only] {
+    min-inline-size: 0;
+    max-inline-size: 15vw;
+    max-block-size: 15vw;
+  }
+
+  .fa-phone-nav-heading {
+    --_large: 2rem;
+    --_large-line: 2.375rem;
+    flex: none;
+    padding-block: var(--space-1) var(--space-3);
+    padding-inline: var(--phone-nav-inset-start, max(var(--page-gutter), var(--safe-inline-start)))
+      var(--phone-nav-inset-end, max(var(--page-gutter), var(--safe-inline-end)));
+  }
+  .fa-phone-nav-large {
+    margin: 0;
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: var(--_large);
+    line-height: var(--_large-line);
+    font-weight: var(--type-display-weight);
+    letter-spacing: var(--type-headline-tracking);
+    overflow-wrap: anywhere;
+  }
+  /* Holds the actions where they are written; empty while they are in a bar. */
+  .fa-phone-nav-inline {
+    display: contents;
+  }
+
+  @media (width >= 48rem) {
+    .fa-phone-nav[data-layout="auto"],
+    .fa-phone-nav-heading[data-layout="auto"]:not([data-wide-title]) {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) :is(.fa-phone-nav-edge, .fa-phone-nav-title) {
+      transition: none;
+    }
+  }
+  :root[data-motion="reduced"] :is(.fa-phone-nav-edge, .fa-phone-nav-title) {
+    transition: none;
+  }
+}

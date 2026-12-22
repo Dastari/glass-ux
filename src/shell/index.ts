@@ -4,6 +4,8 @@ export { AppFrame, type AppFrameProps } from "./app-frame.js"
 export { AppShell, DrawerPlacement, useOptionalShell, useShell, type AppShellProps, type DrawerSurface, type ShellContextValue } from "./app-shell.js"
 export { EntityHeader, EntityHeaderSkeleton, type EntityHeaderProps } from "./entity-header.js"
 export { Inspector, type InspectorProps } from "./inspector.js"
+export { BottomActions, type BottomActionsProps } from "./bottom-actions.js"
+export { PhoneNavBar, type PhoneNavBarActionsProps, type PhoneNavBarBack, type PhoneNavBarProps } from "./phone-nav-bar.js"
 export { Rail, ShellBrand, ShortcutKeys, type RailItemProps, type ShellBrandProps } from "./rail.js"
 export {
   SectionDrawer,

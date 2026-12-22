@@ -2,6 +2,7 @@ import { MessagesProvider, useMessages } from "../../lib/i18n/use-messages.js";
 import { dataTableMessages } from "./messages.js";
 import { CellEditStore } from "./edit-state.js";
 import { EditingContext } from "./editing.js";
+import { PullRefreshIndicator, usePullRefresh } from "../pull-refresh/index.js";
 import { ExportMenu } from "./export-menu.js";
 import { exportCsv, exportTsv, type DataTableExportColumn } from "./export.js";
 import { writeClipboardText } from "../../lib/clipboard.js";
@@ -733,6 +734,9 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   /* ── Measurement (before paint, R7) ───────────────────────────────────────────── */
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pullRefresh = usePullRefresh({ scrollRef, onRefresh: props.onPullRefresh });
+  const canRefresh = Boolean(props.onPullRefresh);
+  const refreshRows = pullRefresh.refresh;
   const headRef = useRef<HTMLDivElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -3273,6 +3277,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           density={effectiveDensity}
           controller={headerController}
           expandAll={cardExpandAll}
+          refresh={canRefresh ? () => void refreshRows() : undefined}
         />
       </>
     );
@@ -3280,7 +3285,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     compactTools, searchBinding, searchOpen, filterController, toggles, locale,
     mode, hiddenColumns.length, expandAll, canExport, sortFolded, sortableColumns,
     sorting, headerController, customCards, settingsColumns, props.columnGroups,
-    userHidden, autoHiddenSet, effectiveDensity, cardExpandAll,
+    userHidden, autoHiddenSet, effectiveDensity, cardExpandAll, canRefresh, refreshRows,
   ]);
   const onCopy = (event: React.ClipboardEvent<HTMLDivElement>) => {
     if (
@@ -3596,6 +3601,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                   aria-busy={
                     loading ||
                     refetching ||
+                    pullRefresh.status === "refreshing" ||
                     Boolean(infinite?.loadingMore) ||
                     undefined
                   }
@@ -3656,6 +3662,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                   ) : null}
                 </div>
                 <div className="fa-dt-progress" aria-hidden />
+                {canRefresh ? <PullRefreshIndicator pull={pullRefresh} /> : null}
                 {liveRows.pending > 0 ? (
                   <div className="fa-dt-new">
                     <Button

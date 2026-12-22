@@ -1,4 +1,6 @@
 import { useDataTableMessages } from "./use-messages.js";
+import { useMessages } from "../../lib/i18n/index.js";
+import { pullRefreshMessages } from "../pull-refresh/messages.js";
 import {
   DropZoneScope,
   useDraggable,
@@ -23,6 +25,7 @@ import {
   IconChevronDown,
   IconClose,
   IconColumns,
+  IconRefresh,
   IconSliders,
   IconEyeOff,
   IconFilter,
@@ -921,7 +924,10 @@ export function SettingsMenu({
   expandAll,
   sort,
   compact,
+  refresh,
 }: {
+  /** Load the rows again: the command beside pulling the table down. */
+  refresh?: () => void;
   compact?: {
     filters: FilterController;
     toggles: readonly DataTableFilterToggle[];
@@ -944,6 +950,7 @@ export function SettingsMenu({
   controller: HeaderController;
 }) {
   const m = useDataTableMessages();
+  const refreshMessages = useMessages(pullRefreshMessages);
   const openingFilter = useRef(false);
   const label = compact ? m.tableOptions : sort ? m.sortColumnsDensity : m.columnsDensity;
   const partitioned = useMemo(
@@ -1007,6 +1014,11 @@ export function SettingsMenu({
                 <Menu.Item onClick={() => compact.runExport?.("tsv")}>{m.copyTable}</Menu.Item>
               </Menu.Submenu>
             ) : null}
+          </Menu.Group>
+        ) : null}
+        {refresh ? (
+          <Menu.Group>
+            <Menu.Item icon={<IconRefresh />} onClick={refresh}>{refreshMessages.refresh}</Menu.Item>
           </Menu.Group>
         ) : null}
         {sort}

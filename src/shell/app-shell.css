@@ -296,14 +296,32 @@
       padding-block: var(--safe-top) 0;
       padding-inline: max(var(--_shell-edge), var(--safe-inline-start)) max(var(--_shell-edge), var(--safe-inline-end));
     }
-    .fa-shell[data-has-tabbar] {
+    .fa-shell[data-has-tabbar]:not([data-tabbar-replaced]) {
       --_tabbar-space: calc(var(--bottombar-h) + max(var(--space-3), var(--safe-bottom)) + var(--space-2));
     }
-    .fa-shell:not([data-has-tabbar]) .fa-shell-slot-work {
+    .fa-shell:is(:not([data-has-tabbar]), [data-tabbar-replaced]) .fa-shell-slot-work {
       padding-bottom: max(var(--_shell-edge), var(--safe-bottom));
     }
     .fa-shell-slot-brand,
     .fa-shell-slot-rail {
+      display: none;
+    }
+    /* PhoneNavBar and BottomActions: the shell already keeps the side and bottom safe areas. */
+    .fa-shell {
+      --phone-nav-safe-top: 0px;
+      --phone-nav-inset-start: var(--focus-reach);
+      --phone-nav-inset-end: var(--focus-reach);
+      --bottom-actions-edge: var(--focus-reach);
+      --bottom-actions-side: var(--focus-reach);
+    }
+    /* The screens' PhoneNavBar stands in for the top bar and takes its safe area. */
+    .fa-shell[data-phone-topbar="hidden"] {
+      --phone-nav-safe-top: var(--safe-top);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-areas: "work";
+      padding-block-start: 0;
+    }
+    .fa-shell[data-phone-topbar="hidden"] > .fa-shell-slot-top {
       display: none;
     }
     .fa-shell-slot-tabbar {
@@ -318,6 +336,10 @@
     }
     .fa-shell-slot-tabbar > * {
       pointer-events: auto;
+    }
+    /* BottomActions tabBar="replace". */
+    .fa-shell[data-tabbar-replaced] > .fa-shell-slot-tabbar {
+      display: none;
     }
   }
 

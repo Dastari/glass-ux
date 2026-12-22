@@ -1290,6 +1290,8 @@ export default defineMessagePack("ja", {
     showInspector: "インスペクターを表示",
     account: (name, unread) => unread > 0 ? plural("ja", unread, { one: `アカウント: ${name}, 未読通知${unread}件`, other: `アカウント: ${name}, 未読通知${unread}件` }) : `アカウント: ${name}`,
     timerOn: (label) => `${label}のタイマー`,
+    backTo: (place) => `${place}に戻る`,
+    screenActions: "画面の操作",
     runningFor: (name, time) => `${name}、${time}間実行中`,
   },
   breadcrumb: {
@@ -2835,6 +2837,14 @@ export default defineMessagePack("ja", {
     next: "次のレコード",
     expand: "レコード全体を開く",
     close: "レコードを閉じる",
+  },
+  pullRefresh: {
+    refresh: "更新",
+    refreshing: "更新中",
+    refreshed: "更新しました",
+    failed: "更新できませんでした",
+    tryAgain: "再試行",
+    dismiss: "閉じる",
   },
   splitButton: {
     moreOptions: (action) => `${action}のその他のオプション`,

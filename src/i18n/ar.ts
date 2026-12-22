@@ -1305,6 +1305,8 @@ export default defineMessagePack("ar", {
     showInspector: "إظهار المفتش",
     account: (name, unread) => unread > 0 ? plural("ar", unread, { one: `الحساب: ${name}، ${unread} إشعار غير مقروء`, other: `الحساب: ${name}، ${unread} إشعار غير مقروء`, two: `الحساب: ${name}، ${unread} إشعاران غير مقروءين`, few: `الحساب: ${name}، ${unread} إشعارات غير مقروءة` }) : `الحساب: ${name}`,
     timerOn: (label) => `تشغيل المؤقت ${label}`,
+    backTo: (place) => `العودة إلى ${place}`,
+    screenActions: "إجراءات الشاشة",
     runningFor: (name, time) => `${name}، يعمل منذ ${time}`,
   },
   breadcrumb: {
@@ -2850,6 +2852,14 @@ export default defineMessagePack("ar", {
     next: "السجل التالي",
     expand: "فتح السجل كاملًا",
     close: "إغلاق السجل",
+  },
+  pullRefresh: {
+    refresh: "تحديث",
+    refreshing: "جارٍ التحديث",
+    refreshed: "تم التحديث",
+    failed: "تعذّر التحديث",
+    tryAgain: "إعادة المحاولة",
+    dismiss: "إغلاق",
   },
   splitButton: {
     moreOptions: (action) => `المزيد من خيارات ${action}`,

@@ -9,6 +9,9 @@ import { shellMessages } from "./messages.js"
  * Tabs beyond `maxItems`, or too narrow to stay readable, move into More's sheet (R6.6, R6.7).
  * They stay in the document, hidden, so a row clicks the tab itself and its router link and
  * handler run as they do from the bar. The current destination stays in the bar.
+ *
+ * Large text grows the labels until they fill their tabs and no further, so it does not empty
+ * the bar into More; a long press then shows the tab's icon and full label at full size.
  */
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
@@ -23,6 +26,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type PointerEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -35,7 +39,8 @@ import { useMediaQuery } from "../lib/use-media-query.js";
 import { Tooltip } from "../ui/tooltip/index.js";
 import { Sheet } from "../ui/sheet/index.js";
 import { SHELL_QUERIES } from "./queries.js";
-import { tabBarOverflow, type TabBarFitEntry } from "./tab-bar-fit.js";
+import { tabBarLabelSize, tabBarMin, tabBarOverflow, type TabBarFitEntry } from "./tab-bar-fit.js";
+import { TabBarOverride } from "./tab-bar-host.js";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -104,24 +109,54 @@ function useTabBarOverflow(maxItems: number) {
       fixed += 1;
     }
     const first = list.querySelector<HTMLElement>(":scope > [data-tabbar-id]");
-    if (!first) return;
+    const button = first?.querySelector<HTMLElement>(".fa-tabbar-item");
+    if (!first || !button) return;
+    const room = list.clientWidth;
+    const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+    // Labels are measured at their own size, then drawn at the size that fits.
+    list.style.removeProperty("--tabbar-label");
+    const labels = [...list.querySelectorAll<HTMLElement>(":scope > li > .fa-tabbar-item > .fa-tabbar-label")].map((label) => ({
+      id: label.closest("[data-tabbar-id]")?.getAttribute("data-tabbar-id"),
+      width: label.scrollWidth,
+    }));
+    const natural = Number.parseFloat(getComputedStyle(button.querySelector(".fa-tabbar-label") ?? button).fontSize) || 0;
+    const widest = (kept: (id: string | null | undefined) => boolean) =>
+      labels.reduce((width, label) => (kept(label.id) ? Math.max(width, label.width) : width), 0);
+    const target = Number.parseFloat(getComputedStyle(button).minWidth) || 0;
     const next = tabBarOverflow({
-      room: list.clientWidth,
-      gap: Number.parseFloat(getComputedStyle(list).columnGap) || 0,
-      // The entries' flex basis is the narrowest readable tab, resolved to pixels.
-      tabMin: Number.parseFloat(getComputedStyle(first).flexBasis) || 0,
+      room,
+      gap,
+      tabMin: tabBarMin({
+        target,
+        // The entries' flex basis is the full capsule and its padding, resolved to pixels.
+        capsule: Number.parseFloat(getComputedStyle(first).flexBasis) || 0,
+        label: widest(Boolean),
+        size: natural,
+      }),
       maxItems,
       fixed,
       hasMore: more,
       entries,
     });
+    const shown = entries.length - next.length + fixed + (next.length && !more ? 1 : 0);
+    const tab = (room - gap * (shown - 1)) / shown;
+    // Condensing shrinks the bar, and a control beside it, only while tabs stay touch targets.
+    const bar = list.closest<HTMLElement>(".fa-tabbar-dock") ?? list.closest<HTMLElement>(".fa-tabbar");
+    if (tab > 0) bar?.style.setProperty("--tabbar-condensed-min", String(Math.min(1, target / tab)));
+    const size = tabBarLabelSize({
+      tab,
+      label: widest((id) => !id || !next.includes(id)),
+      size: natural,
+    });
+    if (size < natural) list.style.setProperty("--tabbar-label", `${size}px`);
+    list.toggleAttribute("data-fitted", size < natural);
     setHasMore(more);
     if (next.join() === hiddenNow.current.join()) return;
     hiddenNow.current = next;
     setHidden(next);
   }, [maxItems]);
 
-  useIsoLayoutEffect(measure, [measure, revision]);
+  useIsoLayoutEffect(measure, [measure, revision, hidden]);
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -130,7 +165,13 @@ function useTabBarOverflow(maxItems: number) {
     // A tab's size follows the UI scale and density, which leave the list's width alone.
     const first = list.querySelector<HTMLElement>(":scope > [data-tabbar-id]");
     if (first) sizes.observe(first);
-    return () => sizes.disconnect();
+    // Fonts arriving change the labels, not any box.
+    const fonts = document.fonts as FontFaceSet | undefined;
+    fonts?.addEventListener?.("loadingdone", measure);
+    return () => {
+      sizes.disconnect();
+      fonts?.removeEventListener?.("loadingdone", measure);
+    };
   }, [measure, revision]);
 
   const latestMeasure = useRef(measure);
@@ -187,6 +228,49 @@ function useCondensedOnScroll() {
   return phone && condensed;
 }
 
+/** How long a finger rests on a tab before its large preview shows. */
+const PREVIEW_DELAY_MS = 500;
+/** How far it may drift meanwhile: further is a scroll or a swipe. */
+const PREVIEW_SLOP_PX = 10;
+
+/**
+ * The large preview of a tab under a resting finger, for people whose text size the bar cannot
+ * follow. Only while labels are drawn below that size, so a link keeps the browser's own
+ * long-press menu otherwise. Lifting the finger still uses the tab.
+ */
+function useTabPreview(rows: ReadonlyMap<string, TabEntry>) {
+  const [preview, setPreview] = useState<{ label: string; icon: ReactNode } | null>(null);
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const end = useCallback(() => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+    setPreview(null);
+  }, []);
+  useEffect(() => () => window.clearTimeout(press.current?.timer), []);
+  const handlers = {
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      end();
+      if (event.pointerType !== "touch" || !(event.target instanceof Element)) return;
+      const entry = event.target.closest(".fa-tabbar-list[data-fitted] > .fa-tabbar-entry");
+      if (!entry) return;
+      const row = rows.get(entry.getAttribute("data-tabbar-id") ?? "");
+      const shown = row ?? { label: entry.querySelector(".fa-tabbar-label")?.textContent ?? "", icon: <IconMoreHorizontal /> };
+      press.current = {
+        timer: window.setTimeout(() => setPreview({ label: shown.label, icon: shown.icon }), PREVIEW_DELAY_MS),
+        x: event.clientX,
+        y: event.clientY,
+      };
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      const start = press.current;
+      if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > PREVIEW_SLOP_PX) end();
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+  };
+  return { preview, handlers };
+}
+
 function Root({
   className,
   children,
@@ -209,6 +293,7 @@ function Root({
   const scrolled = useCondensedOnScroll();
   const condensed = forced ?? scrolled;
   const overflow = useTabBarOverflow(maxItems);
+  const { preview, handlers } = useTabPreview(overflow.value.rows);
   const indicatorRef = useRef<HTMLLIElement>(null);
   const placed = useGlide(
     indicatorRef,
@@ -219,7 +304,7 @@ function Root({
   return (
     <TabBarOverflow.Provider value={overflow.value}>
       <nav
-        {...rest}
+        {...mergeProps<"nav">(handlers, rest)}
         className={cx("glass-chrome fa-tabbar", className)}
         data-floating=""
         data-condensed={condensed ? "" : undefined}
@@ -235,6 +320,12 @@ function Root({
           {children}
           {overflow.value.hidden.length && !overflow.value.hasMore ? <More auto>{null}</More> : null}
         </ul>
+        {preview ? (
+          <span className="glass-overlay fa-tabbar-preview" aria-hidden="true">
+            {preview.icon}
+            <span>{preview.label}</span>
+          </span>
+        ) : null}
       </nav>
     </TabBarOverflow.Provider>
   );
@@ -448,5 +539,85 @@ function MoreSection({
   );
 }
 
+/**
+ * Destinations of the More sheet under a visible heading: a nested list named by it. Give it
+ * MoreItem rows. With none, because a person may not see any of them, the heading goes too.
+ * Tabs that did not fit the bar come before every group.
+ */
+function MoreGroup({
+  label,
+  className,
+  children,
+}: {
+  /** The heading, and the list's accessible name. */
+  label: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <li className={cx("fa-tabbar-more-group", className)}>
+      <span id={id} className="fa-tabbar-more-label">{label}</span>
+      <ul className="fa-tabbar-more-list" aria-labelledby={id}>
+        {children}
+      </ul>
+    </li>
+  );
+}
+
+export interface TabBarDockProps extends ComponentProps<"div"> {
+  /** `TabBar.Root`, then one `TabBar.Accessory` or a `FloatingSearch`: the reading and focus order. */
+  children: ReactNode;
+}
+
+/**
+ * The bar and one round control beside it. Pass it as the shell's `tabBar` in place of the bare
+ * `TabBar.Root`. The tabs fit the width the control leaves, and the control condenses with the
+ * bar. A `FloatingSearch` here opens across the dock and covers the bar meanwhile.
+ *
+ * ```tsx
+ * <TabBar.Dock>
+ *   <TabBar.Root aria-label="Main">…</TabBar.Root>
+ *   <TabBar.Accessory icon={<IconAdd />} label="New order" onClick={create} />
+ * </TabBar.Dock>
+ * ```
+ */
+function Dock({ className, ...rest }: TabBarDockProps) {
+  return <div {...rest} className={cx("fa-tabbar-dock", className)} />;
+}
+
+export interface TabBarAccessoryProps extends Omit<ComponentProps<"a">, "children"> {
+  icon: ReactNode;
+  /** The control's accessible name, shown as its tooltip. */
+  label: string;
+  /** Render a link or another trigger in place of the button. */
+  render?: ReactElement;
+}
+
+/** One round control beside the pill inside `TabBar.Dock`: the same height and material, such as search or create. */
+function Accessory({ icon, label, render, className, ...rest }: TabBarAccessoryProps) {
+  const element = useRender({
+    defaultTagName: "button",
+    render,
+    props: mergeProps<"a">(
+      {
+        className: cx("glass-chrome fa-tabbar-accessory-control fa-pressable", className),
+        "data-floating": "",
+        "aria-label": label,
+        type: render ? undefined : "button",
+        children: icon,
+      },
+      rest,
+    ),
+  });
+  return (
+    <div className="fa-tabbar-accessory">
+      <Tooltip content={label} describe={false}>
+        {element}
+      </Tooltip>
+    </div>
+  );
+}
+
 /** Compose primary application navigation for a narrow viewport, with labelled items and active-state feedback. */
-export const TabBar = { Root, Item, More, MoreItem, MoreSection };
+export const TabBar = { Root, Item, More, MoreItem, MoreSection, MoreGroup, Dock, Accessory, Override: TabBarOverride };

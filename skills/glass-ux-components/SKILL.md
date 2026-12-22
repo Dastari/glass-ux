@@ -48,7 +48,10 @@ line, a quiet `count` or an entity `face`; `Sidebar.Match` marks a filter's matc
 `Sidebar.Slot` in the shell's sidebar with `Sidebar.Portal`, so their rows keep the pane's
 behaviour. For a full-width `TopBar` above a flush sidebar with a phone `TabBar` and no rail,
 use `AppFrame` (glass-ux/shell). `TopBar nav` takes a `TabNav` of three to six sections after
-the scope, in place of the breadcrumb.
+the scope, in place of the breadcrumb. On phones, `TabBar.Dock` puts one round
+`TabBar.Accessory` or a `FloatingSearch` (glass-ux/input) beside the bar, `TabBar.Override` in
+a page replaces or hides it, and `TabBar.MoreGroup` names groups in More. Run a DataTable's
+search from an outside field with `useDataTableSearch` and `search.placement: "external"`.
 
 For a phone screen with its own title, back control and round actions, use `PhoneNavBar` with
 `PhoneNavBar.Actions` (glass-ux/shell), first in the scroll container, and `phoneTopBar={false}` on the

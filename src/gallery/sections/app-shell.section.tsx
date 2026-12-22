@@ -3,7 +3,7 @@ import { DemoScope } from "../demo-scope.js"
 import { MOCK_ORGANISATIONS, PORTRAITS, toContextItem } from "../fixtures/organisations.js"
 import { WORKSPACE_SETTINGS, ORGANISATION_SETTINGS, moduleRail } from "../fixtures/brand.js"
 import { ContainerLab, Example, Rules, SectionPage, Specimen, TokenTable } from "../kit.js"
-import { IconArrowLeft, IconAi, IconArchive, IconAlerts, IconCalendar, IconCart, IconChartLine, IconClock, IconDashboard, IconEndpoint, IconFolder, IconHistory, IconInbox, IconNewChat, IconOrganisation, IconReporting, IconSearch, IconSettings, IconTickets, IconToolbox, IconUsers, IconWrench } from "../../icons/generated/icons.js"
+import { IconArrowLeft, IconAi, IconArchive, IconAlerts, IconBarcode, IconCalendar, IconCart, IconChartLine, IconClock, IconDashboard, IconEndpoint, IconFolder, IconHistory, IconInbox, IconNewChat, IconOrganisation, IconPlus, IconReporting, IconSearch, IconSettings, IconTickets, IconToolbox, IconUsers, IconWrench } from "../../icons/generated/icons.js"
 import { AccountButton, AppFrame, AppShell, EntityHeader, EntityHeaderSkeleton, Rail, SearchTrigger, SectionDrawer, ShellBrand, TabBar, TopBar, TopBarSettingsButton,  } from "../../shell/index.js"
 import { ContextSwitcher } from "../../shell/context-switcher/index.js"
 import { ActionBar } from "../../ui/actions/index.js"
@@ -13,6 +13,7 @@ import { Breadcrumb } from "../../ui/breadcrumb/index.js"
 import { ButtonLink } from "../../ui/button-link/index.js"
 import { Button } from "../../ui/button/index.js"
 import { EmptyState } from "../../ui/empty-state/index.js"
+import { FloatingSearch } from "../../ui/input/index.js"
 import { Menu } from "../../ui/menu/index.js"
 import { Segmented } from "../../ui/segmented/index.js"
 import { Sidebar, SidebarInset } from "../../ui/sidebar/index.js"
@@ -261,6 +262,123 @@ function TabBarOverflowFrame() {
         ))}
       </TabBar.Root>
       <p className="type-caption text-fg-muted">{current}</p>
+    </div>
+  )
+}
+
+const ORDER_TABS = [
+  { label: "Home", icon: <IconDashboard /> },
+  { label: "Orders", icon: <IconCart /> },
+  { label: "Scan", icon: <IconBarcode /> },
+  { label: "People", icon: <IconUsers /> },
+]
+
+/** Four tabs beside a round control: a create button, or a search that opens across the bar. */
+function TabBarDockFrame({ search = false }: { search?: boolean }) {
+  const scope = useContext(DemoScope)
+  const prefix = scope ? `${scope}: ` : ""
+  const [current, setCurrent] = useState("Home")
+  const [created, setCreated] = useState(0)
+  const [query, setQuery] = useState("")
+  return (
+    <div className="gallery-shell-tabbar-frame" data-testid={search ? "tabbar-search" : "tabbar-dock"}>
+      <TabBar.Dock>
+        <TabBar.Root aria-label={`${prefix}${search ? "Orders with search" : "Orders with create"} (specimen)`}>
+          {ORDER_TABS.map((item) => (
+            <TabBar.Item key={item.label} icon={item.icon} label={item.label} active={item.label === current} onClick={() => setCurrent(item.label)} />
+          ))}
+        </TabBar.Root>
+        {search ? (
+          <FloatingSearch aria-label={`${prefix}Search orders`} placeholder="Search orders" value={query} onValueChange={setQuery} />
+        ) : (
+          <TabBar.Accessory icon={<IconPlus />} label="New order" onClick={() => setCreated((count) => count + 1)} />
+        )}
+      </TabBar.Dock>
+      <p className="type-caption text-fg-muted">{search ? `Query: ${query || "none"}` : `${current} · orders created: ${created}`}</p>
+    </div>
+  )
+}
+
+/** More with its destinations under headings. Office is empty without permission. */
+function TabBarGroupsFrame() {
+  const scope = useContext(DemoScope)
+  const [office, setOffice] = useState(true)
+  return (
+    <div className="gallery-shell-tabbar-frame" data-testid="tabbar-groups">
+      <TabBar.Root aria-label={scope ? `Grouped destinations (specimen): ${scope}` : "Grouped destinations (specimen)"}>
+        <TabBar.Item icon={<IconDashboard />} label="Home" active />
+        <TabBar.Item icon={<IconBarcode />} label="Scan" />
+        <TabBar.More>
+          <TabBar.MoreGroup label="Orders">
+            <TabBar.MoreItem icon={<IconCart />} label="Open orders" />
+            <TabBar.MoreItem icon={<IconHistory />} label="Past orders" />
+            <TabBar.MoreItem icon={<IconArchive />} label="Returns" />
+          </TabBar.MoreGroup>
+          <TabBar.MoreGroup label="Office">
+            {office ? <TabBar.MoreItem icon={<IconReporting />} label="Reports" /> : null}
+            {office ? <TabBar.MoreItem icon={<IconUsers />} label="Staff" /> : null}
+          </TabBar.MoreGroup>
+        </TabBar.More>
+      </TabBar.Root>
+      <Button size="sm" variant="secondary" aria-pressed={office} onClick={() => setOffice(!office)}>
+        Office access
+      </Button>
+    </div>
+  )
+}
+
+/** A frame whose page can take the tab bar's place. */
+function TabBarOverrideFrame() {
+  const scope = useContext(DemoScope)
+  const prefix = scope ? `${scope}: ` : ""
+  const [current, setCurrent] = useState("Orders")
+  const [mode, setMode] = useState<"tabs" | "action" | "hidden">("tabs")
+  return (
+    <div className="gallery-shell-frame" data-testid="tabbar-override">
+      <AppFrame
+        sidebarTrigger={false}
+        topBar={<TopBar breadcrumb={<Breadcrumb items={[{ id: "orders", label: current }]} />} />}
+        tabBar={
+          <TabBar.Dock>
+            <TabBar.Root aria-label={`${prefix}Order sections on phones`}>
+              {ORDER_TABS.map((item) => (
+                <TabBar.Item key={item.label} icon={item.icon} label={item.label} active={item.label === current} onClick={() => setCurrent(item.label)} />
+              ))}
+            </TabBar.Root>
+            <TabBar.Accessory icon={<IconPlus />} label="New order" onClick={() => setMode("action")} />
+          </TabBar.Dock>
+        }
+      >
+        <SidebarInset render={<div />} className="gallery-shell-frame-work" tabIndex={0} role="region" aria-label={`${prefix}Orders`}>
+          <div className="p-4">
+            <Segmented
+              size="sm"
+              aria-label={`${prefix}Bottom of the page`}
+              value={mode}
+              onValueChange={setMode}
+              options={[
+                { value: "tabs", label: "Tabs" },
+                { value: "action", label: "Page action" },
+                { value: "hidden", label: "Hidden" },
+              ]}
+            />
+          </div>
+          <ul className="gallery-shell-frame-rows" data-testid="override-rows">
+            {Array.from({ length: 14 }, (_, index) => (
+              <li key={index}>
+                <span>Order {1040 + index}</span>
+                <button type="button" className="text-accent-text">Open {1040 + index}</button>
+              </li>
+            ))}
+          </ul>
+          {mode === "action" ? (
+            <TabBar.Override>
+              <Button size="lg" className="w-full" onClick={() => setMode("tabs")}>Save order</Button>
+            </TabBar.Override>
+          ) : null}
+          {mode === "hidden" ? <TabBar.Override /> : null}
+        </SidebarInset>
+      </AppFrame>
     </div>
   )
 }
@@ -530,7 +648,7 @@ const SLOTS: Array<[string, string]> = [
   ["Workspace.scopes", "The current organisation and how to draw one. Windows from another organisation show its chip; the dock groups by organisation (R14.4)."],
   ["AppShell.children", "The Workspace: primary (the routed view) and the dock."],
   ["AppShell.inspector", "Inspector (title, icon, actions, footer, closeName). Docked at 80rem and wider, a Sheet below. inspectorDefault sets whether it starts open; a stored choice wins."],
-  ["AppShell.tabBar", "TabBar.Root with TabBar.Item, TabBar.More and TabBar.MoreItem for phones."],
+  ["AppShell.tabBar", "TabBar.Root with TabBar.Item, TabBar.More, TabBar.MoreItem and TabBar.MoreGroup for phones. TabBar.Dock puts a TabBar.Accessory or a FloatingSearch beside it. A page replaces or hides the bar with TabBar.Override."],
   ["TopBar.nav", "TabNav of the product's sections after the scope, in place of the breadcrumb. Hidden on phones when the shell or frame has a tabBar."],
   ["AppFrame", "A frame without a rail: topBar across the top, a Sidebar and SidebarInset beside each other under it, and tabBar on phones. Takes SidebarProvider's props."],
   ["EntityHeader", "icon, iconStatus, title, status, subtitle (data only), actions (ActionBar over the entity's ActionSet), tabs (RouteTabs)."],
@@ -646,6 +764,23 @@ export default function AppShellSection() {
 
       <Specimen title="Tab bar overflow" description="Five tabs at most, More included. Tabs beyond that, or too narrow to read, move into More's sheet, and the current destination stays in the bar. Drag the frame's corner to change the width.">
         <TabBarOverflowFrame />
+      </Specimen>
+
+      <Specimen title="Tab bar with a round control" description="TabBar.Dock puts one control of the bar's height beside it: a button, or a FloatingSearch that opens across the bar. Tabs fit the width it leaves. Large text grows labels until they fill their tabs; a long press then shows the full label.">
+        <Example label="Accessory">
+          <TabBarDockFrame />
+        </Example>
+        <Example label="Floating search">
+          <TabBarDockFrame search />
+        </Example>
+      </Specimen>
+
+      <Specimen title="Tab bar groups in More" description="TabBar.MoreGroup names a list of destinations with a visible heading. A group with no rows draws nothing.">
+        <TabBarGroupsFrame />
+      </Specimen>
+
+      <Specimen title="Page action in place of the tab bar" description="TabBar.Override in a page replaces the bar with the page's own action, or hides it. The workspace keeps clear of what is shown, and unmounting it restores the bar. The bar shows below 48rem." wide layout="bare">
+        <TabBarOverrideFrame />
       </Specimen>
 
       <Specimen title="Breakpoints" description="Only the shell reads the viewport (R7.1); everything inside adapts to its container." wide layout="bare">

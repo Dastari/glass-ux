@@ -56,6 +56,7 @@ import {
 import { useHydrated } from "../lib/use-hydrated.js"
 import { useMediaQuery } from "../lib/use-media-query.js"
 import { SHELL_QUERIES } from "./queries.js"
+import { TabBarHostProvider, TabBarSlot, tabBarHostProps, useTabBarHost } from "./tab-bar-host.js"
 
 export interface ShellContextValue {
   phone: boolean
@@ -158,7 +159,10 @@ export interface AppShellProps {
    * @defaultValue "wide"
    */
   inspectorDefault?: "wide" | "closed"
-  /** Phone navigation (TabBar). */
+  /**
+   * Phone navigation: a TabBar, or a TabBar.Dock with a round control beside it. A page replaces
+   * or hides it with `TabBar.Override`, and the workspace keeps clear of what is shown.
+   */
   tabBar?: ReactNode
   /** Toggle the drawer from the keyboard. Default mod+b. */
   drawerShortcut?: string
@@ -372,6 +376,7 @@ export function AppShell({
 
   useFocusRegions({ scope: shellRef, enabled: focusRegions })
   const region = focusRegions ? "" : undefined
+  const tabBarHost = useTabBarHost(".fa-shell-slot-work")
 
   const value = useMemo<ShellContextValue>(
     () => ({
@@ -394,6 +399,7 @@ export function AppShell({
     <ShellContext.Provider value={value}>
       <ShellSidebarContext.Provider value={sidebar}>
       <ShellFocusContext.Provider value={focusTargets}>
+      <TabBarHostProvider host={tabBarHost}>
       <TooltipProvider>
         <div
           ref={shellRef}
@@ -403,7 +409,7 @@ export function AppShell({
           data-drawer-surface={drawerSurface === "canvas" ? "canvas" : undefined}
           data-has-inspector={inspectorAvailable ? "" : undefined}
           data-inspector-default={inspectorDefault === "closed" ? "closed" : undefined}
-          data-has-tabbar={tabBar ? "" : undefined}
+          {...tabBarHostProps(tabBarHost, tabBar)}
           data-phone-topbar={phoneTopBar ? undefined : "hidden"}
         >
           {hydrated ? null : <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: shellBootScript() }} />}
@@ -426,7 +432,7 @@ export function AppShell({
               {inspector}
             </div>
           ) : null}
-          {tabBar ? <div className="fa-shell-slot-tabbar" data-focus-region={region}>{tabBar}</div> : null}
+          <TabBarSlot host={tabBarHost} tabBar={tabBar} className="fa-shell-slot-tabbar" region={region} />
         </div>
         {hasDrawer ? (
           <SidebarSheet side="start" open={sidebar.openMobile && !desktop} onOpenChange={(open, event) => changeMobile(open, "dismiss", event)}>
@@ -434,6 +440,7 @@ export function AppShell({
           </SidebarSheet>
         ) : null}
       </TooltipProvider>
+      </TabBarHostProvider>
       </ShellFocusContext.Provider>
       </ShellSidebarContext.Provider>
     </ShellContext.Provider>

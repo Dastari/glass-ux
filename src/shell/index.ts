@@ -25,7 +25,8 @@ export {
   useShellPrefs,
   type ShellPrefs,
 } from "./shell-state.js"
-export { TabBar, type TabBarItemProps } from "./tab-bar.js"
+export { TabBar, type TabBarAccessoryProps, type TabBarDockProps, type TabBarItemProps } from "./tab-bar.js"
+export { type TabBarOverrideProps } from "./tab-bar-host.js"
 export {
   AccountButton,
   InspectorToggle,

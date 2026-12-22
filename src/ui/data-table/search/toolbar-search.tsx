@@ -12,11 +12,9 @@ import { useDataTableMessages } from "../use-messages.js";
  * at once; the clear button and Esc clear it at once.
  */
 import {
-  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
-  useState,
   type KeyboardEvent,
   type Ref,
   type RefObject,
@@ -27,11 +25,7 @@ import { SearchField } from "../../input/index.js";
 import { useAriaShortcut } from "../../kbd/index.js";
 import { useCommandKeys } from "../../keymap/context.js";
 import { TruncatedText } from "../../truncated-text/index.js";
-import {
-  MAX_SEARCH_LENGTH,
-  normalizeSearch,
-  SEARCH_DEBOUNCE_MS,
-} from "./types.js";
+import { useSearchText } from "./use-search-text.js";
 
 /** Focus the search: the field (`/`, which opens it first on a narrow toolbar), or with `open: false` its button there (after Clear search). */
 export interface SearchHandle {
@@ -71,36 +65,11 @@ function SearchBox({
   inputRef,
   onEscapeEmpty,
 }: SearchBoxProps) {
-  const { value, label, placeholder } = binding;
-  const [text, setText] = useState(value);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const latest = useRef(binding);
-  useLayoutEffect(() => {
-    latest.current = binding;
-  });
-
-  // A query changed from outside (Back, Clear search) replaces the text, unless the text
-  // already says it (a trailing space being typed stays).
-  const [synced, setSynced] = useState(value);
-  if (synced !== value) {
-    setSynced(value);
-    if (normalizeSearch(text) !== value) setText(value);
-  }
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const commit = (next: string) => {
-    clearTimeout(timer.current);
-    timer.current = undefined;
-    const query = normalizeSearch(next);
-    if (query !== latest.current.value) latest.current.onChange(query);
-  };
+  const { onKeyDown: onSearchKeyDown, ...field } = useSearchText(binding);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      commit(event.currentTarget.value);
-    } else if (
+    onSearchKeyDown(event);
+    if (
       event.key === "Escape" &&
       event.currentTarget.value === "" &&
       onEscapeEmpty
@@ -116,23 +85,10 @@ function SearchBox({
       ref={inputRef}
       size="sm"
       className="fa-dt-search-field"
-      value={text}
-      onValueChange={(next) => {
-        setText(next);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => commit(next), SEARCH_DEBOUNCE_MS);
-      }}
-      onClear={() => commit("")}
+      {...field}
       onKeyDown={onKeyDown}
-      onBlur={(event) => {
-        if (timer.current !== undefined) commit(event.currentTarget.value);
-      }}
-      placeholder={placeholder}
-      aria-label={label}
       shortcut={shortcut}
       aria-keyshortcuts={ariaKeyshortcuts}
-      enterKeyHint="search"
-      maxLength={MAX_SEARCH_LENGTH}
     />
   );
 }

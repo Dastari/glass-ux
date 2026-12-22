@@ -43,6 +43,36 @@ export interface DataTableSearch<T extends RowData = any> {
    * the table's own key listener.
    */
   keymapId?: string
+  /**
+   * Where the search field is. `toolbar`: the table draws it. `external`: the table draws none,
+   * and a field of yours, such as a `FloatingSearch`, runs the query through `controller`.
+   * @defaultValue "toolbar"
+   */
+  placement?: "toolbar" | "external"
+  /** The `controller` from `useDataTableSearch`, connecting the external field to this table. */
+  controller?: DataTableSearchController
+}
+
+/** The table's side of an external search field: what `useDataTableSearch` reads. */
+export interface DataTableSearchConnection {
+  /** The query the table shows results for, "" when none. */
+  value: string
+  /** Run a query now; the table returns to its first page. */
+  onChange: (query: string) => void
+  /** The field's accessible name, from the table's noun. */
+  label: string
+  placeholder: string
+  /** The keys that focus the field from inside the table. */
+  shortcut?: string | false
+  keymapId?: string
+}
+
+/** Joins an external search field to its table. Create it with `useDataTableSearch`; the table calls it. */
+export interface DataTableSearchController {
+  /** The table's current search, or null when it unmounts. */
+  connect: (connection: DataTableSearchConnection | null) => void
+  /** Focus the external field and select its text. */
+  focus: () => void
 }
 
 /** Longest query kept (the URL and the server both see it). */

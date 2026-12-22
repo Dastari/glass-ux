@@ -3,7 +3,7 @@ import { ContainerLab, Matrix, Rules, SectionPage, Specimen, TokenTable } from "
 import { IconEndpoint, IconGlobe, IconKey, IconMail } from "../../icons/generated/icons.js"
 import { Field } from "../../ui/field/index.js"
 import { FormStack } from "../../ui/form/index.js"
-import { Input, SearchField, type InputSize } from "../../ui/input/index.js"
+import { FloatingSearch, Input, SearchField, type InputSize } from "../../ui/input/index.js"
 import { Textarea } from "../../ui/textarea/index.js"
 
 const SIZES: InputSize[] = ["sm", "md", "lg"]
@@ -20,6 +20,27 @@ function NotesField() {
     >
       <Textarea value={value} onValueChange={setValue} minRows={3} maxRows={8} />
     </Field>
+  )
+}
+
+/** A list with its search at the bottom, within a thumb's reach. */
+function FloatingSearchDemo() {
+  const [query, setQuery] = useState("")
+  const people = ["Rowan Ellis", "Mika Tan", "Ada Birch", "Noor Haddad", "Jules Marsh"].filter((name) =>
+    name.toLowerCase().includes(query.trim().toLowerCase())
+  )
+  return (
+    <div className="relative flex h-80 w-full max-w-sm flex-col" data-testid="floating-search">
+      <ul className="flex flex-1 flex-col gap-2 p-3">
+        {people.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+        {people.length ? null : <li className="text-fg-muted">No people match</li>}
+      </ul>
+      <div className="relative flex justify-end">
+        <FloatingSearch aria-label="Search people" placeholder="Search people" value={query} onValueChange={setQuery} />
+      </div>
+    </div>
   )
 }
 
@@ -160,6 +181,13 @@ export default function TextFieldsSection() {
           aria-label="Search over imagery"
         />
         <Input className="max-w-xs" defaultValue="NST-C106" aria-label="Hostname over imagery" />
+      </Specimen>
+
+      <Specimen
+        title="Floating search"
+        description="FloatingSearch rests as a round button and opens across its positioned container on focus. It stays open while it holds a query and keeps above the on-screen keyboard. Escape clears it, then closes it."
+      >
+        <FloatingSearchDemo />
       </Specimen>
 
       <ContainerLab>

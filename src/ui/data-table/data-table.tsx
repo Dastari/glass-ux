@@ -841,7 +841,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const chrome =
     (selectable ? SELECT_WIDTH : 0) + (reorderable ? GRIP_WIDTH : 0);
   const compactTools = props.toolbarMode === "compact";
-  const headerButtons = compactTools && search && mode === "table" ? 2 : 1;
+  const headerButtons = compactTools && search && search.placement !== "external" && mode === "table" ? 2 : 1;
   const layout = useMemo(() => {
     const first = computeColumnLayout(
       layoutColumns,
@@ -1332,6 +1332,22 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         : undefined,
     [search, searchQuery, setSearch, noun.other, m],
   );
+  // An external field (useDataTableSearch) takes the binding instead of the toolbar.
+  const externalSearch = search?.placement === "external";
+  const toolbarSearch = externalSearch ? undefined : searchBinding;
+  const searchController = externalSearch ? search?.controller : undefined;
+  useLayoutEffect(() => {
+    if (searchBinding) searchController?.connect(searchBinding);
+  }, [searchController, searchBinding]);
+  useLayoutEffect(
+    () => () => searchController?.connect(null),
+    [searchController],
+  );
+  const focusSearch = (options?: { open?: boolean }) =>
+    externalSearch
+      ? searchController?.focus()
+      : searchHandle.current?.focus(options);
+  const searchKeys = Boolean(toolbarSearch || searchController);
   const searching = Boolean(search) && searchQuery !== "";
 
   /* ── Reordering: why it is unavailable, and each row's grip ───────────────────── */
@@ -1379,7 +1395,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     [reorderable, reasonOf],
   );
   const onRootKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!searchBinding || event.defaultPrevented || keymapClaims(event.nativeEvent))
+    if (!searchKeys || event.defaultPrevented || keymapClaims(event.nativeEvent))
       return;
     const keymapId = search?.keymapId;
     if (keymapId && keymap?.has(keymapId)) return;
@@ -1403,7 +1419,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     )
       return;
     event.preventDefault();
-    searchHandle.current?.focus();
+    focusSearch();
   };
 
   const getLabel = useMemo(() => {
@@ -3032,7 +3048,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
                       size="sm"
                       onClick={() => {
                         setSearch("");
-                        searchHandle.current?.focus({ open: false });
+                        focusSearch({ open: false });
                       }}
                     >
                       {m.clearSearch}
@@ -3263,8 +3279,8 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     const activeCount = filterController.active.length + toggles.filter((toggle) => toggle.checked).length;
     return (
       <>
-        {compactTools && searchBinding ? (
-          <ToolbarSearch binding={searchBinding} narrow iconOnly expanded={searchOpen} onExpandedChange={setSearchOpen} />
+        {compactTools && toolbarSearch ? (
+          <ToolbarSearch binding={toolbarSearch} narrow iconOnly expanded={searchOpen} onExpandedChange={setSearchOpen} />
         ) : null}
         <SettingsMenu
           compact={compactTools ? {
@@ -3296,7 +3312,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       </>
     );
   }, [
-    compactTools, searchBinding, searchOpen, filterController, toggles, locale,
+    compactTools, toolbarSearch, searchOpen, filterController, toggles, locale,
     mode, hiddenColumns.length, expandAll, canExport, sortFolded, sortableColumns,
     sorting, headerController, customCards, settingsColumns, props.columnGroups,
     userHidden, autoHiddenSet, effectiveDensity, cardExpandAll, canRefresh, refreshRows,
@@ -3527,7 +3543,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               id={domId}
               className={cx("fa-dt", className)}
               onCopy={onCopy}
-              onKeyDown={searchBinding ? onRootKeyDown : undefined}
+              onKeyDown={searchKeys ? onRootKeyDown : undefined}
               data-height={height}
               data-mode={mode}
               data-density={density}
@@ -3564,14 +3580,14 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
               ) : toolbar ||
               props.export ||
               hasFilterBar ||
-              searchBinding ||
+              toolbarSearch ||
               mode === "cards" ? (
                 <div className="fa-dt-toolbar">
-                  {hasFilterBar || searchBinding ? (
+                  {hasFilterBar || toolbarSearch ? (
                     <FilterBar
                       controller={filterController}
                       toggles={toggles}
-                      search={searchBinding}
+                      search={toolbarSearch}
                       compact={measured && widthRem < FILTERS_COMPACT_REM}
                     />
                   ) : null}

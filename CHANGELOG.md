@@ -4,6 +4,19 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
+## Unreleased
+
+- TabBar keeps four short tabs beside a round button on 320px phones and at 200% text (#79).
+  Labels, icons and padding stop growing once they fill the tab, a long press shows the full
+  label, and tabs move into More only below a 44px target or a readable label.
+- `TabBar.Dock` holds the bar and one round control: `TabBar.Accessory`, or a `FloatingSearch`.
+  `TabBar.Override` lets a page replace or hide the bar in AppShell and AppFrame, which now
+  reserve the height really shown (#80).
+- `TabBar.MoreGroup` lists More's destinations under a visible, accessible heading (#81).
+- `FloatingSearch` (`glass-ux/input`) rests as a round button, opens on one tap and stays above
+  the on-screen keyboard. DataTable's `search.placement: "external"` and `useDataTableSearch`
+  run the table's search from any field (#82).
+
 ## 0.20.4
 
 - Updated TanStack Router to 1.171.0, Table to 9.3.3, Virtual to 3.15.4 and Form to 1.33.6.

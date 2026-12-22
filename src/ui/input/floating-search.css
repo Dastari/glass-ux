@@ -1,0 +1,81 @@
+/*
+ * FloatingSearch — a search field that rests as a round button (glass-chrome).
+ *
+ *   rest   [🔍]                         the input fills the circle, unseen, so a tap focuses it
+ *   open   [🔍 value……………… [✕]]     across the nearest positioned ancestor, from its bottom
+ *
+ * The root keeps the circle's box in both states, so nothing beside it moves. Opening changes
+ * the box at once and reveals it with a clip, never a width that lays out every frame.
+ *
+ * Component tokens
+ *   --floating-search-size   the circle and the open field's height (TabBar.Dock sets the pill's)
+ *   --_lift                  how far the keyboard pushes the open field up (measured)
+ */
+@layer components {
+  .fa-floating-search {
+    --_size: max(min(var(--target-min), 44px), var(--floating-search-size, var(--control-h-lg)));
+    --_from-start: calc(100% - var(--_size));
+    --_from-end: 0px;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+  }
+  .fa-floating-search:dir(rtl) {
+    --_from-start: 0px;
+    --_from-end: calc(100% - var(--_size));
+  }
+  .fa-floating-search-box {
+    position: relative;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_size);
+    border-radius: var(--radius-full);
+  }
+  .fa-floating-search[data-expanded] > .fa-floating-search-box {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--z-raised);
+    inline-size: auto;
+    translate: 0 calc(var(--_lift, 0px) * -1);
+    transition: translate var(--duration-fast) var(--ease-standard);
+    animation: fa-floating-search-open var(--duration-slow) var(--ease-enter);
+  }
+  @keyframes fa-floating-search-open {
+    from {
+      clip-path: inset(0 var(--_from-end) 0 var(--_from-start) round var(--radius-full));
+    }
+    to {
+      /* Clear of the shadow and the focus halo. */
+      clip-path: inset(-2rem -2rem -2rem -2rem round var(--radius-full));
+    }
+  }
+
+  /* The box draws the material; the field inside draws only its focus halo. */
+  .fa-floating-search-field.fa-control {
+    block-size: 100%;
+    min-block-size: 0;
+    border-color: transparent;
+    border-radius: inherit;
+    background-color: transparent;
+  }
+  .fa-floating-search-field.fa-control:not(:focus-within) {
+    box-shadow: none;
+  }
+  .fa-floating-search-field .fa-control-input {
+    font-size: max(16px, var(--type-body-size)); /* tokens:allow iOS zooms into a field with smaller text */
+  }
+  .fa-floating-search:not([data-expanded]) .fa-floating-search-field {
+    justify-content: center;
+    padding-inline: 0;
+    color: var(--fg-muted);
+  }
+  .fa-floating-search:not([data-expanded]) .fa-control-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+}

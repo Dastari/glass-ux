@@ -18,7 +18,7 @@ onValueChange and the group's accessible name are the same in every form.
 | --- | --- | --- | --- | --- | --- |
 | aria-label | `string \| undefined` | See type | no | — | Accessible name when a visible label does not name the control. |
 | aria-labelledby | `string \| undefined` | See type | no | — | IDs of elements that provide the accessible name. |
-| block | `boolean \| undefined` | false, true | no | false | Fill the container; segments share the width equally. A block never collapses. |
+| block | `boolean \| undefined` | false, true | no | false | Fill the container; segments share the width equally. A block never collapses: when a label does not fit its share, the segments stack, one per row, and a longer label wraps. While stacked, the Up and Down arrows move between segments. |
 | className | `string \| undefined` | See type | no | — | Layout only. |
 | collapse | `SegmentedCollapse \| undefined` | "menu", "none", "auto" | no | — | What happens when the options do not fit. Default: the host's SegmentedCollapseContext, else "auto". |
 | defaultValue | `V \| undefined` | See type | no | — | The initial value when using the component without controlling its state. |

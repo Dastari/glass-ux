@@ -1462,6 +1462,7 @@ function RotatedMatrixDemo() {
                 <Badge
                   tone="success"
                   size="sm"
+                  role="img"
                   aria-label={`${skill.label}: certified`}
                   style={{ paddingInline: "var(--space-1)" }}
                 >

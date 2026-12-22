@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { HANDSET_QUERY } from "../src/lib/use-media-query.js";
 import { templates } from "../src/gallery/template-catalogue.js";
 
 /** What a view starts with: the first thing on screen must be its content. */
@@ -120,7 +121,10 @@ for (const id of ids) {
             }));
         return { panel, tile, panels: measured(".fa-panel", ".fa-panel-body"), cards: measured(".glass-card.fa-surface", ":scope") };
       });
-      for (const panel of geometry.panels) expect(panel.radius).toBe(geometry.panel.radius);
+      // Messaging hands its only panel to the fullscreen messenger on handsets.
+      const fullscreen = id === "messaging" && await page.evaluate((query) => matchMedia(query).matches, HANDSET_QUERY);
+      if (fullscreen) await expect(page.locator(".fa-panel > .fa-messenger[data-screen]")).toBeVisible();
+      for (const panel of geometry.panels) expect(panel.radius).toBe(fullscreen ? "0px" : geometry.panel.radius);
       if (id !== "files" && id !== "messaging") for (const panel of geometry.panels) expect(panel.padding).toBe(geometry.panel.padding);
       for (const card of geometry.cards) expect(card).toEqual(geometry.tile);
     });

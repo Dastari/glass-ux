@@ -257,6 +257,15 @@ export default function TabsSection() {
       </Specimen>
 
       <Specimen
+        title="Very narrow"
+        description="With only the active tab beside More, its icon goes before its label is cut."
+      >
+        <div className="w-40" data-testid="tabs-tight">
+          <LocalTabs initial="settings" />
+        </div>
+      </Specimen>
+
+      <Specimen
         title="Open documents"
         description="Closable, reorderable tabs in a fixed state. Close with the mark, a middle-click or Delete; Shift and an arrow key moves a tab, and the context menu (right-click, Shift+F10) has the same moves for a single pointer. Budget review has unsaved changes, and Minutes is a preview: double-click it to keep it. The application asks before closing unsaved work."
       >

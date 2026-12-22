@@ -266,9 +266,19 @@ export default function TabsSection() {
       </Specimen>
 
       <Specimen
+        title="Very narrow"
+        description="With only the active tab beside More, its icon goes before its label is cut."
+        specimenKey="tabs:default:5"
+      >
+        <div className="w-40" data-testid="tabs-tight">
+          <LocalTabs initial="settings" />
+        </div>
+      </Specimen>
+
+      <Specimen
         title="Open documents"
         description="Closable, reorderable tabs in a fixed state. Close with the mark, a middle-click or Delete; Shift and an arrow key moves a tab, and the context menu (right-click, Shift+F10) has the same moves for a single pointer. Budget review has unsaved changes, and Minutes is a preview: double-click it to keep it. The application asks before closing unsaved work."
-        specimenKey="tabs:default:5"
+        specimenKey="tabs:default:6"
       >
         <DocumentTabs />
       </Specimen>
@@ -276,7 +286,7 @@ export default function TabsSection() {
       <Specimen
         title="Tabs between strips"
         description="Under one DragDropProvider, strips with the same dragType exchange tabs, and a DropZone can take one. The first strip overflows: Contacts stays visible, and a drop past its last tab lands at the very end."
-        specimenKey="tabs:default:6"
+        specimenKey="tabs:default:7"
       >
         <SharedStrips />
       </Specimen>
@@ -284,7 +294,7 @@ export default function TabsSection() {
       <Specimen
         title="Pill active tabs"
         description='Use variant="pill" on Tabs.List or TabNav when primary navigation calls for a filled accent pill instead of a bottom underline.'
-        specimenKey="tabs:default:7"
+        specimenKey="tabs:default:8"
       >
         <div className="w-full">
           <PillTabs />
@@ -294,7 +304,7 @@ export default function TabsSection() {
       <Specimen
         title="States"
         description="Counts use tabular figures. A disabled tab stays in place and is skipped by the arrow keys."
-        specimenKey="tabs:default:8"
+        specimenKey="tabs:default:9"
       >
         <div className="w-full">
           <LocalTabs items={STATES} initial="software" />
@@ -304,7 +314,7 @@ export default function TabsSection() {
       <Specimen
         title="Loading"
         description="The skeleton strip occupies the same height and rhythm as the loaded strip. Swap them in place to compare."
-        specimenKey="tabs:default:9"
+        specimenKey="tabs:default:10"
       >
         <div className="w-105 max-w-full">
           <SwapSlot
@@ -319,7 +329,7 @@ export default function TabsSection() {
         title="Over imagery"
         description="On a card over busy content the underline and text keep their contrast."
         backdrop
-        specimenKey="tabs:default:10"
+        specimenKey="tabs:default:11"
       >
         <div className="glass-control w-130 max-w-full rounded-surface px-3">
           <LocalTabs items={SHORT} initial="software" />
@@ -328,7 +338,7 @@ export default function TabsSection() {
 
       <ContainerLab
         description="Row, header, tile, pane and tall-narrow (local mode, so each box can hold its own active tab). The strip shows what fits plus More; in the narrowest boxes only the active tab and More remain."
-        specimenKey="tabs:default:11"
+        specimenKey="tabs:default:12"
       >
         {() => <LocalTabs initial="activity" />}
       </ContainerLab>

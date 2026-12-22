@@ -47,9 +47,9 @@ function FloatingControls() {
   return (
     <div
       data-testid="floating-controls"
-      className="relative isolate h-96 w-full max-w-sm overflow-hidden rounded-surface border border-line"
+      className="relative isolate h-96 w-full max-w-sm rounded-surface border border-line"
     >
-      <div role="region" aria-label="Site photos" tabIndex={0} className="h-full overflow-y-auto">
+      <div role="region" aria-label="Site photos" tabIndex={0} className="h-full overflow-y-auto rounded-surface">
         <ul className="grid grid-cols-2">
           {SHOTS.map((shot, index) => (
             <li

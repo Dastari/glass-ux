@@ -7,7 +7,16 @@ import {
 } from "glass-ux/gallery/fixtures/organisations";
 import { WORKSPACE_SETTINGS } from "glass-ux/gallery/fixtures/brand";
 import { Example, SectionPage, Specimen } from "glass-ux/gallery/kit";
-import { IconCalendar, IconInbox, IconReporting, IconUsers } from "glass-ux/icons";
+import {
+  IconBarcode,
+  IconCalendar,
+  IconCart,
+  IconDashboard,
+  IconInbox,
+  IconPlus,
+  IconReporting,
+  IconUsers,
+} from "glass-ux/icons";
 import {
   AccountButton,
   AppFrame,
@@ -18,9 +27,94 @@ import {
 } from "glass-ux/shell";
 import { ContextSwitcher } from "glass-ux/shell/context-switcher";
 import { Breadcrumb } from "glass-ux/breadcrumb";
+import { Button } from "glass-ux/button";
 import { Menu } from "glass-ux/menu";
+import { Segmented } from "glass-ux/segmented";
 import { Sidebar, SidebarInset } from "glass-ux/sidebar";
 import { TabNav } from "glass-ux/tabs";
+
+const ORDER_TABS = [
+  { label: "Home", icon: <IconDashboard /> },
+  { label: "Orders", icon: <IconCart /> },
+  { label: "Scan", icon: <IconBarcode /> },
+  { label: "People", icon: <IconUsers /> },
+];
+
+/** A frame whose page can take the tab bar's place. */
+function TabBarOverrideFrame() {
+  const scope = useContext(DemoScope);
+  const prefix = scope ? `${scope}: ` : "";
+  const [current, setCurrent] = useState("Orders");
+  const [mode, setMode] = useState<"tabs" | "action" | "hidden">("tabs");
+  return (
+    <div className="gallery-shell-frame" data-testid="tabbar-override">
+      <AppFrame
+        sidebarTrigger={false}
+        topBar={<TopBar breadcrumb={<Breadcrumb items={[{ id: "orders", label: current }]} />} />}
+        tabBar={
+          <TabBar.Dock>
+            <TabBar.Root aria-label={`${prefix}Order sections on phones`}>
+              {ORDER_TABS.map((item) => (
+                <TabBar.Item
+                  key={item.label}
+                  icon={item.icon}
+                  label={item.label}
+                  active={item.label === current}
+                  onClick={() => setCurrent(item.label)}
+                />
+              ))}
+            </TabBar.Root>
+            <TabBar.Accessory
+              icon={<IconPlus />}
+              label="New order"
+              onClick={() => setMode("action")}
+            />
+          </TabBar.Dock>
+        }
+      >
+        <SidebarInset
+          render={<div />}
+          className="gallery-shell-frame-work"
+          tabIndex={0}
+          role="region"
+          aria-label={`${prefix}Orders`}
+        >
+          <div className="p-4">
+            <Segmented
+              size="sm"
+              aria-label={`${prefix}Bottom of the page`}
+              value={mode}
+              onValueChange={setMode}
+              options={[
+                { value: "tabs", label: "Tabs" },
+                { value: "action", label: "Page action" },
+                { value: "hidden", label: "Hidden" },
+              ]}
+            />
+          </div>
+          <ul className="gallery-shell-frame-rows" data-testid="override-rows">
+            {Array.from({ length: 14 }, (_, index) => (
+              <li key={index}>
+                <span>Order {1040 + index}</span>
+                <button type="button" className="text-accent-text">
+                  Open {1040 + index}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {mode === "action" ? (
+            <TabBar.Override>
+              <Button size="lg" className="w-full" onClick={() => setMode("tabs")}>
+                Save order
+              </Button>
+            </TabBar.Override>
+          ) : null}
+          {mode === "hidden" ? <TabBar.Override /> : null}
+        </SidebarInset>
+      </AppFrame>
+    </div>
+  );
+}
 
 const SWITCHER_ORGS = MOCK_ORGANISATIONS.map(toContextItem);
 
@@ -311,6 +405,15 @@ export default function AppShellSection() {
         layout="bare"
       >
         <RotaFrame />
+      </Specimen>
+
+      <Specimen
+        title="Page action in place of the tab bar"
+        description="TabBar.Override in a page replaces the bar with the page's own action, or hides it. The workspace keeps clear of what is shown, and unmounting it restores the bar. The bar shows below 48rem."
+        wide
+        layout="bare"
+      >
+        <TabBarOverrideFrame />
       </Specimen>
     </SectionPage>
   );

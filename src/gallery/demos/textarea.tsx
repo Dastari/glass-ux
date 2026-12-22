@@ -52,7 +52,7 @@ export default function TextFieldsSection() {
         </FormStack>
       </Specimen>
 
-      <ContainerLab specimenKey="text-fields:default:4">
+      <ContainerLab specimenKey="text-fields:default:5">
         {(preset) =>
           preset?.id === "row" ? (
             <div className="flex h-full items-center gap-2 px-1">

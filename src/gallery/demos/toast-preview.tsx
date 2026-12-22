@@ -36,7 +36,17 @@ export default function ToastSection() {
         </div>
       </Specimen>
 
-      <Specimen title="Over imagery" backdrop specimenKey="toast:default:2">
+      <Specimen
+        title="Narrow for its text"
+        description="A phone at large text: the tile and the close button share the first line, and the words take the full width below."
+        specimenKey="toast:default:2"
+      >
+        <div className="w-52 max-w-full" data-testid="toast-narrow">
+          <ToastPreview tone="success" title="Site added" action="View" />
+        </div>
+      </Specimen>
+
+      <Specimen title="Over imagery" backdrop specimenKey="toast:default:3">
         <div className="flex w-full flex-col items-start gap-3">
           <ToastPreview
             tone="success"

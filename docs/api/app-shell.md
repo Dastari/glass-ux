@@ -20,6 +20,7 @@ Compose application navigation, a top bar and a workspace, with optional section
 | focusRegions | `boolean \| undefined` | false, true | no | false | F6 and Shift+F6 move between the top bar, rail, section drawer, workspace, inspector and phone navigation, so a keyboard user can leave an editor where Tab belongs to the content. Mark panes of your own inside the workspace with `data-focus-region`. See `useFocusRegions`. |
 | inspector | `ReactNode` | See type | no | — | Context pane (Inspector), docked beside the workspace on wide screens. |
 | inspectorDefault | `"wide" \| "closed" \| undefined` | "wide", "closed" | no | "wide" | Whether the inspector starts open before the person has chosen. `wide`: open at 120rem (1920px) and wider, closed below. `closed`: closed at every width. Their stored choice, from `InspectorToggle` or the pane's close button, always wins over this. |
+| phoneTopBar | `boolean \| undefined` | false, true | no | true | Keep the top bar on phones. Set `false` when the screens carry a `PhoneNavBar`: below 48rem the top bar gives its row to the workspace and the PhoneNavBar takes the top safe area. The top bar's own controls (search, account, the drawer toggle) then need a place in the TabBar's More sheet or on a screen. |
 | rail | `ReactNode` | See type | yes | — | L1 navigation (Rail). |
-| tabBar | `ReactNode` | See type | no | — | Phone navigation (TabBar). |
+| tabBar | `ReactNode` | See type | no | — | Phone navigation: a TabBar, or a TabBar.Dock with a round control beside it. A page replaces or hides it with `TabBar.Override`, and the workspace keeps clear of what is shown. |
 | topBar | `ReactNode` | See type | yes | — | The top bar (TopBar). |

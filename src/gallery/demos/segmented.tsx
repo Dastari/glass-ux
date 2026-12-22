@@ -19,6 +19,10 @@ const ENABLED: SegmentedOption[] = [
   { value: "enabled", label: "Enabled" },
   { value: "disabled", label: "Disabled" },
 ];
+const PEOPLE: SegmentedOption[] = [
+  { value: "customers", label: "Customers" },
+  { value: "contacts", label: "Site contacts" },
+];
 const VIEWS: SegmentedOption[] = [
   { value: "list", label: "List", icon: <IconList /> },
   { value: "grid", label: "Grid", icon: <IconGrid /> },
@@ -157,6 +161,11 @@ export default function SegmentedSection() {
         <Example label="Full width (segments share the width)">
           <div className="w-full max-w-md">
             <Segmented block options={RANGES} defaultValue="24h" aria-label="Range" />
+          </div>
+        </Example>
+        <Example label="Full width, labels too long for equal shares (stacked)">
+          <div className="w-44" data-testid="segmented-stacked">
+            <Segmented block options={PEOPLE} defaultValue="customers" aria-label="People" />
           </div>
         </Example>
         <Example label="Disabled">

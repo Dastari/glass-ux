@@ -19,13 +19,13 @@ A Button that runs an async action and confirms the outcome in place.
 | onAction | `() => Promise<unknown>` | See type | yes | — | The asynchronous operation to run. The button handles pending, success and failure feedback. |
 | onError | `((error: unknown) => void) \| undefined` | See type | no | — | Receives a failed operation so the application can explain it, normally with a toast. |
 | pendingLabel | `ReactNode` | See type | no | — | Label shown while the asynchronous action runs. Its width is reserved with the other feedback labels. |
-| shape | `"circle" \| "default" \| undefined` | "circle", "default" | no | — | Circular instead of the control radius (send buttons, avatars-as-buttons). |
+| shape | `"circle" \| "default" \| undefined` | "circle", "default" | no | — | `circle` rounds the ends fully: a circle for an icon-only button (send, back), a pill with a label. |
 | shortcut | `string \| undefined` | See type | no | — | Keyboard shortcut shown in the tooltip, e.g. "mod+k". |
 | size | `ButtonSize \| undefined` | "xs", "sm", "md", "lg" | no | — | The token-based size. Touch targets adapt to coarse pointers independently of the selected density. |
 | statusAnnouncement | `false \| { success?: ReactNode; error?: ReactNode; } \| undefined` | See type | no | — | Polite screen-reader announcement made when `status` settles from `pending` to `success` or `error`. Defaults to `successLabel`/`errorLabel`, then "Done"/"Failed". Pass `false` when the host announces the outcome itself. While `status` is set the visually hidden live region stays mounted beside the button and adds no geometry. |
 | successLabel | `ReactNode` | See type | no | — | Label shown after a successful action before returning to the resting state. |
 | tooltip | `ReactNode` | See type | no | — | Tooltip content. Icon-only buttons always get a tooltip (R20.7): this prop overrides the default, which is the button's aria-label. Pass `false` only when a visible label sits right next to the button. |
-| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | — | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
+| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "glass", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | — | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
 
 Inherited properties:
 

@@ -3,6 +3,16 @@
 Upgrade steps between releases. Each section lists the changes that need code edits first,
 then behaviour changes to review. The [changelog](../CHANGELOG.md) lists everything else.
 
+## 0.20.4 → 0.20.5
+
+No code edits are required. On narrow screens, check fixed-height layouts
+around entity headers, field messages and block Segmented controls. They can
+now grow to keep text readable. Use `wrap={false}` on EntityIdentity or
+`messageLines={1}` on Field where a single line is essential.
+
+Set `--toast-offset-top` for custom fixed headers. Floating glass in Flat,
+a black dark canvas and synchronising the browser theme colour are opt-in.
+
 ## 0.20.3 → 0.20.4
 
 No code edits are required. Applications sharing a TanStack Router instance with

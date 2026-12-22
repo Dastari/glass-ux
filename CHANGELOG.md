@@ -4,8 +4,12 @@ All notable changes to Glass UX. Versions follow [semantic versioning](https://s
 while the major version is 0, a minor release may contain breaking changes, and each one
 has upgrade steps in the [migration guide](docs/migration.md).
 
-## Unreleased
+## 0.20.5
 
+- Allow floating controls to use glass in Flat, add circular glass buttons and offer a black dark canvas with optional browser theme colour synchronisation (#78, #84, #97).
+- Add PhoneNavBar with a collapsing title, BottomActions and PullRefresh. DataTable also accepts onPullRefresh (#83, #85, #96).
+- Add ListGroup, disclosure rows and swipe actions for ListRow and single-column DataTable cards (#94, #95).
+- Keep toasts clear of header controls and let entity names and field messages wrap on small screens. Block Segmented controls stack when needed and tabs prioritise labels over icons (#90, #91, #92, #93).
 - TabBar keeps four short tabs beside a round button on 320px phones and at 200% text (#79).
   Labels, icons and padding stop growing once they fill the tab, a long press shows the full
   label, and tabs move into More only below a 44px target or a readable label.

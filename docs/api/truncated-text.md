@@ -1,6 +1,6 @@
 # TruncatedText
 
-One line of text that ends in an ellipsis when it does not fit, and shows the full text
+One line of text (or `lines` of them) that ends in an ellipsis when it does not fit, and shows the full text
 in a tooltip only when it was actually cut (R8.1). Truncated standalone text becomes
 keyboard focusable; text inside a focusable control adds no nested tab stop. It lays out as a block that fills its
 box, so the parent decides the width; flex parents need `min-width: 0` on the slot.
@@ -14,6 +14,7 @@ box, so the parent decides the width; flex parents need `min-width: 0` on the sl
 | Prop | Type | Valid options | Required | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | children | `ReactNode` | See type | yes | — | The content or component slots rendered inside the component. |
+| lines | `number \| undefined` | See type | no | 1 | The most lines the text takes before it is cut (default 1, a single line). With 2 or more it wraps, breaking a long name only where it has no spaces. Ignored with `middle`. |
 | middle | `number \| boolean \| undefined` | See type | no | — | Truncate in the middle so both ends stay visible (hostnames, serials, paths): `true` cuts before the last segment, a number keeps that many trailing characters. |
 | numeric | `boolean \| undefined` | false, true | no | — | Tabular figures for identifiers and numbers (implied by `middle`). |
 | text | `string \| undefined` | See type | no | — | Full accessible tooltip text for rich nodes. Defaults to the rendered textContent. |

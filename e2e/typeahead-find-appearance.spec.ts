@@ -58,7 +58,11 @@ for (const preset of PRESETS)
       const floating = page.getByRole("search", { name: "Find in log" });
       const radius = await token(page, "--radius-overlay", "border-top-left-radius");
       await expect(floating).toHaveCSS("border-top-left-radius", `${radius}px`);
-      await expect(floating).toHaveCSS("border-top-width", `${await token(page, "--border-width", "border-top-width")}px`);
+      const rim = await page.evaluate(() =>
+        CSS.supports("background-clip: border-area") &&
+        document.documentElement.matches('[data-glass-variant="hybrid"]:not([data-glass="solid"], [data-glass="reduced"])'),
+      );
+      await expect(floating).toHaveCSS("border-top-width", `${await token(page, rim ? "--border-width-strong" : "--border-width", "border-top-width")}px`);
       const clear = await page.getByTestId("find-bar-scroller").evaluate((scroller) => {
         const box = scroller.getBoundingClientRect();
         const bar = document.querySelector("[aria-label='Find in log']")!.getBoundingClientRect();

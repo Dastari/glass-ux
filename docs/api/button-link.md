@@ -16,8 +16,9 @@ A button-styled link with native navigation and open-in-new-tab behaviour.
 | icon | `ReactNode \| (ReactNode & ReactElement<unknown, string \| import("react").JSXElementConstructor<any>>)` | See type | no | — | Leading icon, automatically sized. |
 | iconEnd | `ReactNode` | See type | no | — | Trailing icon, automatically sized. |
 | render | `ReactElement<Record<string, unknown>, string \| import("react").JSXElementConstructor<any>> \| undefined` | See type | no | — | Router-owned anchor. Routing props, styles, ref and event handlers are preserved. |
+| shape | `"circle" \| "default" \| undefined` | "circle", "default" | no | "default" | `circle` rounds the ends fully: a circle for an icon link, a pill with a label. Default: the control radius. |
 | size | `ButtonSize \| undefined` | "xs", "sm", "md", "lg" | no | "md" | Shared control height and insets. Default: md. |
-| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "secondary" | Shared Button appearance. Default: secondary. |
+| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "glass", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "secondary" | Shared Button appearance. Default: secondary. |
 
 Inherited properties:
 

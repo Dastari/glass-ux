@@ -161,6 +161,12 @@ follows a fine pointer and a glint on the rim nearest it.
   setting rows and table rows avoid page breaks; a DataTable prints every loaded row (rows
   not yet loaded by paging or infinite scroll are not fetched); external links in long-form
   content (Markdown, rich text, `<article>`, `[data-print-links]`) print their address.
+- **R4.11** Chrome that floats over scrolling content is a TabBar, a `Button` or `ButtonLink` with
+  `variant="glass"` and `shape="circle"`, a floating `FindBar`, or a `Surface` with `floating`; do
+  not put a material class on a Button. In Flat these stay opaque unless the project sets
+  `floatingChrome: "glass"`, which makes only them translucent. Reduced transparency, increased
+  contrast, Solid, forced colours and no blur always give Flat's opaque fill, and one floating
+  surface inside another does not blur again.
 
 ## R5 · Layout
 
@@ -202,7 +208,10 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R6.6** Tabs and rail items that overflow move into a menu, and the active one always stays
   visible.
 - **R6.7** On phones the Rail becomes the TabBar, a floating pill above the safe area, with at
-  most five tabs. The rest move into its More sheet (R6.6); the TabBar does not scroll.
+  most five tabs. The rest move into its More sheet (R6.6); the TabBar does not scroll. Large
+  text grows labels until they fill their tabs before any tab moves. One round control, such as
+  search, may sit beside it in `TabBar.Dock`; a page's own bottom action replaces the bar with
+  `TabBar.Override` rather than stacking above it.
 - **R6.8** Below the navigation's container threshold, a section rail becomes the horizontal
   tab strip (its overflow in More, R6.6), and section navigation may give way to the section
   drawer. Show a section drawer only when it holds real navigation.
@@ -210,6 +219,11 @@ follows a fine pointer and a glint on the rim nearest it.
   where it comes from and which level enforces it. History is not filtered by scope switches.
 - **R6.10** Routed tabs are places; local tabs and Segmented are presentation choices.
   Applications own URLs, navigation and scope changes.
+- **R6.11** A phone screen may name itself with PhoneNavBar in place of the top bar
+  (`phoneTopBar={false}`). Its large title is the heading; the compact copy in the bar is decorative.
+- **R6.12** BottomActions holds one primary action and at most two others. It sits above the
+  TabBar, or replaces it on a screen that is one task.
+- **R6.13** Pull to refresh is a shortcut for a visible button or menu item, never the only way.
 
 ## R7 · Container awareness
 
@@ -223,15 +237,17 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R7.5** Every component must work in the container lab's five boxes, from a phone column to
   a wide desktop pane.
 - **R7.6** A control with several forms collapses within the box it is given: Segmented steps
-  from labels to icons to a menu, SwatchPicker from swatches to a menu. A toolbar must let its
+  from labels to icons to a menu (a `block` stacks its segments), SwatchPicker from swatches to a menu. A toolbar must let its
   controls shrink so they see a constrained box, and must never overflow: use the `fa-fit-row`
   recipe and mark the order in which controls give way (`fa-fit-1` first).
 
 ## R8 · Text and figures
 
 - **R8.1** Truncate single-line names and identifiers with `TruncatedText`; the full text
-  appears in a tooltip only when it was cut.
-- **R8.2** Wrap prose; never truncate a sentence.
+  appears in a tooltip only when it was cut. Where names differ only at the end, or touch is
+  the main input, wrap them instead (`EntityIdentity wrap`).
+- **R8.2** Wrap prose; never truncate a sentence. A Field's message wraps in full on touch and
+  in a narrow field; on a wide field with a precise pointer it keeps its reserved line.
 - **R8.3** Do not silently clip content: truncate with access to the full value, wrap, or
   scroll.
 - **R8.4** Identifiers, measurements and columns of numbers use tabular figures.
@@ -246,7 +262,8 @@ follows a fine pointer and a glint on the rim nearest it.
 ## R9 · Stability
 
 - **R9.1** Reserve the space used by errors, hints, progress and status. A message never moves
-  the fields or buttons that follow it.
+  the fields or buttons that follow it. A Field message too long for its line on touch or in a
+  narrow field is the exception: it wraps, and the focused control stays in view.
 - **R9.2** Buttons confirm pending, success and failure in place, at a stable width.
 - **R9.3** Skeletons match the loaded geometry box for box.
 - **R9.4** Live updates patch values in place; a changed value may flash its own cell.
@@ -319,7 +336,8 @@ follows a fine pointer and a glint on the rim nearest it.
 - **R13.5** Tooltips hold one line and nothing interactive. Popovers hold small, non-blocking
   content; a menu never holds form fields.
 - **R13.6** Toasts appear in the bottom corner at the reading end on desktop and at the top on phones, at most three at
-  once.
+  once. On phones they start `--toast-offset-top` below the safe area, which clears the shell's
+  top bar; set it on `:root` for a header of another height.
 - **R13.7** A dialog with unsaved changes asks before it closes.
 - **R13.8** Assistant questions and approvals are never modal; they wait above the composer.
   The host supplies the authorization policy.

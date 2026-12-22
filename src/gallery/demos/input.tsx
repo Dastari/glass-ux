@@ -128,7 +128,7 @@ export default function TextFieldsSection() {
         <Input className="max-w-xs" defaultValue="NST-C106" aria-label="Hostname over imagery" />
       </Specimen>
 
-      <ContainerLab specimenKey="text-fields:default:4">
+      <ContainerLab specimenKey="text-fields:default:5">
         {(preset) =>
           preset?.id === "row" ? (
             <div className="flex h-full items-center gap-2 px-1">

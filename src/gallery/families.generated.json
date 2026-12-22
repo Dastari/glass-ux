@@ -54,6 +54,7 @@
     "on-screen-keyboard": "on-screen-keyboard",
     "otp-field": "otp-field",
     "pane-layout": "pane-layout",
+    "pull-refresh": "pull-refresh",
     "password-field": "password-field",
     "percent-field": "percent-field",
     "phone-field": "phone-field",
@@ -205,6 +206,9 @@
     ],
     "lightbox": [
       "image-viewer"
+    ],
+    "list-row": [
+      "list-group"
     ],
     "emoji-picker": [
       "emoji-popover"

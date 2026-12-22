@@ -36,6 +36,7 @@ Present a host-defined entity with its glyph or avatar, readable name and suppor
 | target | `T \| undefined` | See type | no | — | The entity the actions run against. |
 | tier | `EntityTierProp \| undefined` | "header", "icon", "row", "auto", "compact", "chip" | no | "auto" | A tier, or `auto` (default) to let the container decide on both axes (see tier.ts). |
 | title | `ReactNode` | See type | no | — | Rendered instead of the name (search highlights). The name stays the accessible text. |
+| wrap | `number \| boolean \| undefined` | See type | no | — | Header, compact and row: let the name take more than one line. `true` wraps it in full, a number is the most lines before it is cut, and `false` keeps one line. A name with no spaces breaks rather than overflows. The state and the ⋯ menu stay on the first line. Default: one line, except in a header under 30rem, where the name wraps in full. A row or compact identity that wraps and is very narrow for its text size gives up its glyph or tile first and keeps the state dot. |
 
 Inherited properties:
 

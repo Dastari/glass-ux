@@ -104,16 +104,40 @@ export default function FieldSection() {
 
       <Specimen
         title="The message line never moves anything"
-        description="The error replaces the hint in the same line, so the field below stays put. A long message truncates; its full text is in the tooltip."
+        description="The error replaces the hint in the same line, so the field below stays put. With a precise pointer a long message truncates and its full text is in the tooltip; on a touch screen it wraps."
         specimenKey="field:default:2"
       >
         <StabilityDemo />
       </Specimen>
 
       <Specimen
+        title="Messages that wrap"
+        description="A field narrow for its text size wraps its message in full. messageLines sets it for one field: 1 keeps a single line, Infinity always wraps."
+        specimenKey="field:default:3"
+      >
+        <div className="w-60 max-w-full" data-testid="field-message-narrow">
+          <Field
+            label="Order number"
+            error="Use a number that is not already taken by another order"
+          >
+            <Input defaultValue="1042" />
+          </Field>
+        </div>
+        <div className="w-80 max-w-full" data-testid="field-message-lines">
+          <Field
+            label="Reference"
+            messageLines={Infinity}
+            hint="Shown on the invoice, the packing slip and every message to the customer"
+          >
+            <Input defaultValue="NS-1042" />
+          </Field>
+        </div>
+      </Specimen>
+
+      <Specimen
         title="Groups"
         description="Related rows sit under an overline group label, --gap-section apart — space and the label, never a divider (R15.8)."
-        specimenKey="field:default:3"
+        specimenKey="field:default:4"
       >
         <FormStack>
           <FormGroup label="Network">
@@ -142,7 +166,7 @@ export default function FieldSection() {
       <Specimen
         title="Consent"
         description="A horizontal field is only for explicit consent: the checkbox, the statement and a message line for the error. Settings are switches in setting rows, never lone checkboxes (R15.4)."
-        specimenKey="field:default:4"
+        specimenKey="field:default:5"
       >
         <FormStack>
           <Field
@@ -160,7 +184,7 @@ export default function FieldSection() {
       <Specimen
         title="Disabled and read-only"
         description="Disabled fades the whole field. Read-only keeps the value legible in a recessed well, still selectable."
-        specimenKey="field:default:5"
+        specimenKey="field:default:6"
       >
         <FormStack>
           <Field label="Organisation" disabled>
@@ -176,7 +200,7 @@ export default function FieldSection() {
         title="Loading"
         description="Each skeleton is the row's exact box: a label-role line, the control's height and the reserved message line (R9.3). Real row on the left, skeleton on the right."
         wide
-        specimenKey="field:default:6"
+        specimenKey="field:default:7"
       >
         <div className="grid w-full grid-cols-2 gap-5" data-testid="skeleton-parity">
           <Field label="Device name" data-testid="real-input">
@@ -201,7 +225,7 @@ export default function FieldSection() {
         </div>
       </Specimen>
 
-      <ContainerLab specimenKey="field:default:7">
+      <ContainerLab specimenKey="field:default:8">
         {(preset) =>
           preset?.id === "row" ? (
             <div className="flex h-full items-center px-1">

@@ -4,12 +4,107 @@ import { useContext, useState } from "react";
 import { DemoScope } from "../demo-scope.js";
 import { MOCK_ORGANISATIONS, PORTRAITS, toContextItem } from "../fixtures/organisations.js";
 import { SectionPage, Specimen } from "../kit.js";
-import { IconCalendar, IconInbox, IconReporting, IconUsers } from "../../icons/generated/icons.js";
+import {
+  IconBarcode,
+  IconCalendar,
+  IconCart,
+  IconDashboard,
+  IconInbox,
+  IconPlus,
+  IconReporting,
+  IconUsers,
+} from "../../icons/generated/icons.js";
 import { AccountButton, AppFrame, SearchTrigger, TabBar, TopBar } from "../../shell/index.js";
 import { ContextSwitcher } from "../../shell/context-switcher/index.js";
+import { Breadcrumb } from "../../ui/breadcrumb/index.js";
+import { Button } from "../../ui/button/index.js";
 import { Menu } from "../../ui/menu/index.js";
+import { Segmented } from "../../ui/segmented/index.js";
 import { Sidebar, SidebarInset } from "../../ui/sidebar/index.js";
 import { TabNav } from "../../ui/tabs/index.js";
+
+const ORDER_TABS = [
+  { label: "Home", icon: <IconDashboard /> },
+  { label: "Orders", icon: <IconCart /> },
+  { label: "Scan", icon: <IconBarcode /> },
+  { label: "People", icon: <IconUsers /> },
+];
+
+/** A frame whose page can take the tab bar's place. */
+function TabBarOverrideFrame() {
+  const scope = useContext(DemoScope);
+  const prefix = scope ? `${scope}: ` : "";
+  const [current, setCurrent] = useState("Orders");
+  const [mode, setMode] = useState<"tabs" | "action" | "hidden">("tabs");
+  return (
+    <div className="gallery-shell-frame" data-testid="tabbar-override">
+      <AppFrame
+        sidebarTrigger={false}
+        topBar={<TopBar breadcrumb={<Breadcrumb items={[{ id: "orders", label: current }]} />} />}
+        tabBar={
+          <TabBar.Dock>
+            <TabBar.Root aria-label={`${prefix}Order sections on phones`}>
+              {ORDER_TABS.map((item) => (
+                <TabBar.Item
+                  key={item.label}
+                  icon={item.icon}
+                  label={item.label}
+                  active={item.label === current}
+                  onClick={() => setCurrent(item.label)}
+                />
+              ))}
+            </TabBar.Root>
+            <TabBar.Accessory
+              icon={<IconPlus />}
+              label="New order"
+              onClick={() => setMode("action")}
+            />
+          </TabBar.Dock>
+        }
+      >
+        <SidebarInset
+          render={<div />}
+          className="gallery-shell-frame-work"
+          tabIndex={0}
+          role="region"
+          aria-label={`${prefix}Orders`}
+        >
+          <div className="p-4">
+            <Segmented
+              size="sm"
+              aria-label={`${prefix}Bottom of the page`}
+              value={mode}
+              onValueChange={setMode}
+              options={[
+                { value: "tabs", label: "Tabs" },
+                { value: "action", label: "Page action" },
+                { value: "hidden", label: "Hidden" },
+              ]}
+            />
+          </div>
+          <ul className="gallery-shell-frame-rows" data-testid="override-rows">
+            {Array.from({ length: 14 }, (_, index) => (
+              <li key={index}>
+                <span>Order {1040 + index}</span>
+                <button type="button" className="text-accent-text">
+                  Open {1040 + index}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {mode === "action" ? (
+            <TabBar.Override>
+              <Button size="lg" className="w-full" onClick={() => setMode("tabs")}>
+                Save order
+              </Button>
+            </TabBar.Override>
+          ) : null}
+          {mode === "hidden" ? <TabBar.Override /> : null}
+        </SidebarInset>
+      </AppFrame>
+    </div>
+  );
+}
 
 const SWITCHER_ORGS = MOCK_ORGANISATIONS.map(toContextItem);
 // A fictional staff planner's sections.
@@ -178,6 +273,16 @@ export default function AppShellSection() {
         specimenKey="app-shell:default:11"
       >
         <RotaFrame />
+      </Specimen>
+
+      <Specimen
+        title="Page action in place of the tab bar"
+        description="TabBar.Override in a page replaces the bar with the page's own action, or hides it. The workspace keeps clear of what is shown, and unmounting it restores the bar. The bar shows below 48rem."
+        wide
+        layout="bare"
+        specimenKey="app-shell:default:16"
+      >
+        <TabBarOverrideFrame />
       </Specimen>
     </SectionPage>
   );

@@ -63,12 +63,17 @@ function clippedRings(): Clip[] {
     if (document.activeElement !== element) continue;
     const style = getComputedStyle(element);
     let reach = style.outlineStyle === "none" ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-    for (const shadow of getComputedStyle(control).boxShadow.split(/,(?![^(]*\))/)) {
+    // Hybrid glass has a permanent outer edge. Only shadows added by focus are halos.
+    const shadows = () => getComputedStyle(control).boxShadow.split(/,(?![^(]*\))/).map((part) => part.trim());
+    const focused = shadows();
+    element.blur();
+    const resting = shadows();
+    for (const shadow of focused) {
+      if (resting.includes(shadow)) continue;
       if (shadow.includes("inset")) continue;
       const lengths = shadow.replace(/[a-z-]+\([^)]*\)/g, "").match(/-?[\d.]+px/g);
       if (lengths && lengths.length >= 4 && lengths[0] === "0px" && lengths[1] === "0px") reach = Math.max(reach, parseFloat(lengths[3]!));
     }
-    element.blur();
     if (reach <= 0.5) continue;
     const box = control.getBoundingClientRect();
     for (let node = control.parentElement; node && node !== stop; node = node.parentElement) {

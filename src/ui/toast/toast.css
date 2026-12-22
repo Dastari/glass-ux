@@ -19,6 +19,11 @@
     width: min(var(--_w), calc(100vw - var(--page-gutter) * 2));
     outline: none;
   }
+  /* A modal makes the old toast portal inert. Keep it behind the backdrop so a
+     notification cannot cover or intercept the next command in the palette. */
+  [data-base-ui-inert] .fa-toast-viewport {
+    z-index: calc(var(--z-overlay) - 1);
+  }
   .fa-toast-viewport[data-position="bottom"] {
     inset-inline-end: max(var(--page-gutter), var(--safe-inline-end));
     bottom: max(var(--page-gutter), var(--safe-bottom));

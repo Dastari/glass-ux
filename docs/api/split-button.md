@@ -37,7 +37,7 @@ action, only a menu.
 | statusAnnouncement | `false \| { success?: ReactNode; error?: ReactNode; } \| undefined` | See type | no | — | Polite screen-reader announcement made when `status` settles from `pending` to `success` or `error`. Defaults to `successLabel`/`errorLabel`, then "Done"/"Failed". Pass `false` when the host announces the outcome itself. While `status` is set the visually hidden live region stays mounted beside the button and adds no geometry. |
 | successLabel | `ReactNode` | See type | no | — | Label shown after a successful action before returning to the resting state. |
 | tooltip | `ReactNode` | See type | no | — | Tooltip content. Icon-only buttons always get a tooltip (R20.7): this prop overrides the default, which is the button's aria-label. Pass `false` only when a visible label sits right next to the button. |
-| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "secondary" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
+| variant | `ButtonVariant \| undefined` | "success", "warning", "danger", "glass", "primary", "secondary", "ghost", "soft", "danger-soft", "success-soft", "warning-soft" | no | "secondary" | The named visual variant. It is rendered as a data attribute and styled through shared tokens. |
 
 Inherited properties:
 
